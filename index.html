@@ -1444,10 +1444,6 @@ body.auth-locked { padding-bottom: 0; }
   <!-- ============================ SCREEN · 사업장관리 (상단 로고 메뉴) ============================ -->
   <section id="screen-business" class="screen" aria-label="사업장관리">
     <div class="card">
-      <div class="menu-screen-head">
-        <h2 class="menu-screen-title"><span class="badge">사업장</span> 사업장관리</h2>
-        <button type="button" id="btnBusinessBack" class="btn btn-secondary btn-mini menu-back-btn">← 돌아가기</button>
-      </div>
       <p class="hint" style="margin-top:0">로그인한 계정의 사업장 정보를 바꿀 수 있습니다. <b>저장</b>을 누르면 5단계 최종 확인 · 계약서 사진(PNG) 머리글 · 손님께 보내는 문자 안내에 바로 반영됩니다.</p>
     </div>
 
@@ -6750,8 +6746,7 @@ function initMenuSystem() {
     }
   });
 
-  /* 사업장관리 */
-  if (byId('btnBusinessBack')) byId('btnBusinessBack').addEventListener('click', goBackFromMenuScreen);
+  /* 사업장관리 — 상단 ← 돌아가기 헤더 줄 없음(v13): 홈 이동은 상단 (주)한성렌터카 상호명(#btnGoHome) 버튼 */
   if (byId('btnBusinessSave')) byId('btnBusinessSave').addEventListener('click', saveBusinessForm);
   [['bizBtnCamera', 'bizCameraInput'], ['bizBtnAlbum', 'bizAlbumInput']].forEach(function (pair) {
     const b = byId(pair[0]), inp = byId(pair[1]);
