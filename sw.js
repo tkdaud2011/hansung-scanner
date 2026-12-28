@@ -1,6 +1,6 @@
 /* (주)한성렌터카 자동차 임대차 계약서 — 앱 껍데기(HTML/아이콘)만 오프라인 캐시. 고객 데이터는 저장하지 않습니다.
    manifest.json 과 index.html 은 항상 네트워크 우선(no-cache)으로 받아 앱 이름·화면 업데이트가 바로 반영되게 합니다. */
-const CACHE = 'hs-id-scanner-shell-v18';
+const CACHE = 'hs-id-scanner-shell-v19';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 /* 앱 이름·화면 껍데기처럼 자주 바뀌는 파일은 네트워크 우선 */
