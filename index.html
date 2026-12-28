@@ -191,7 +191,7 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .field:last-child { margin-bottom: 0; }
 .field label { display: block; font-size: 15px; font-weight: 800; color: var(--ink-2); margin-bottom: 6px; }
 .field input[type="text"], .field input[type="tel"], .field input[type="number"],
-.field input[type="date"], .field input[type="time"], .field select, .field textarea {
+.field input[type="date"], .field select, .field textarea {
   width: 100%; padding: 13px 14px; font-size: 19px; font-weight: 600;
   color: var(--ink); background: #fff; border: 2px solid var(--line);
   border-radius: 12px; outline: none; min-height: 54px;
@@ -202,6 +202,25 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .field input.invalid { border-color: var(--danger); background: #fff5f5; }
 .input-phone { font-size: 26px !important; text-align: center; letter-spacing: .04em; font-weight: 800 !important; min-height: 64px !important; }
 .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.time24-row { display: flex; align-items: center; gap: 10px; }
+.time24-row .time24-input {
+  width: 92px; flex: 0 0 92px; text-align: center; font-size: 28px; font-weight: 800;
+  letter-spacing: .04em; padding: 10px 6px; min-height: 58px;
+}
+.time24-sep { font-size: 28px; font-weight: 900; color: var(--ink-2); }
+.time24-label-hint {
+  display: inline-block; font-size: 12px; font-weight: 800; color: var(--primary);
+  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px;
+  padding: 2px 8px; margin-left: 5px; vertical-align: middle; white-space: nowrap;
+}
+.photo-auto-save-box {
+  margin: 12px 0; padding: 9px 12px 8px; border: 1.5px solid #bfdbfe;
+  background: #f8fbff; border-radius: 12px;
+}
+.photo-auto-save-box .check { min-height: 36px; }
+.photo-auto-save-box .hint { margin-top: 2px; font-size: 12.5px; }
+.photo-save-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+.photo-save-row .btn { width: 100%; }
 
 /* 촬영 영역 */
 .camera-stage {
@@ -464,6 +483,11 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
         </div>
       </div>
 
+      <div class="photo-auto-save-box">
+        <label class="check"><input type="checkbox" id="plateAutoSaveChk" checked> 📷 찍은 사진 폰에 자동 저장</label>
+        <div class="hint">이 기기에서만 처리되며, 자동 저장된 사진은 폰의 <b>Download</b> 폴더(갤러리 앨범)에 보입니다. 원치 않으면 체크를 끄세요.</div>
+      </div>
+
       <div id="platePickWrap">
         <button type="button" id="plateBtnNativeCam" class="btn btn-primary btn-big">📷 카메라로 번호판 촬영</button>
         <div class="btn-row" style="margin-top:10px">
@@ -478,6 +502,10 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 
       <div id="plateEditWrap" class="hidden" style="margin-top:12px">
         <canvas id="platePreviewCanvas" class="photo-canvas"></canvas>
+        <div id="platePhotoSaveRow" class="photo-save-row">
+          <button type="button" id="plateBtnSavePhoto" class="btn btn-secondary btn-mini">📷 다시 저장</button>
+          <button type="button" id="plateBtnSharePhoto" class="btn btn-secondary btn-mini">📤 공유/저장</button>
+        </div>
         <div class="slider-row"><label for="plateBrightRange">밝기</label><input type="range" id="plateBrightRange" min="-60" max="80" value="10"><span class="val" id="plateBrightVal">+10</span></div>
         <div class="slider-row"><label for="plateContrastRange">대비</label><input type="range" id="plateContrastRange" min="50" max="220" value="150"><span class="val" id="plateContrastVal">150%</span></div>
         <div class="edit-opts">
@@ -501,9 +529,9 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
       <h2><span class="badge">확인</span> 번호판 확인 · 수정</h2>
       <div id="plateOcrSummary" class="ocr-summary muted">사진을 촬영하고 <b>번호판 글자 인식 시작</b>을 누르면 번호판이 자동으로 입력됩니다. 직접 입력해도 됩니다.</div>
       <div class="field">
-        <label for="f-plate">사고대차 차량번호 (번호판)</label>
+        <label for="f-plate">사고대차 차량번호 <span class="time24-label-hint">손님 피해차량 · F51</span></label>
         <input id="f-plate" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="예: 123허 4567">
-        <div class="hint">→ 계약서 <b>차량사고대차</b> 섹션의 <b>차량번호</b> 칸에 입력됩니다. (상단 <b>차량번호 VEH.REG.NO.</b> 칸에는 넣지 않습니다.)</div>
+        <div class="hint">→ 계약서 <b>차량사고대차</b> 섹션의 <b>차량번호</b> 칸(<b>F51</b>)에 입력됩니다. 나가는 <b>대여 렌터카 차량번호(E11)</b>는 3단계 맨 아래에서 따로 입력합니다.</div>
       </div>
 
       <details id="plateRawDetails" class="details">
@@ -553,6 +581,11 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
         </div>
       </div>
 
+      <div class="photo-auto-save-box">
+        <label class="check"><input type="checkbox" id="idAutoSaveChk" checked> 📷 찍은 사진 폰에 자동 저장</label>
+        <div class="hint">이 기기에서만 처리되며, 자동 저장된 사진은 폰의 <b>Download</b> 폴더(갤러리 앨범)에 보입니다. 신분증 사진을 기기에 남기지 않으려면 체크를 끄세요.</div>
+      </div>
+
       <div id="idPickWrap">
         <button type="button" id="idBtnNativeCam" class="btn btn-primary btn-big">📷 카메라로 신분증 촬영</button>
         <div class="btn-row" style="margin-top:10px">
@@ -567,6 +600,10 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 
       <div id="idEditWrap" class="hidden" style="margin-top:12px">
         <canvas id="idPreviewCanvas" class="photo-canvas"></canvas>
+        <div id="idPhotoSaveRow" class="photo-save-row">
+          <button type="button" id="idBtnSavePhoto" class="btn btn-secondary btn-mini">📷 다시 저장</button>
+          <button type="button" id="idBtnSharePhoto" class="btn btn-secondary btn-mini">📤 공유/저장</button>
+        </div>
         <div class="slider-row"><label for="idBrightRange">밝기</label><input type="range" id="idBrightRange" min="-60" max="80" value="10"><span class="val" id="idBrightVal">+10</span></div>
         <div class="slider-row"><label for="idContrastRange">대비</label><input type="range" id="idContrastRange" min="50" max="220" value="135"><span class="val" id="idContrastVal">135%</span></div>
         <div class="edit-opts">
@@ -659,26 +696,21 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 
     <div class="card">
       <h2><span class="badge">출발</span> 차량이 나간 날짜와 시간</h2>
-      <p class="hint" style="margin-bottom:10px">차량이 고객에게 나간 <b>출발 일시</b>를 입력하세요. 기본값은 지금 시간입니다.</p>
+      <p class="hint" style="margin-bottom:10px">차량이 고객에게 나간 <b>출발 날짜</b>와 <b>출발 시간</b>을 입력하세요. 날짜는 오늘로 기본 입력되어 있으며 직접 바꿀 수 있습니다.</p>
       <div class="field">
-        <label for="f-departDate">출발 날짜</label>
+        <label for="f-departDate">출발 날짜 <span class="time24-label-hint">기본: 오늘 · 수정 가능</span></label>
         <input id="f-departDate" type="date">
       </div>
       <div class="field">
-        <label for="f-departTime">출발 시간</label>
-        <input id="f-departTime" type="time">
+        <label>출발 시간 <span class="time24-label-hint">24시간제 직접 입력</span></label>
+        <div class="time24-row" role="group" aria-label="출발 시간 24시간제 직접 입력">
+          <input id="f-departHour" class="time24-input" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" aria-label="출발 시 (00~23)">
+          <span class="time24-sep">:</span>
+          <input id="f-departMin" class="time24-input" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" aria-label="출발 분 (00~59)">
+        </div>
+        <div class="hint">24시간제 직접 입력 (예: 14 : 30) — 시 00~23, 분 00~59. 자동으로 채워지지 않습니다.</div>
       </div>
-      <button type="button" id="btnNow" class="btn btn-secondary">🕒 지금 시간으로 맞추기</button>
       <div id="departPreview" class="depart-preview">날짜와 시간을 입력하면 계약서 <b>출발</b> 칸에 들어갈 값이 표시됩니다.</div>
-    </div>
-
-    <div class="card">
-      <h2><span class="badge">3단계</span> 차종</h2>
-      <div class="field">
-        <label for="f-carModel">차종</label>
-        <input id="f-carModel" type="text" autocomplete="off" placeholder="예: 아반떼">
-        <div class="hint">차종을 직접 적어 주세요. 비워 두어도 저장할 수 있습니다. → 계약서 <b>차종 VEH.MODEL</b> 칸(<b>A11</b>)에 입력됩니다.</div>
-      </div>
     </div>
 
     <div class="card">
@@ -704,6 +736,21 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
         <label for="f-accidentRepairShop">수리공장</label>
         <input id="f-accidentRepairShop" type="text" autocomplete="off" placeholder="예: 한성정비공장">
         <div class="hint">→ 계약서 <b>차량사고대차 → 수리공장</b> 칸(<b>F50</b>)에 입력됩니다.</div>
+      </div>
+    </div>
+
+    <div class="card" id="rentalCarCard">
+      <h2><span class="badge">3단계</span> 대여 렌터카 정보 <span class="time24-label-hint">임대인 하단 · A11 / E11</span></h2>
+      <p class="hint" style="margin:0 0 10px;font-weight:700;color:#1e3a8a">손님에게 나가는 <b>한성렌터카 대여 차량</b>의 차종과 차량번호입니다. 1단계에서 찍은 번호판(사고대차 · F51)과 헷갈리지 않게 적어 주세요.</p>
+      <div class="field">
+        <label for="f-carModel">대여 렌터카 차종 <span class="time24-label-hint">A11 · 차종 VEH.MODEL</span></label>
+        <input id="f-carModel" type="text" autocomplete="off" placeholder="예: 아반떼">
+        <div class="hint">→ 계약서 임대인(주식회사 한성렌터카) 바로 아래 <b>차종 VEH.MODEL</b> 칸(<b>A11</b>)에 입력됩니다. 비워 두어도 저장됩니다.</div>
+      </div>
+      <div class="field">
+        <label for="f-carNumber">대여 렌터카 차량번호 <span class="time24-label-hint">E11 · 차량번호 VEH.REG.NO.</span></label>
+        <input id="f-carNumber" type="text" autocomplete="off" placeholder="예: 12가3456">
+        <div class="hint">→ 계약서 임대인 바로 아래 <b>차량번호 VEH.REG.NO.</b> 칸(<b>E11</b>)에 입력됩니다. 1단계 사진의 번호판은 <b>사고대차 차량번호(F51)</b>에 따로 들어갑니다.</div>
       </div>
     </div>
 
@@ -765,31 +812,35 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
     </div>
 
     <details id="extraDetails" class="details" style="border-radius:16px;background:#fff;border-color:var(--line-soft)">
-      <summary>추가 계약 정보 입력 (선택) — 대여 차량번호 · 도착일시 · 연료 · 보험 · 사고대차</summary>
+      <summary>추가 계약 정보 입력 (선택) — 도착일시 · 연료 · 보험 · 사고대차</summary>
       <div class="details-body">
-        <h3 style="margin-top:0">계약번호 · 차량 · 연료</h3>
+        <h3 style="margin-top:0">계약번호 · 연료</h3>
         <div class="field-grid-2">
           <div class="field">
             <label for="f-no">계약번호 (NO.)</label>
             <input id="f-no" type="text" autocomplete="off" placeholder="선택 입력 (U3)">
           </div>
           <div class="field">
-            <label for="f-carNumber">대여 차량번호 (상단 칸)</label>
-            <input id="f-carNumber" type="text" placeholder="예: 12가3456">
-          </div>
-          <div class="field">
             <label for="f-fuelPct">연료 (%)</label>
             <input id="f-fuelPct" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 80">
           </div>
         </div>
-        <div class="hint">대여 차량번호는 계약서 상단 <b>차량번호 VEH.REG.NO.</b> 칸(E11)에 들어갑니다. (1단계에서 찍은 번호판은 <b>차량사고대차 → 차량번호</b> 칸(F51)에 들어갑니다.)</div>
+        <div class="hint">대여 렌터카 차종(<b>A11</b>) · 차량번호(<b>E11</b>)는 <b>3단계 직접 입력 맨 아래</b>에서 입력합니다. 1단계에서 찍은 번호판은 <b>사고대차 차량번호</b>(<b>F51</b>)에 들어갑니다.</div>
 
         <h3>도착 일시 · 사용 기간</h3>
         <div class="field-grid-2">
-          <div class="field"><label for="f-returnDate">도착 날짜</label><input id="f-returnDate" type="date"></div>
-          <div class="field"><label for="f-returnTime">도착 시간</label><input id="f-returnTime" type="time"></div>
+          <div class="field"><label for="f-returnDate">도착 날짜 <span class="time24-label-hint">오늘 · 수정 가능</span></label><input id="f-returnDate" type="date"></div>
+          <div class="field">
+            <label>도착 시간 <span class="time24-label-hint">24시간제</span></label>
+            <div class="time24-row" role="group" aria-label="도착 시간 24시간제 직접 입력">
+              <input id="f-returnHour" class="time24-input" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" aria-label="도착 시 (00~23)">
+              <span class="time24-sep">:</span>
+              <input id="f-returnMin" class="time24-input" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" aria-label="도착 분 (00~59)">
+            </div>
+          </div>
         </div>
-        <div id="usagePreview" class="hint">도착 일시를 입력하면 사용 일/시간이 자동 계산됩니다. (선택)</div>
+        <div class="hint" style="margin-top:6px">도착 시간은 24시간제 직접 입력 (예: 14 : 30)이며 자동으로 채워지지 않습니다.</div>
+        <div id="usagePreview" class="hint">도착 날짜와 시간을 모두 입력하면 사용 일/시간이 자동 계산됩니다. (선택)</div>
 
         <h3>보험 가입 담보사항</h3>
         <div class="field">
@@ -926,14 +977,18 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
     <div class="card">
       <h2><span class="badge">도착</span> 차량 반납 날짜와 시간</h2>
       <div class="field">
-        <label for="r-returnDate">도착 날짜</label>
+        <label for="r-returnDate">도착 날짜 <span class="time24-label-hint">기본: 오늘 · 수정 가능</span></label>
         <input id="r-returnDate" type="date">
       </div>
       <div class="field">
-        <label for="r-returnTime">도착 시간</label>
-        <input id="r-returnTime" type="time">
+        <label>도착 시간 <span class="time24-label-hint">24시간제 직접 입력</span></label>
+        <div class="time24-row" role="group" aria-label="도착 시간 24시간제 직접 입력">
+          <input id="r-returnHour" class="time24-input" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" aria-label="도착 시 (00~23)">
+          <span class="time24-sep">:</span>
+          <input id="r-returnMin" class="time24-input" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" aria-label="도착 분 (00~59)">
+        </div>
+        <div class="hint">24시간제 직접 입력 (예: 14 : 30) — 시 00~23, 분 00~59. 자동으로 채워지지 않습니다.</div>
       </div>
-      <button type="button" id="btnReturnNow" class="btn btn-secondary">🕒 지금 시간으로 맞추기</button>
     </div>
 
     <div class="card">
@@ -992,7 +1047,7 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 (function () {
 'use strict';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 const CDN = {
   tesseract: [
@@ -1008,7 +1063,7 @@ const CDN = {
   ]
 };
 
-/* 셀 매핑 기본값 — 자동차임대차계약서_한성렌터카.xlsx 템플릿의 "입력칸 좌표"(anchor)와 정확히 일치합니다.
+/* 셀 매핑 기본값 — downloads/자동차임대차계약서_한성렌터카.xlsx 의 "입력칸 좌표"(anchor)와 정확히 일치합니다.
    (병합 셀은 좌상단 anchor 셀에 값을 쓰면 병합 범위 전체에 표시됩니다. 모든 대상은 잠금 해제된 입력 칸입니다.)
    템플릿을 불러오면 항목 이름을 찾아 자동 감지한 결과로 다시 맞출 수도 있습니다. */
 const DEFAULT_MAPPING = {
@@ -1017,9 +1072,9 @@ const DEFAULT_MAPPING = {
   cells: {
     // 계약번호 (선택)
     no: 'U3',
-    // 차량 (1단계 번호판 촬영 → 사고대차 차량번호 / 차종·보험사·수리공장은 3단계 직접 입력)
-    carModel: 'A11',          // 차종 VEH.MODEL
-    carNumber: 'E11',         // 상단 차량번호 VEH.REG.NO. (대여 차량번호 — 선택 입력)
+    // 차량 (1단계 번호판 촬영 → 사고대차 차량번호 F51 / 대여 렌터카 차종·차량번호는 3단계 맨 아래)
+    carModel: 'A11',          // 대여 렌터카 차종 VEH.MODEL (임대인 하단)
+    carNumber: 'E11',         // 대여 렌터카 차량번호 VEH.REG.NO. (임대인 하단)
     accidentPlate: 'F51',     // 차량사고대차 → 차량번호 (번호판 OCR 자동 입력)
     // 신분증 인식 항목
     renter: 'A15',            // 임차인(성명)
@@ -2548,8 +2603,10 @@ const state = {
 };
 
 const panels = {
-  plate: { prefix: 'plate', hasCrop: true, sourceCanvas: null, processing: false, lastMaskedRaw: '', retryCount: 0 },
-  id: { prefix: 'id', hasCrop: false, sourceCanvas: null, processing: false, lastMaskedRaw: '', retryCount: 0 }
+  plate: { prefix: 'plate', hasCrop: true, sourceCanvas: null, processing: false, lastMaskedRaw: '', retryCount: 0,
+    photoBlob: null, photoName: '', photoSource: '', photoSeq: 0 },
+  id: { prefix: 'id', hasCrop: false, sourceCanvas: null, processing: false, lastMaskedRaw: '', retryCount: 0,
+    photoBlob: null, photoName: '', photoSource: '', photoSeq: 0 }
 };
 
 /* ---------- 4단계 손님 서명 패드 상태 ----------
@@ -2575,10 +2632,199 @@ function pad2n(n) { return (n < 10 ? '0' : '') + n; }
 function dateStr(d) { return d.getFullYear() + '-' + pad2n(d.getMonth() + 1) + '-' + pad2n(d.getDate()); }
 function timeStr(d) { return pad2n(d.getHours()) + ':' + pad2n(d.getMinutes()); }
 function todayStr() { return dateStr(new Date()); }
-function setDepartNow() {
-  const now = new Date();
-  if (byId('f-departDate')) byId('f-departDate').value = dateStr(now);
-  if (byId('f-departTime')) byId('f-departTime').value = timeStr(now);
+
+/* ---------- 24시간제 직접 입력(시·분) ---------- */
+function timePairIds(kind) {
+  if (kind === 'depart') return ['f-departHour', 'f-departMin'];
+  if (kind === 'freturn') return ['f-returnHour', 'f-returnMin'];
+  return ['r-returnHour', 'r-returnMin'];
+}
+function onTimePartInput(el) {
+  if (!el) return;
+  const digits = String(el.value || '').replace(/\D/g, '').slice(0, 2);
+  if (el.value !== digits) el.value = digits;
+  el.classList.remove('invalid');
+}
+function normalizeTimePart(el, max) {
+  if (!el) return '';
+  const raw = String(el.value || '').replace(/\D/g, '').slice(0, 2);
+  el.value = raw;
+  el.classList.remove('invalid');
+  if (!raw) return '';
+  const n = parseInt(raw, 10);
+  if (n < 0 || n > max) { el.classList.add('invalid'); return raw; }
+  el.value = pad2n(n);
+  return el.value;
+}
+function normalizeTimePair(hourId, minId) {
+  const hEl = byId(hourId), mEl = byId(minId);
+  if (!hEl || !mEl) return false;
+  normalizeTimePart(hEl, 23);
+  normalizeTimePart(mEl, 59);
+  return !hEl.classList.contains('invalid') && !mEl.classList.contains('invalid');
+}
+function readTimePair(hourId, minId, markInvalid) {
+  const hEl = byId(hourId), mEl = byId(minId);
+  if (!hEl || !mEl) return { valid: false, complete: false, partial: false, error: '시간 입력칸을 찾지 못했습니다.' };
+  const hs = String(hEl.value || '').trim(), ms = String(mEl.value || '').trim();
+  if (markInvalid) { hEl.classList.remove('invalid'); mEl.classList.remove('invalid'); }
+  function parsePart(s, max, label) {
+    if (!/^\d{1,2}$/.test(s)) return { ok: false, error: label + '는 숫자 2자리로 입력해 주세요.' };
+    const n = parseInt(s, 10);
+    if (n < 0 || n > max) return { ok: false, error: label + '는 00~' + pad2n(max) + ' 범위로 입력해 주세요.' };
+    return { ok: true, n: n, text: pad2n(n) };
+  }
+  if (!hs && !ms) return { valid: true, complete: false, partial: false, hour: null, minute: null, text: '' };
+  let hp = null, mp = null, firstErr = '';
+  if (hs) {
+    hp = parsePart(hs, 23, '시');
+    if (!hp.ok) { if (markInvalid) hEl.classList.add('invalid'); firstErr = hp.error; }
+  }
+  if (ms) {
+    mp = parsePart(ms, 59, '분');
+    if (!mp.ok) { if (markInvalid) mEl.classList.add('invalid'); if (!firstErr) firstErr = mp.error; }
+  }
+  if (firstErr) return { valid: false, complete: false, partial: false, error: firstErr };
+  if (!hs || !ms) {
+    if (markInvalid) { if (!hs) hEl.classList.add('invalid'); if (!ms) mEl.classList.add('invalid'); }
+    return { valid: true, complete: false, partial: true, hour: hp ? hp.n : null, minute: mp ? mp.n : null, text: '' };
+  }
+  return { valid: true, complete: true, partial: false, hour: hp.n, minute: mp.n, text: hp.text + ':' + mp.text };
+}
+function validateTimePair(hourId, minId, label, requireComplete) {
+  normalizeTimePair(hourId, minId);
+  const tp = readTimePair(hourId, minId, true);
+  if (!tp.valid) return tp.error ? label + ': ' + tp.error : label + ' 시간을 확인해 주세요.';
+  if (requireComplete && !tp.complete) return label + '의 시와 분을 모두 입력해 주세요.';
+  if (tp.partial) return label + '의 시와 분을 모두 입력하거나 둘 다 비워 주세요.';
+  return '';
+}
+function focusTimePair(hourId, minId) {
+  const hEl = byId(hourId), mEl = byId(minId);
+  if (hEl && hEl.classList.contains('invalid')) { hEl.focus(); return; }
+  if (mEl && mEl.classList.contains('invalid')) { mEl.focus(); return; }
+  if (hEl) hEl.focus();
+}
+function bindTimePairInputs(hourId, minId, onChange) {
+  [hourId, minId].forEach(function (id) {
+    const el = byId(id);
+    if (!el) return;
+    el.addEventListener('input', function () { onTimePartInput(el); if (onChange) onChange(); });
+    el.addEventListener('change', function () { normalizeTimePair(hourId, minId); if (onChange) onChange(); });
+    el.addEventListener('blur', function () { normalizeTimePair(hourId, minId); if (onChange) onChange(); });
+  });
+}
+function readDateTime(dateId, hourId, minId) {
+  const dv = byId(dateId).value;
+  if (!dv) return null;
+  const p = dv.split('-').map(Number);
+  if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+  const tp = readTimePair(hourId, minId, false);
+  if (!tp.valid || !tp.complete) return null;
+  const dt = new Date(p[0], p[1] - 1, p[2], tp.hour, tp.minute, 0, 0);
+  if (isNaN(dt.getTime()) || dt.getFullYear() !== p[0] || dt.getMonth() !== p[1] - 1 || dt.getDate() !== p[2]) return null;
+  return dt;
+}
+
+/* ---------- 찍은 사진 폰 자동 저장(Download 폴더 → 갤러리 앨범) ---------- */
+const PHOTO_AUTOSAVE_KEY = 'hs-id-scanner-photo-autosave';
+const PHOTO_TOGGLE_IDS = { plate: 'plateAutoSaveChk', id: 'idAutoSaveChk' };
+function photoAutoSaveEnabled() {
+  try { if (localStorage.getItem(PHOTO_AUTOSAVE_KEY) === '0') return false; } catch (e) { /* ignore */ }
+  return true;
+}
+function syncPhotoAutoSaveToggles() {
+  const on = photoAutoSaveEnabled();
+  Object.keys(PHOTO_TOGGLE_IDS).forEach(function (p) {
+    const el = byId(PHOTO_TOGGLE_IDS[p]);
+    if (el) el.checked = on;
+  });
+}
+function onPhotoAutoSaveToggle(e) {
+  const on = !!(e && e.target && e.target.checked);
+  try { localStorage.setItem(PHOTO_AUTOSAVE_KEY, on ? '1' : '0'); } catch (e) { /* ignore */ }
+  syncPhotoAutoSaveToggles();
+  toast(on ? '찍은 사진을 폰에 자동 저장합니다.' : '찍은 사진 자동 저장을 껐습니다. 필요할 때 [📷 다시 저장]을 누르세요.', 2600);
+}
+function photoTimestamp(d) {
+  return dateStr(d) + '_' + pad2n(d.getHours()) + pad2n(d.getMinutes()) + pad2n(d.getSeconds());
+}
+function photoFileName(prefix, d) {
+  return (prefix === 'plate' ? '한성렌터카_번호판' : '한성렌터카_신분증') + '_' + photoTimestamp(d || new Date()) + '.jpg';
+}
+function canvasToJpegBlob(canvas) {
+  return new Promise(function (resolve) {
+    let settled = false;
+    function finish(blob) { if (!settled) { settled = true; resolve(blob || null); } }
+    function viaDataUrl() {
+      try {
+        const u = canvas.toDataURL('image/jpeg', 0.92);
+        if (u && u.indexOf('data:image/') === 0) finish(dataUrlToBlob(u)); else finish(null);
+      } catch (e) { finish(null); }
+    }
+    if (typeof canvas.toBlob === 'function') {
+      try {
+        canvas.toBlob(function (blob) { if (blob) finish(blob); else viaDataUrl(); }, 'image/jpeg', 0.92);
+        setTimeout(function () { if (!settled) viaDataUrl(); }, 1500);
+      } catch (e) { viaDataUrl(); }
+    } else {
+      viaDataUrl();
+    }
+  });
+}
+async function preparePhotoFileForSave(prefix, source, allowAuto) {
+  const panel = panels[prefix];
+  if (!panel.sourceCanvas) return null;
+  const seq = ++panel.photoSeq;
+  const blob = await canvasToJpegBlob(panel.sourceCanvas);
+  if (!blob || seq !== panel.photoSeq) return null;
+  const name = panel.photoName || photoFileName(prefix);
+  panel.photoBlob = blob;
+  panel.photoName = name;
+  panel.photoSource = source || '';
+  const row = byId(prefix + 'PhotoSaveRow');
+  if (row) row.classList.remove('hidden');
+  if (allowAuto && source === 'camera' && photoAutoSaveEnabled()) {
+    downloadBlob(blob, name);
+    toast('📷 찍은 사진을 폰에 자동 저장했습니다 — Download 폴더/갤러리에서 확인하세요.', 3600);
+  }
+  return blob;
+}
+async function ensurePanelPhotoBlob(prefix) {
+  const panel = panels[prefix];
+  if (!panel.sourceCanvas) return null;
+  if (!panel.photoBlob) await preparePhotoFileForSave(prefix, panel.photoSource || '', false);
+  if (!panel.photoBlob) return null;
+  return { blob: panel.photoBlob, name: panel.photoName || photoFileName(prefix) };
+}
+async function savePanelPhotoManually(prefix) {
+  const item = await ensurePanelPhotoBlob(prefix);
+  if (!item) { toast('저장할 사진이 없습니다. 먼저 사진을 촬영하거나 불러와 주세요.'); return; }
+  downloadBlob(item.blob, item.name);
+  toast(item.name + ' 사진을 다시 저장했습니다. Download 폴더/갤러리에서 확인하세요.', 3200);
+}
+async function sharePanelPhoto(prefix) {
+  const item = await ensurePanelPhotoBlob(prefix);
+  if (!item) { toast('공유할 사진이 없습니다. 먼저 사진을 촬영하거나 불러와 주세요.'); return; }
+  try {
+    let file = null;
+    if (typeof File !== 'undefined') {
+      try { file = new File([item.blob], item.name, { type: item.blob.type || 'image/jpeg' }); } catch (e) { file = null; }
+    }
+    if (file && navigator.share) {
+      let can = true;
+      if (typeof navigator.canShare === 'function') { try { can = !!navigator.canShare({ files: [file] }); } catch (e) { can = false; } }
+      if (can) {
+        await navigator.share({ files: [file], title: item.name });
+        toast('공유 화면을 열었습니다. 갤러리·앨범으로 저장하세요.', 3200);
+        return;
+      }
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    console.warn('사진 공유 실패', e);
+  }
+  toast('이 브라우저에서는 파일 공유를 지원하지 않습니다. [📷 다시 저장]을 눌러 Download 폴더에 저장해 주세요.', 3800);
 }
 
 /* =========================================================================
@@ -2746,10 +2992,14 @@ function updatePreview(prefix) {
   cv.getContext('2d').drawImage(proc, 0, 0);
 }
 
-function setPanelSource(prefix, canvas) {
+function setPanelSource(prefix, canvas, photoSource) {
   const panel = panels[prefix];
   panel.sourceCanvas = canvas;
   panel.retryCount = 0;
+  panel.photoSeq = (panel.photoSeq || 0) + 1;   // 이전 사진의 지연 저장이 새 사진을 덮지 않게 함
+  panel.photoBlob = null;
+  panel.photoName = '';
+  panel.photoSource = photoSource || '';
   byId(prefix + 'PickWrap').classList.add('hidden');
   byId(prefix + 'LiveWrap').classList.add('hidden');
   byId(prefix + 'EditWrap').classList.remove('hidden');
@@ -2760,12 +3010,17 @@ function setPanelSource(prefix, canvas) {
   const sum = byId(prefix === 'plate' ? 'plateOcrSummary' : 'ocrSummary');
   sum.className = 'ocr-summary muted';
   sum.innerHTML = '사진이 준비되었습니다. <b>' + (prefix === 'plate' ? '번호판 글자 인식 시작' : '글자 인식 시작') + '</b>을 눌러 주세요.';
+  preparePhotoFileForSave(prefix, photoSource || '', true);
 }
 
 function resetPanelPhoto(prefix) {
   const panel = panels[prefix];
   panel.sourceCanvas = null;
   panel.retryCount = 0;
+  panel.photoSeq = (panel.photoSeq || 0) + 1;
+  panel.photoBlob = null;
+  panel.photoName = '';
+  panel.photoSource = '';
   byId(prefix + 'EditWrap').classList.add('hidden');
   byId(prefix + 'LiveWrap').classList.add('hidden');
   byId(prefix + 'PickWrap').classList.remove('hidden');
@@ -2789,16 +3044,17 @@ function rotateSource(prefix) {
   ctx.drawImage(src, -src.width / 2, -src.height / 2);
   panel.sourceCanvas = c;
   updatePreview(prefix);
+  preparePhotoFileForSave(prefix, panel.photoSource || '', false);
   toast('사진을 90° 회전했습니다.');
 }
 
-async function handlePhotoFile(prefix, file) {
+async function handlePhotoFile(prefix, file, photoSource) {
   if (!file) return;
   const isImg = /^image\//.test(file.type || '') || /\.(jpe?g|png|webp|bmp|gif)$/i.test(file.name || '');
   if (!isImg) { toast('이미지 파일(사진)만 선택할 수 있습니다.'); return; }
   try {
     const canvas = await loadImageToCanvas(file);
-    setPanelSource(prefix, canvas);
+    setPanelSource(prefix, canvas, photoSource || '');
   } catch (err) {
     console.error(err);
     toast('사진을 불러오지 못했습니다: ' + (err && err.message ? err.message : err));
@@ -2878,7 +3134,7 @@ function captureLive(prefix) {
   c.width = v.videoWidth; c.height = v.videoHeight;
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   stopLive();
-  setPanelSource(prefix, c);
+  setPanelSource(prefix, c, 'camera');
 }
 
 /* =========================================================================
@@ -3041,15 +3297,6 @@ function handleIdOcr(safeText) {
 /* =========================================================================
    입력값 모으기
    ========================================================================= */
-function readDateTime(dateId, timeId) {
-  const dv = byId(dateId).value;
-  if (!dv) return null;
-  const p = dv.split('-').map(Number);
-  const tv = byId(timeId).value || '00:00';
-  const tp = tv.split(':').map(Number);
-  const dt = new Date(p[0], p[1] - 1, p[2], tp[0] || 0, tp[1] || 0, 0, 0);
-  return isNaN(dt.getTime()) ? null : dt;
-}
 function readDateOnly(id) {
   const dv = byId(id).value;
   if (!dv) return null;
@@ -3105,8 +3352,8 @@ function collectValues() {
   v.signRenter = val('f-signRenter'); v.signGuarantor = val('f-signGuarantor');
   v.signature = getSignaturePayload();   // 4단계 손님 자필 서명 { dataUrl, width, height } | null
   v.apprManager = val('f-apprManager'); v.apprChief = val('f-apprChief'); v.apprCeo = val('f-apprCeo');
-  v.departDate = readDateTime('f-departDate', 'f-departTime');
-  v.returnDate = readDateTime('f-returnDate', 'f-returnTime');
+  v.departDate = readDateTime('f-departDate', 'f-departHour', 'f-departMin');
+  v.returnDate = readDateTime('f-returnDate', 'f-returnHour', 'f-returnMin');
   v.contractDate = readDateOnly('f-contractDate') || new Date();
   v.usage = computeUsage(v.departDate, v.returnDate);
   return v;
@@ -3115,8 +3362,13 @@ function collectValues() {
 function updateDepartPreview() {
   const el = byId('departPreview');
   if (!el) return;
-  const dt = readDateTime('f-departDate', 'f-departTime');
-  if (!dt) { el.textContent = '출발 날짜를 선택해 주세요.'; return; }
+  const dv = val('f-departDate');
+  if (!dv) { el.textContent = '출발 날짜를 선택해 주세요.'; return; }
+  const tp = readTimePair('f-departHour', 'f-departMin', false);
+  if (!tp.valid) { el.innerHTML = '<b>' + esc(dv) + '</b> · 출발 시간은 시 00~23, 분 00~59로 입력해 주세요.'; return; }
+  if (!tp.complete) { el.innerHTML = '<b>' + esc(dv) + '</b> · 출발 시간(24시간제)을 직접 입력하면 계약서에 기록됩니다.'; return; }
+  const dt = readDateTime('f-departDate', 'f-departHour', 'f-departMin');
+  if (!dt) { el.textContent = '출발 날짜와 시간을 확인해 주세요.'; return; }
   const mode = state.mapping && state.mapping.yearDigits;
   const y2 = mode === '4' ? String(dt.getFullYear()) : String(dt.getFullYear()).slice(-2);
   el.innerHTML = '<b>' + dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 ' + pad2n(dt.getHours()) + ':' + pad2n(dt.getMinutes()) + '</b> 출발<br>계약서 출발 칸 → 연 <b>' + y2 + '</b> / 월 <b>' + (dt.getMonth() + 1) + '</b> / 일 <b>' + dt.getDate() + '</b> / 시 <b>' + pad2n(dt.getHours()) + '</b> / 분 <b>' + pad2n(dt.getMinutes()) + '</b>';
@@ -3125,12 +3377,12 @@ function updateDepartPreview() {
 function updateUsagePreview() {
   const el = byId('usagePreview');
   if (!el) return;
-  const dep = readDateTime('f-departDate', 'f-departTime');
-  const ret = readDateTime('f-returnDate', 'f-returnTime');
+  const dep = readDateTime('f-departDate', 'f-departHour', 'f-departMin');
+  const ret = readDateTime('f-returnDate', 'f-returnHour', 'f-returnMin');
   const u = computeUsage(dep, ret);
   if (u) el.textContent = '자동 계산: ' + u.days + '일 ' + trimNum(u.hours) + '시간 (도착 − 출발)';
   else if (ret && dep && ret.getTime() <= dep.getTime()) el.textContent = '도착 일시가 출발 일시보다 빠르거나 같아 사용 시간을 계산할 수 없습니다.';
-  else el.textContent = '도착 일시를 입력하면 사용 일/시간이 자동 계산됩니다. (선택)';
+  else el.textContent = '도착 날짜와 시간을 모두 입력하면 사용 일/시간이 자동 계산됩니다. (선택)';
 }
 
 /* =========================================================================
@@ -3437,8 +3689,9 @@ function renderSummary() {
   const v = collectValues();
   const isLicense = state.idType === 'license';
   const rows = [];
-  rows.push({ key: 'accidentPlate', label: '사고대차 번호판', value: v.accidentPlate });
-  rows.push({ key: 'carModel', label: '차종', value: v.carModel });
+  rows.push({ key: 'carModel', label: '대여 렌터카 차종 (A11)', value: v.carModel });
+  rows.push({ key: 'carNumber', label: '대여 렌터카 차량번호 (E11)', value: v.carNumber });
+  rows.push({ key: 'accidentPlate', label: '사고대차 차량번호 (F51)', value: v.accidentPlate });
   rows.push({ key: 'accidentInsurer', label: '보험사 (사고대차)', value: v.accidentInsurer });
   rows.push({ key: 'accidentRepairShop', label: '수리공장', value: v.accidentRepairShop });
   if (v.delegationInsurer) rows.push({ key: 'delegationInsurer', label: '위임장 보험회사', value: v.delegationInsurer });
@@ -3648,6 +3901,10 @@ function downloadBlob(blob, filename) {
 
 async function doExport() {
   if (state.busy) return;
+  const depTimeErr = validateTimePair('f-departHour', 'f-departMin', '출발 시간', false);
+  if (depTimeErr) { focusTimePair('f-departHour', 'f-departMin'); toast(depTimeErr, 4200); return; }
+  const retTimeErr = validateTimePair('f-returnHour', 'f-returnMin', '도착 시간', false);
+  if (retTimeErr) { focusTimePair('f-returnHour', 'f-returnMin'); toast(retTimeErr, 4200); return; }
   finalizeRrnField(byId('f-rrn'));
   finalizeGRrnField(byId('f-gRrn'));
   const rrnEl = byId('f-rrn');
@@ -3660,7 +3917,7 @@ async function doExport() {
   }
   rrnEl.classList.remove('invalid');
   const v = collectValues();
-  // 3단계 직접 입력 항목(전화번호·출발일시·차종·보험사·수리공장)과 서명이 비어 있어도 저장을 막지 않습니다.
+  // 3단계 직접 입력 항목(전화번호·출발일시·대여 렌터카 차종/차량번호·보험사·수리공장)과 서명이 비어 있어도 저장을 막지 않습니다.
   // 정말로 아무것도 입력하지 않은 빈 계약서일 때만 안내합니다.
   const enteredKeys = ['no', 'accidentPlate', 'carModel', 'renter', 'rrn', 'licenseNo', 'licenseType', 'address', 'phone',
     'carNumber', 'fuel', 'selfInsurance', 'selfDeductible', 'covPerson', 'covProperty', 'covInjury', 'total', 'ageMark',
@@ -3931,8 +4188,9 @@ function openReturnForm(rec) {
   const v = rec.values || {};
   byId('returnTargetName').textContent = (rec.baseName || rec.fileName || '계약서') + ' — ' + (v.carModel || '차종 미입력');
   const rows = [
-    ['차종', v.carModel],
-    ['차량번호 (번호판)', v.accidentPlate],
+    ['대여 렌터카 차종 (A11)', v.carModel],
+    ['대여 렌터카 차량번호 (E11)', v.carNumber],
+    ['사고대차 차량번호 (F51)', v.accidentPlate],
     ['임차인', v.renter],
     ['전화번호', v.phone],
     ['보험사 (사고대차)', v.accidentInsurer],
@@ -3946,12 +4204,14 @@ function openReturnForm(rec) {
   const rd = toDateVal(v.returnDate);
   if (rec.status === 'returned' && rd) {
     byId('r-returnDate').value = dateStr(rd);
-    byId('r-returnTime').value = timeStr(rd);
+    byId('r-returnHour').value = pad2n(rd.getHours());
+    byId('r-returnMin').value = pad2n(rd.getMinutes());
   } else {
-    const now = new Date();
-    byId('r-returnDate').value = dateStr(now);
-    byId('r-returnTime').value = timeStr(now);
+    byId('r-returnDate').value = todayStr();
+    byId('r-returnHour').value = '';
+    byId('r-returnMin').value = '';
   }
+  ['r-returnHour', 'r-returnMin'].forEach(function (id) { const el = byId(id); if (el) el.classList.remove('invalid'); });
   byId('r-fuel').value = v.fuel ? String(v.fuel) : '';
   byId('returnResult').classList.add('hidden');
   byId('returnResult').innerHTML = '';
@@ -3970,7 +4230,7 @@ function openReturnForm(rec) {
 function autoCalcReturnUsage() {
   const rec = currentReturnRecord();
   const dep = rec && rec.values ? toDateVal(rec.values.departDate) : null;
-  const ret = readDateTime('r-returnDate', 'r-returnTime');
+  const ret = readDateTime('r-returnDate', 'r-returnHour', 'r-returnMin');
   const u = (dep && ret) ? computeUsage(dep, ret) : null;
   if (u) {
     byId('r-usageDays').value = String(u.days);
@@ -3984,7 +4244,7 @@ function updateReturnUsageNote() {
   if (!el) return;
   const rec = currentReturnRecord();
   const dep = rec && rec.values ? toDateVal(rec.values.departDate) : null;
-  const ret = readDateTime('r-returnDate', 'r-returnTime');
+  const ret = readDateTime('r-returnDate', 'r-returnHour', 'r-returnMin');
   const u = (dep && ret) ? computeUsage(dep, ret) : null;
   const curD = val('r-usageDays'), curH = val('r-usageHours');
   if (u) {
@@ -3998,14 +4258,6 @@ function updateReturnUsageNote() {
   } else {
     el.textContent = '출발 일시가 없는 계약이라 자동 계산을 할 수 없습니다. 사용일·사용시간을 직접 입력해 주세요.';
   }
-}
-
-function setReturnNow() {
-  const now = new Date();
-  byId('r-returnDate').value = dateStr(now);
-  byId('r-returnTime').value = timeStr(now);
-  autoCalcReturnUsage();
-  toast('도착 일시를 지금 시간으로 맞췄습니다.');
 }
 
 /* =========================================================================
@@ -4113,11 +4365,11 @@ function drawContractSheet(ctx, W, H, rec, sigImg) {
   function dtText(d) { const dd = toDateVal(d); return dd ? formatDateTimeKorean(dd) : ''; }
   function uText(u) { return u ? (u.days + '일 ' + trimNum(u.hours) + '시간') : ''; }
 
-  section('■ 차량 · 계약 정보');
+  section('■ 대여 렌터카 정보 (임대인 하단 · A11 / E11)');
   grid([
-    { label: '차종', value: v.carModel },
-    { label: '차량번호', value: v.accidentPlate },
-    { label: '대여 차량번호 (상단)', value: v.carNumber }
+    { label: '대여 렌터카 차종 (A11)', value: v.carModel },
+    { label: '대여 렌터카 차량번호 (E11)', value: v.carNumber },
+    { label: '사고대차 차량번호 (F51)', value: v.accidentPlate }
   ]);
 
   section('■ 임차인 정보');
@@ -4264,7 +4516,9 @@ async function doReturnSave() {
   if (state.busy) return;
   const rec = currentReturnRecord();
   if (!rec) { toast('반납할 계약을 찾지 못했습니다. 목록에서 다시 선택해 주세요.'); return; }
-  const ret = readDateTime('r-returnDate', 'r-returnTime');
+  const retTimeErr = validateTimePair('r-returnHour', 'r-returnMin', '도착 시간', true);
+  if (retTimeErr) { focusTimePair('r-returnHour', 'r-returnMin'); toast(retTimeErr, 4200); return; }
+  const ret = readDateTime('r-returnDate', 'r-returnHour', 'r-returnMin');
   if (!ret) { toast('도착 날짜와 시간을 입력해 주세요.'); return; }
   const v = snapshotValues(rec.values || {});
   const dep = toDateVal(v.departDate);
@@ -4365,7 +4619,7 @@ function demoPlate() {
   byId('f-plate').value = '123허 4567';
   const sum = byId('plateOcrSummary');
   sum.className = 'ocr-summary';
-  sum.innerHTML = '<span class="chip chip-ok">데모 데이터</span> 번호판 <b>123허 4567</b>을 입력했습니다. 차종·보험사·수리공장은 다음 화면(3단계 직접 입력)에서 입력합니다. (흐름 테스트용)';
+  sum.innerHTML = '<span class="chip chip-ok">데모 데이터</span> 사고대차 번호판 <b>123허 4567</b>을 입력했습니다. 대여 렌터카 차종(A11)·차량번호(E11)·보험사·수리공장은 다음 화면(3단계 직접 입력)에서 입력합니다. (흐름 테스트용)';
   toast('1단계 번호판 데모 데이터를 입력했습니다.');
 }
 
@@ -4386,7 +4640,7 @@ function demoId() {
   }
   mirrorRenterToSigner();
   if (!byId('f-phone').value.trim()) byId('f-phone').value = '010-1234-5678';
-  if (!byId('f-departDate').value) setDepartNow();
+  if (!byId('f-departDate').value) byId('f-departDate').value = todayStr();
   const sum = byId('ocrSummary');
   sum.className = 'ocr-summary';
   sum.innerHTML = '<span class="chip chip-ok">데모 데이터</span> ' + (isLicense ? '운전면허증' : '주민등록증') + ' 데모 값을 입력했습니다. (주민등록번호는 <b>뒷자리 첫 숫자만</b> 남긴 마스킹 예시 <b>' + esc(byId('f-rrn').value) + '</b>)';
@@ -4416,17 +4670,19 @@ function clearIdFields() {
 
 function resetAll() {
   stopLive();
-  ['f-renter', 'f-signerName', 'f-rrn', 'f-licenseNo', 'f-licenseType', 'f-address', 'f-plate', 'f-carModel', 'f-phone',
-    'f-returnDate', 'f-returnTime', 'f-fuelPct', 'f-selfDeductible', 'f-covPerson', 'f-covProperty', 'f-covInjury',
+  ['f-renter', 'f-signerName', 'f-rrn', 'f-licenseNo', 'f-licenseType', 'f-address', 'f-plate', 'f-carModel', 'f-carNumber', 'f-phone',
+    'f-departHour', 'f-departMin', 'f-returnHour', 'f-returnMin', 'f-fuelPct', 'f-selfDeductible', 'f-covPerson', 'f-covProperty', 'f-covInjury',
     'f-total', 'f-accidentInsurer', 'f-accidentManager', 'f-accidentReceipt', 'f-accidentRepairShop', 'f-accidentOtherCar',
     'f-delegationInsurer', 'f-gName', 'f-gJob', 'f-gRrn', 'f-gPhone', 'f-gAddress', 'f-gRelation', 'f-gLicense', 'f-gExpiry',
     'f-signRenter', 'f-signGuarantor', 'f-apprManager', 'f-apprChief', 'f-apprCeo', 'f-no'].forEach(function (id) {
       const el = byId(id); if (el) el.value = '';
     });
+  ['f-departHour', 'f-departMin', 'f-returnHour', 'f-returnMin'].forEach(function (id) { const el = byId(id); if (el) el.classList.remove('invalid'); });
   byId('f-selfInsurance').value = '';
   byId('f-ageMark').value = '';
   if (byId('f-copyInsurer')) byId('f-copyInsurer').checked = true;
-  setDepartNow();
+  byId('f-departDate').value = todayStr();
+  byId('f-returnDate').value = todayStr();
   byId('f-contractDate').value = todayStr();
   ['plate', 'id'].forEach(function (p) { resetPanelPhoto(p); panels[p].lastMaskedRaw = ''; });
   clearSignature(false);   // 메모리에만 있던 손님 서명(획 · PNG data URL)도 함께 지움
@@ -4460,8 +4716,8 @@ function resetAll() {
 const MAP_GROUPS = [
   { title: '차량 · 계약번호 (1단계 번호판 · 3단계 직접 입력)', fields: [
     { key: 'accidentPlate', label: '사고대차 차량번호 (번호판 OCR 자동)', hint: '차량사고대차 → 차량번호 칸. 1단계에서 찍은 번호판이 여기로 들어갑니다. (상단 차량번호 VEH.REG.NO. 아님)' },
-    { key: 'carModel', label: '차종 (3단계 직접 입력)' },
-    { key: 'carNumber', label: '대여 차량번호 (상단 VEH.REG.NO. — 선택)' },
+    { key: 'carModel', label: '대여 렌터카 차종 (3단계 맨 아래 · A11)' },
+    { key: 'carNumber', label: '대여 렌터카 차량번호 (3단계 맨 아래 · E11)' },
     { key: 'no', label: '계약번호 (NO.)' }
   ] },
   { title: '신분증 인식 항목 (2단계)', fields: [
@@ -4604,12 +4860,14 @@ function initPhotoPanel(prefix, hasCrop) {
   const galInput = byId(prefix + 'GalleryInput');
   byId(prefix + 'BtnNativeCam').addEventListener('click', function () { camInput.click(); });
   byId(prefix + 'BtnGallery').addEventListener('click', function () { galInput.click(); });
-  camInput.addEventListener('change', function () { const f = this.files && this.files[0]; handlePhotoFile(prefix, f); this.value = ''; });
-  galInput.addEventListener('change', function () { const f = this.files && this.files[0]; handlePhotoFile(prefix, f); this.value = ''; });
+  camInput.addEventListener('change', function () { const f = this.files && this.files[0]; handlePhotoFile(prefix, f, 'camera'); this.value = ''; });
+  galInput.addEventListener('change', function () { const f = this.files && this.files[0]; handlePhotoFile(prefix, f, 'gallery'); this.value = ''; });
   byId(prefix + 'BtnLiveStart').addEventListener('click', function () { startLive(prefix); });
   byId(prefix + 'BtnLiveStop').addEventListener('click', function () { stopLive(); });
   byId(prefix + 'BtnShutter').addEventListener('click', function () { captureLive(prefix); });
   byId(prefix + 'BtnRotate').addEventListener('click', function () { rotateSource(prefix); });
+  byId(prefix + 'BtnSavePhoto').addEventListener('click', function () { savePanelPhotoManually(prefix); });
+  byId(prefix + 'BtnSharePhoto').addEventListener('click', function () { sharePanelPhoto(prefix); });
   byId(prefix + 'BtnOcr').addEventListener('click', function () { runOcrForPanel(prefix, null); });
   byId(prefix + 'BtnRetryPsm').addEventListener('click', function () { runOcrForPanel(prefix, nextRetryPsm(prefix)); });
   byId(prefix + 'BtnRepick').addEventListener('click', function () {
@@ -4634,12 +4892,21 @@ function init() {
   state.mapping = saved || defaultMapping();
 
   byId('f-contractDate').value = todayStr();
-  setDepartNow();
+  byId('f-departDate').value = todayStr();
+  byId('f-returnDate').value = todayStr();
+  ['f-departHour', 'f-departMin', 'f-returnHour', 'f-returnMin', 'r-returnHour', 'r-returnMin'].forEach(function (id) {
+    const el = byId(id); if (el) { el.value = ''; el.classList.remove('invalid'); }
+  });
+  syncPhotoAutoSaveToggles();
   state.idType = 'license';
   updateIdTypeUI();
 
   initPhotoPanel('plate', true);
   initPhotoPanel('id', false);
+  Object.keys(PHOTO_TOGGLE_IDS).forEach(function (p) {
+    const el = byId(PHOTO_TOGGLE_IDS[p]);
+    if (el) el.addEventListener('change', onPhotoAutoSaveToggle);
+  });
   setupLiveNotes();
 
   /* 단계 표시 클릭 */
@@ -4692,14 +4959,13 @@ function init() {
   byId('btnReturnsBack').addEventListener('click', function () { goScreen(state.returnsBackScreen || 1); });
   byId('returnsList').addEventListener('click', onReturnsListClick);
   byId('btnReturnBack').addEventListener('click', openReturnsList);
-  byId('btnReturnNow').addEventListener('click', setReturnNow);
   byId('btnReturnSave').addEventListener('click', doReturnSave);
   byId('btnReturnSaveSticky').addEventListener('click', doReturnSave);
   byId('returnResult').addEventListener('click', onReturnResultClick);
   ['input', 'change'].forEach(function (ev) {
     byId('r-returnDate').addEventListener(ev, autoCalcReturnUsage);
-    byId('r-returnTime').addEventListener(ev, autoCalcReturnUsage);
   });
+  bindTimePairInputs('r-returnHour', 'r-returnMin', autoCalcReturnUsage);
   ['input', 'change'].forEach(function (ev) {
     byId('r-usageDays').addEventListener(ev, updateReturnUsageNote);
     byId('r-usageHours').addEventListener(ev, updateReturnUsageNote);
@@ -4724,12 +4990,11 @@ function init() {
   byId('f-phone').addEventListener('input', function () { refreshFillPreview(); });
   byId('f-gPhone').addEventListener('input', function () { this.value = formatPhone(this.value); });
 
-  /* 출발 일시 */
+  /* 출발 일시: 날짜는 오늘 기본·수정 가능, 시간은 24시간제 직접 입력(자동입력 없음) */
   ['input', 'change'].forEach(function (ev) {
     byId('f-departDate').addEventListener(ev, function () { updateDepartPreview(); refreshFillPreview(); });
-    byId('f-departTime').addEventListener(ev, function () { updateDepartPreview(); refreshFillPreview(); });
   });
-  byId('btnNow').addEventListener('click', function () { setDepartNow(); updateDepartPreview(); refreshFillPreview(); toast('지금 시간으로 맞췄습니다.'); });
+  bindTimePairInputs('f-departHour', 'f-departMin', function () { updateDepartPreview(); refreshFillPreview(); });
 
   /* 3단계 직접 입력 항목 변경 → 5단계 미리보기 갱신 */
   const carModelEl = byId('f-carModel');
@@ -4739,7 +5004,8 @@ function init() {
   }
 
   /* 5단계 추가 항목 변경 → 미리보기 갱신 */
-  ['f-carNumber', 'f-fuelPct', 'f-returnDate', 'f-returnTime', 'f-selfInsurance', 'f-selfDeductible', 'f-covPerson',
+  bindTimePairInputs('f-returnHour', 'f-returnMin', function () { updateUsagePreview(); refreshFillPreview(); });
+  ['f-carNumber', 'f-fuelPct', 'f-returnDate', 'f-selfInsurance', 'f-selfDeductible', 'f-covPerson',
     'f-covProperty', 'f-covInjury', 'f-total', 'f-accidentInsurer', 'f-accidentManager', 'f-accidentReceipt',
     'f-accidentRepairShop', 'f-accidentOtherCar', 'f-delegationInsurer', 'f-ageMark', 'f-contractDate', 'f-no',
     'f-gName', 'f-gJob', 'f-gRrn', 'f-gPhone', 'f-gAddress', 'f-gRelation', 'f-gLicense', 'f-gExpiry',

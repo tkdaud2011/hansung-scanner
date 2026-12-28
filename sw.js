@@ -1,5 +1,5 @@
 /* 한성렌터카 신분증 스캐너 — 앱 껍데기(HTML/아이콘)만 오프라인 캐시. 고객 데이터는 저장하지 않습니다. */
-const CACHE = 'hs-id-scanner-shell-v3';
+const CACHE = 'hs-id-scanner-shell-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (event) {
