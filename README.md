@@ -1,4 +1,4 @@
-# (주)한성렌터카 — 자동차 임대차 계약서·번호판·신분증 스캐너 (PWA)
+# (주)한성렌터카 — 자동차 임대차 계약서 (PWA)
 
 자동차임대차계약서 입력용 **기기 내 처리** 웹앱입니다. GitHub Pages 정적 호스팅만 사용하며,
 고객 정보를 저장하거나 외부 서버로 전송하는 기능이 없습니다.
@@ -17,7 +17,7 @@
 ## 파일 구성
 - `index.html` — 앱 본체 (화면·카메라·OCR 파서·서명 패드·엑셀 저장 로직 포함, 단일 파일)
 - `manifest.json` — PWA 설치 정보 (앱 이름·아이콘·시작 주소)
-- `sw.js` — 서비스 워커 (앱 껍데기 HTML/아이콘만 오프라인 캐시, 고객 데이터는 저장하지 않음 · 캐시 `hs-id-scanner-shell-v9`)
+- `sw.js` — 서비스 워커 (앱 껍데기 HTML/아이콘만 오프라인 캐시, 고객 데이터는 저장하지 않음 · 캐시 `hs-id-scanner-shell-v10` · `manifest.json`·`index.html`은 네트워크 우선이라 업데이트가 바로 반영)
 - `icon-192.png`, `icon-512.png` — 홈 화면 아이콘 ((주)한성렌터카 빨간 H 엠블럼, 흰 바탕 · maskable 안전 여백 16%)
 - `.nojekyll` — GitHub Pages에서 Jekyll 처리 없이 파일을 그대로 제공
 
@@ -29,4 +29,4 @@
 
 ## 업데이트 방법
 이 폴더의 파일을 수정한 뒤 `git add . && git commit -m "..." && git push` 하면 GitHub Pages에 자동 반영됩니다.
-`index.html`이나 `sw.js`를 바꾼 경우 `sw.js`의 `CACHE` 이름의 버전을 올리면 기기에 저장된 이전 캐시가 교체됩니다.
+`index.html`이나 `sw.js`를 바꾼 경우 `sw.js`의 `CACHE` 이름의 버전을 올리고 `index.html`의 `manifest.json?v=...` 값도 올리면 기기에 저장된 이전 캐시와 앱 이름 캐시가 교체됩니다.

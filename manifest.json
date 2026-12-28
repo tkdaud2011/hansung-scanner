@@ -1,7 +1,7 @@
 {
   "name": "(주)한성렌터카",
   "short_name": "(주)한성렌터카",
-  "description": "(주)한성렌터카 자동차 임대차 계약서·번호판·신분증 스캐너",
+  "description": "(주)한성렌터카 자동차 임대차 계약서 — 번호판·신분증 촬영으로 계약서 엑셀(.xlsx) 자동 입력",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
