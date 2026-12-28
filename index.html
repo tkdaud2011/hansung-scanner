@@ -661,6 +661,23 @@ body.auth-locked { padding-bottom: 0; }
 .menu-back-btn { flex: none; width: auto; white-space: nowrap; }
 .field input[readonly] { background: #f1f5f9; color: var(--muted); }
 
+/* 사업장관리 — 사업자 정보 카드 하나에 입력칸 + 저장 바로 위 2열 사진 버튼 */
+.biz-photo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.biz-photo-row .btn { width: 100%; min-height: 54px; padding: 8px 6px; font-size: 15px; line-height: 1.25; letter-spacing: -.02em; }
+.biz-ocr-wrap { margin-top: 12px; }
+.biz-preview-canvas {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: 150px; margin: 0 auto;
+  border-radius: 10px; background: #0f172a; border: 1.5px solid var(--line-soft);
+}
+.biz-ocr-wrap .ocr-status { font-size: 13px; margin-bottom: 5px; }
+.biz-ocr-wrap .ocr-status b { font-size: 14px; }
+.biz-ocr-wrap .progress { height: 8px; }
+.biz-ocr-wrap .error-box { margin-top: 8px; padding: 8px 10px; font-size: 13px; }
+.biz-ocr-retry { width: auto; margin-top: 8px; }
+.biz-ocr-notice { margin-top: 8px; }
+.biz-ocr-notice:empty { display: none; }
+.biz-ocr-notice .chip { margin-right: 6px; }
+
 /* 영업소 목록 */
 .branch-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .branch-list-head h2 { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
@@ -669,17 +686,19 @@ body.auth-locked { padding-bottom: 0; }
 .branch-add-form { margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--line-soft); }
 .branch-add-toggle { font-size: 17px; }
 .branch-list { display: flex; flex-direction: column; gap: 12px; }
-.branch-row { border: 1.5px solid var(--line-soft); border-radius: 14px; padding: 14px 12px 14px 14px; background: #fff; }
+.branch-row { border: 1.5px solid var(--line-soft); border-radius: 14px; padding: 14px 12px; background: #fff; }
 .branch-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .branch-name { font-size: 17px; font-weight: 800; line-height: 1.35; color: var(--ink); letter-spacing: -.01em; word-break: keep-all; overflow-wrap: anywhere; }
 /* 회사명 아래 상세 항목 — 왼쪽 들여쓰기 + 라벨(60px) · 값(1fr) 2열 그리드로 시작선을 세로로 맞춤 */
-.branch-lines { display: flex; flex-direction: column; gap: 6px; padding-left: 18px; }
+.branch-lines { display: flex; flex-direction: column; gap: 6px; padding-left: 10px; }
 .branch-line {
-  display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 2px; align-items: start;
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 2px; align-items: start;
   font-size: 15.5px; font-weight: 700; color: var(--ink-2); line-height: 1.6; letter-spacing: -.005em;
 }
-.branch-label { white-space: nowrap; color: var(--muted); font-weight: 700; }
-.branch-value { min-width: 0; color: var(--ink-2); word-break: break-word; overflow-wrap: anywhere; }
+.branch-label { white-space: nowrap; color: var(--muted); font-weight: 700; font-size: 14.5px; }
+.branch-value { min-width: 0; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
+/* 주소 한 줄 — 390px에서 '경남 사천시 사천대로 1960, 2층'이 '2층'만 다음 줄로 떨어지지 않게 */
+.branch-addr .branch-value { font-size: 14.5px; letter-spacing: -.02em; word-break: keep-all; }
 .branch-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .branch-actions .btn { width: auto; flex: 1 1 auto; }
 .branch-edit-form { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-soft); }
@@ -1444,30 +1463,8 @@ body.auth-locked { padding-bottom: 0; }
   <!-- ============================ SCREEN · 사업장관리 (상단 로고 메뉴) ============================ -->
   <section id="screen-business" class="screen" aria-label="사업장관리">
     <div class="card">
-      <p class="hint" style="margin-top:0">로그인한 계정의 사업장 정보를 바꿀 수 있습니다. <b>저장</b>을 누르면 5단계 최종 확인 · 계약서 사진(PNG) 머리글 · 손님께 보내는 문자 안내에 바로 반영됩니다.</p>
-    </div>
-
-    <div class="card">
-      <h2><span class="badge">사진</span> 사업자등록증으로 자동 입력</h2>
-      <p class="hint" style="margin:0 0 10px">사업자등록증을 찍거나 앨범에서 고르면 기기 안에서 글자를 인식해 아래 <b>사업장 정보</b> 칸을 채워 줍니다. <b>인식 결과는 참고용</b>이니 저장 전에 꼭 확인·수정하세요. (외부 서버 전송 없음)</p>
-      <button type="button" id="bizBtnCamera" class="btn btn-primary btn-big">📷 사업자등록증 촬영</button>
-      <div class="btn-row" style="margin-top:10px">
-        <button type="button" id="bizBtnAlbum" class="btn btn-secondary">🖼️ 앨범에서 불러오기</button>
-        <button type="button" id="bizBtnOcrRetry" class="btn btn-secondary hidden">🔍 다시 인식</button>
-      </div>
-      <input type="file" id="bizCameraInput" accept="image/*" capture="environment" class="hidden">
-      <input type="file" id="bizAlbumInput" accept="image/*" class="hidden">
-      <div id="bizOcrWrap" class="hidden" style="margin-top:12px">
-        <canvas id="bizPreviewCanvas" class="photo-canvas"></canvas>
-        <div class="ocr-status" style="margin-top:10px"><span id="bizOcrStatus">글자 인식 준비 중...</span><b id="bizOcrPct">0%</b></div>
-        <div class="progress"><i id="bizOcrBar"></i></div>
-        <div id="bizOcrError" class="error-box hidden"></div>
-      </div>
-      <div id="bizOcrNotice" class="hint" role="status" aria-live="polite"></div>
-    </div>
-
-    <div class="card">
-      <h2><span class="badge">기본</span> 사업장 정보</h2>
+      <h2><span class="badge">기본</span> 사업자 정보</h2>
+      <p class="hint" style="margin:0 0 12px">로그인한 계정의 사업장 정보를 바꿀 수 있습니다. <b>저장</b>을 누르면 5단계 최종 확인 · 계약서 사진(PNG) 머리글 · 손님께 보내는 문자 안내에 바로 반영됩니다. 아래 <b>사업자등록증 등록</b>(카메라)이나 <b>앨범에서 불러오기</b>로 사진을 올리면 기기 안에서 글자를 인식해 이 칸들을 채워 줍니다. <b>인식 결과는 참고용</b>이니 저장 전에 꼭 확인·수정하세요. (외부 서버 전송 없음)</p>
       <div class="field">
         <label for="bizCompany">회사명 / 지점명 (상호·법인명) <span class="auth-req">필수</span></label>
         <input id="bizCompany" type="text" autocomplete="organization" placeholder="예: (주)한성렌터카 우주항공 예약소">
@@ -1509,8 +1506,22 @@ body.auth-locked { padding-bottom: 0; }
         <label for="bizUsername">아이디 <span class="auth-opt">변경 불가</span></label>
         <input id="bizUsername" type="text" readonly aria-readonly="true" tabindex="-1">
       </div>
+      <div id="bizOcrWrap" class="biz-ocr-wrap hidden">
+        <canvas id="bizPreviewCanvas" class="biz-preview-canvas"></canvas>
+        <div class="ocr-status" style="margin-top:8px"><span id="bizOcrStatus">글자 인식 준비 중...</span><b id="bizOcrPct">0%</b></div>
+        <div class="progress"><i id="bizOcrBar"></i></div>
+        <div id="bizOcrError" class="error-box hidden"></div>
+        <button type="button" id="bizBtnOcrRetry" class="btn btn-secondary btn-mini biz-ocr-retry hidden">🔍 다시 인식</button>
+      </div>
+      <div id="bizOcrNotice" class="hint biz-ocr-notice" role="status" aria-live="polite"></div>
+      <input type="file" id="bizCameraInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="bizAlbumInput" accept="image/*" class="hidden">
+      <div class="biz-photo-row">
+        <button type="button" id="bizBtnCamera" class="btn btn-primary">📷 사업자등록증 등록</button>
+        <button type="button" id="bizBtnAlbum" class="btn btn-secondary">🖼️ 앨범에서 불러오기</button>
+      </div>
+      <button type="button" id="btnBusinessSave" class="btn btn-primary btn-big" style="margin-top:10px">저장</button>
       <div id="businessStatus" class="fleet-status" role="status" aria-live="polite"></div>
-      <button type="button" id="btnBusinessSave" class="btn btn-primary btn-big" style="margin-top:12px">저장</button>
     </div>
   </section>
 
