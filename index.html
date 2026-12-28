@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
-<meta name="description" content="한성렌터카 번호판·신분증 촬영으로 자동차임대차계약서 엑셀(.xlsx)을 자동 입력하는 기기 내 처리 웹앱">
+<meta name="description" content="(주)한성렌터카 자동차 임대차 계약서·번호판·신분증 스캐너 — 촬영으로 계약서 엑셀(.xlsx)을 자동 입력하는 기기 내 처리 웹앱">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="신분증 스캐너">
-<title>한성렌터카 신분증 스캐너</title>
+<meta name="apple-mobile-web-app-title" content="(주)한성렌터카">
+<title>(주)한성렌터카</title>
 <!--PWA_HEAD_START-->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -211,7 +211,7 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .field:last-child { margin-bottom: 0; }
 .field label { display: block; font-size: 15px; font-weight: 800; color: var(--ink-2); margin-bottom: 6px; }
 .field input[type="text"], .field input[type="tel"], .field input[type="number"], .field input[type="search"],
-.field input[type="date"], .field select, .field textarea {
+.field input[type="password"], .field input[type="date"], .field select, .field textarea {
   width: 100%; padding: 13px 14px; font-size: 19px; font-weight: 600;
   color: var(--ink); background: #fff; border: 2px solid var(--line);
   border-radius: 12px; outline: none; min-height: 54px;
@@ -531,6 +531,86 @@ h2.history-title { font-size: 19px; line-height: 1.3; margin: 0; flex: 1 1 auto;
 .history-detail-actions .btn { width: 100%; }
 .history-empty { text-align: center; padding: 34px 16px; color: var(--muted); font-weight: 700; line-height: 1.6; }
 
+/* ===== 로그인 · 간단 회원가입 게이트 (#screen-auth) ===== */
+body.auth-locked .appbar, body.auth-locked .app { display: none !important; }
+body.auth-locked { padding-bottom: 0; }
+.auth-gate { display: block; min-height: 100vh; padding: 26px 16px 36px; }
+.auth-wrap { max-width: 440px; margin: 0 auto; }
+.auth-brand { text-align: center; margin: 6px 0 18px; }
+.auth-brand-logo {
+  width: 82px; height: 82px; margin: 0 auto 12px; border-radius: 22px; background: #fff;
+  border: 1.5px solid var(--line-soft); box-shadow: var(--shadow); padding: 6px;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-brand-logo .logo-img { width: 100%; height: 100%; object-fit: contain; }
+.auth-brand h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.2; color: var(--ink); }
+.auth-brand-sub { margin-top: 5px; font-size: 14.5px; font-weight: 700; color: var(--muted); }
+.auth-card {
+  background: var(--card); border: 1.5px solid var(--line-soft); border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .08); padding: 16px 16px 15px;
+}
+.auth-tabs { display: flex; gap: 4px; background: #eef2f7; border-radius: 14px; padding: 4px; margin-bottom: 16px; }
+.auth-tab {
+  flex: 1; min-height: 46px; border: none; border-radius: 11px; background: transparent;
+  color: var(--muted); font-size: 15.5px; font-weight: 800; cursor: pointer;
+}
+.auth-tab.active { background: #fff; color: var(--primary); box-shadow: var(--shadow); }
+.auth-form .field { margin-bottom: 13px; }
+.auth-form .field label { display: block; font-size: 15px; font-weight: 800; color: var(--ink-2); margin-bottom: 6px; }
+.auth-form .hint { margin-top: 5px; font-size: 12.5px; }
+.auth-req, .auth-opt {
+  display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 999px;
+  padding: 1px 8px; margin-left: 5px; vertical-align: middle;
+}
+.auth-req { color: var(--primary); background: var(--primary-soft); border: 1px solid #bfdbfe; }
+.auth-opt { color: var(--muted); background: #f1f5f9; border: 1px solid var(--line-soft); }
+.auth-pw-row { display: flex; gap: 8px; align-items: stretch; }
+.auth-pw-row input { flex: 1 1 auto; min-width: 0; }
+.auth-pw-toggle {
+  flex: none; width: 54px; min-height: 54px; border: 2px solid var(--line); border-radius: 12px;
+  background: #fff; font-size: 19px; line-height: 1; cursor: pointer; color: var(--ink-2);
+}
+.auth-pw-toggle:active { background: #f1f5f9; }
+.auth-remember { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 800; margin: 2px 0 10px; cursor: pointer; }
+.auth-msg { border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; }
+.auth-msg.error { background: var(--danger-soft); color: var(--danger); border: 1.5px solid #fca5a5; }
+.auth-msg.ok { background: var(--success-soft); color: #14532d; border: 1.5px solid #86efac; }
+.auth-submit { width: 100%; }
+.auth-switch { margin-top: 8px; text-align: center; }
+.auth-switch .btn-ghost { width: 100%; font-weight: 800; }
+.auth-note {
+  margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: #f8fafc;
+  border: 1px dashed var(--line); color: var(--muted); font-size: 12.5px; font-weight: 600;
+  line-height: 1.5; text-align: center;
+}
+.auth-foot { margin-top: 14px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+.auth-optional-grid { margin-bottom: 13px; }
+.auth-optional-grid .field { margin-bottom: 0; }
+@media (max-width: 380px) {
+  .auth-optional-grid { grid-template-columns: 1fr; gap: 0; }
+  .auth-optional-grid .field { margin-bottom: 13px; }
+}
+
+/* 대여 기록 보관함 상단 내 계정 바 */
+.history-account-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #f8fbff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 9px 10px 9px 12px;
+  margin-bottom: 8px;
+}
+.history-account-who { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.history-account-avatar {
+  flex: none; width: 38px; height: 38px; border-radius: 12px; background: #fff;
+  border: 1.5px solid var(--line-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+}
+.history-account-text { min-width: 0; }
+.history-account-cap { font-size: 11.5px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+.history-account-summary {
+  font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.35;
+  word-break: break-all;
+}
+.history-logout-btn { flex: none; width: auto; min-height: 42px; padding: 7px 12px; white-space: nowrap; }
+.history-account-scope { margin: 0 2px 12px; font-size: 12.5px; }
+
 /* 토스트 */
 .toast {
   position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);
@@ -561,19 +641,100 @@ h2.history-title { font-size: 19px; line-height: 1.3; margin: 0; flex: 1 1 auto;
 
 </style>
 </head>
-<body>
-<header class="appbar">
+<body class="auth-locked">
+<!-- ============================ SCREEN · 로그인 · 간단 회원가입 게이트 ============================ -->
+<section id="screen-auth" class="auth-gate" aria-label="로그인 및 간단 회원가입">
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="auth-brand-logo"><img class="logo-img" id="authLogoImg" src="./icon-192.png" alt="(주)한성렌터카 로고"></div>
+      <h1>(주)한성렌터카</h1>
+      <div class="auth-brand-sub">임대차 계약서 · 번호판 · 신분증 스캐너</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist" aria-label="로그인 또는 간단 회원가입">
+        <button type="button" id="authTabLogin" class="auth-tab active" role="tab" aria-selected="true" aria-controls="authLoginForm">로그인</button>
+        <button type="button" id="authTabSignup" class="auth-tab" role="tab" aria-selected="false" aria-controls="authSignupForm">간단 회원가입</button>
+      </div>
+
+      <form id="authLoginForm" class="auth-form" novalidate autocomplete="off">
+        <div class="field">
+          <label for="authLoginId">아이디</label>
+          <input id="authLoginId" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="아이디를 입력해 주세요">
+        </div>
+        <div class="field">
+          <label for="authLoginPw">비밀번호</label>
+          <div class="auth-pw-row">
+            <input id="authLoginPw" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력해 주세요">
+            <button type="button" id="authLoginPwToggle" class="auth-pw-toggle" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">👁</button>
+          </div>
+        </div>
+        <label class="check auth-remember"><input type="checkbox" id="authRemember"> 자동 로그인</label>
+        <div id="authLoginMsg" class="auth-msg error hidden" role="alert"></div>
+        <button type="submit" id="btnAuthLogin" class="btn btn-primary btn-big auth-submit">로그인</button>
+        <div class="auth-switch">
+          <button type="button" id="btnAuthGoSignup" class="btn btn-ghost">간단 회원가입</button>
+        </div>
+      </form>
+
+      <form id="authSignupForm" class="auth-form hidden" novalidate autocomplete="off">
+        <div class="field">
+          <label for="authSignupCompany">회사명 / 지점명 <span class="auth-req">필수</span></label>
+          <input id="authSignupCompany" name="organization" type="text" autocomplete="organization" placeholder="예: (주)한성렌터카 우주항공 예약소">
+          <div class="hint">계약서 상호 · 계약서 사진 · 손님께 보내는 문자 안내에 이 이름이 표시됩니다.</div>
+        </div>
+        <div class="field">
+          <label for="authSignupId">아이디 <span class="auth-req">필수</span></label>
+          <input id="authSignupId" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="아이디 (3자 이상)">
+          <div class="hint">영문 · 숫자 · 한글 · 밑줄(_) · 점(.) · 하이픈(-) 사용 가능</div>
+        </div>
+        <div class="field">
+          <label for="authSignupPw">비밀번호 <span class="auth-req">필수</span></label>
+          <div class="auth-pw-row">
+            <input id="authSignupPw" name="new-password" type="password" autocomplete="new-password" placeholder="비밀번호 (4자 이상)">
+            <button type="button" id="authSignupPwToggle" class="auth-pw-toggle" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="authSignupPw2">비밀번호 확인 <span class="auth-req">필수</span></label>
+          <input id="authSignupPw2" name="confirm-password" type="password" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력">
+        </div>
+        <div class="field-grid-2 auth-optional-grid">
+          <div class="field">
+            <label for="authSignupPhone">대표 전화번호 <span class="auth-opt">선택</span></label>
+            <input id="authSignupPhone" name="tel" type="text" inputmode="tel" placeholder="예: 055)852-8887">
+          </div>
+          <div class="field">
+            <label for="authSignupFax">팩스번호 <span class="auth-opt">선택</span></label>
+            <input id="authSignupFax" name="fax" type="text" inputmode="tel" placeholder="예: 055)854-5783">
+          </div>
+        </div>
+        <div id="authSignupMsg" class="auth-msg error hidden" role="alert"></div>
+        <button type="submit" id="btnAuthSignup" class="btn btn-primary btn-big auth-submit">가입하고 시작하기</button>
+        <div class="auth-switch">
+          <button type="button" id="btnAuthGoLogin" class="btn btn-ghost">로그인으로 돌아가기</button>
+        </div>
+      </form>
+
+      <div id="authNote" class="auth-note">현재는 시안(이 기기 내 저장) 버전이에요. 다른 휴대폰과의 동시 접속·기록 동기화는 추후 서버 연동 시 지원됩니다.</div>
+    </div>
+
+    <div class="auth-foot">🔒 비밀번호는 이 기기에서만 해시되어 저장되며 외부 서버로 전송되지 않습니다.</div>
+  </div>
+</section>
+
+<header class="appbar" id="appHeader">
   <div class="appbar-inner">
     <button type="button" id="btnOpenHistory" class="logo logo-btn" aria-label="대여 기록 조회" title="눌러서 대여 기록 조회"><img class="logo-img" src="./icon-192.png" alt="" aria-hidden="true"></button>
     <div class="appbar-title">
-      <h1>한성렌터카 신분증 스캐너</h1>
-      <div class="sub">번호판 · 신분증 촬영 → 손님 서명 → 자동차임대차계약서 엑셀 자동 입력</div>
+      <h1>(주)한성렌터카</h1>
+      <div class="sub">임대차 계약서 · 번호판 · 신분증 스캐너</div>
     </div>
     <button type="button" id="btnReturnHome" class="return-home-btn" aria-label="차량반납 목록 열기">🚗 차량반납 <span id="returnCountBadge" class="count-badge">(0)</span></button>
   </div>
 </header>
 
-<div class="app">
+<div class="app" id="appMain">
   <div class="privacy" role="note">
     <span class="ico" aria-hidden="true">🔒</span>
     <span>신분증 사진과 개인정보는 외부 서버로 전송되지 않으며, 이 기기 안에서만 처리됩니다.</span>
@@ -1130,6 +1291,17 @@ h2.history-title { font-size: 19px; line-height: 1.3; margin: 0; flex: 1 1 auto;
   <!-- ============================ SCREEN · 대여 기록 보관함 (상단 로고 클릭) ============================ -->
   <section id="screen-history" class="screen" aria-label="대여 기록 보관함">
     <div class="card history-header-card">
+      <div class="history-account-bar">
+        <div class="history-account-who">
+          <span class="history-account-avatar" aria-hidden="true">👤</span>
+          <div class="history-account-text">
+            <div class="history-account-cap">내 계정</div>
+            <div id="historyAccountSummary" class="history-account-summary">—</div>
+          </div>
+        </div>
+        <button type="button" id="btnLogout" class="btn btn-secondary btn-mini history-logout-btn">로그아웃</button>
+      </div>
+      <div class="history-account-scope hint">🔐 이 계정의 보유 차량 목록과 대여 기록만 표시됩니다.</div>
       <div class="history-header-row">
         <h2 id="historyTitle" class="history-title">📋 대여 기록 보관함 (0건)</h2>
         <button type="button" id="btnHistoryBack" class="btn btn-secondary btn-mini history-back-btn">← 돌아가기</button>
@@ -1454,8 +1626,34 @@ function contractPngBase(v, fallbackDate) {
 function contractPngName(v, fallbackDate) { return contractPngBase(v, fallbackDate) + '.png'; }
 /* 손님 전화번호 → 숫자만 (sms: 링크용). 번호가 없으면 '' */
 function contractPhoneDigits(phone) { return digitsOnly(phone); }
+/* ---------- 회사(계정) 정보 표시 기본값 ----------
+   로그인한 계정에 회사명·전화·팩스가 있으면 계약서 사진(PNG)·문자 안내·5단계 요약에 표시하고,
+   비어 있으면 한성렌터카 우주항공 예약소 기본값으로 깔끔하게 채웁니다. (엑셀 템플릿 매핑은 건드리지 않음) */
+const DEFAULT_COMPANY_NAME = '(주)한성렌터카 우주항공 예약소';
+const DEFAULT_COMPANY_PHONE = '055)852-8887';
+const DEFAULT_COMPANY_FAX = '055)854-5783';
+function companyNameOf(company) { const c = String(company == null ? '' : company).trim(); return c || DEFAULT_COMPANY_NAME; }
+function companyPhoneOf(phone) { const p = String(phone == null ? '' : phone).trim(); return p || DEFAULT_COMPANY_PHONE; }
+function companyFaxOf(fax) { const f = String(fax == null ? '' : fax).trim(); return f || DEFAULT_COMPANY_FAX; }
+/* 현재 로그인 계정의 회사 정보 (로그아웃 상태·값 없음 → 기본값). override 로 특정 계정 값을 넘길 수도 있습니다. */
+function activeCompanyProfile(override) {
+  let u = null;
+  try { u = (typeof AuthStore !== 'undefined' && AuthStore && AuthStore.currentUser) ? AuthStore.currentUser() : null; } catch (e) { u = null; }
+  let company = u && u.company;
+  let phone = u && u.phone;
+  let fax = u && u.fax;
+  if (override && typeof override === 'object') {
+    if (override.company != null) company = override.company;
+    if (override.phone != null) phone = override.phone;
+    if (override.fax != null) fax = override.fax;
+  } else if (typeof override === 'string' && override.trim()) {
+    company = override;
+  }
+  return { company: companyNameOf(company), phone: companyPhoneOf(phone), fax: companyFaxOf(fax) };
+}
+
 /* 문자 앱에 미리 채워 넣을 정중한 안내 문구 (사진은 첨부되지 않고 본문만 채워집니다) */
-function buildContractSmsText(v, returned) {
+function buildContractSmsText(v, returned, company) {
   function dtValText(x) {
     let d = null;
     if (x instanceof Date) d = isNaN(x.getTime()) ? null : x;
@@ -1463,7 +1661,8 @@ function buildContractSmsText(v, returned) {
     if (!d) return '';
     return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
-  const lines = ['안녕하세요, (주)한성렌터카 우주항공 예약소입니다.'];
+  const prof = activeCompanyProfile(company);
+  const lines = ['안녕하세요, ' + prof.company + '입니다.'];
   lines.push(returned ? '차량 반납이 완료된 자동차 임대차 계약서 사진을 보내드립니다. 확인해 주세요.' : '자동차 임대차 계약서 사진을 보내드립니다. 확인해 주세요.');
   const car = [v && v.carModel, v && v.carNumber].filter(function (x) { return x && String(x).trim(); }).join(' / ');
   if (car) lines.push('차량: ' + car);
@@ -1472,7 +1671,7 @@ function buildContractSmsText(v, returned) {
   if (depText) lines.push('출발: ' + depText);
   const retText = returned ? dtValText(v && v.returnDate) : '';
   if (retText) lines.push('도착: ' + retText);
-  lines.push('문의: 055)852-8887');
+  lines.push('문의: ' + prof.phone);
   return lines.join('\n');
 }
 /* 문자 앱 열기 링크: sms:{숫자만}?body={인코딩한 본문}. 번호가 없으면 '' */
@@ -1760,6 +1959,301 @@ function parseIdCard(safeText, idType) {
 
   return out;
 }
+
+/* =========================================================================
+   AuthStore — 로그인 · 간단 회원가입 · 자동 로그인 (시안: 이 기기 내 저장)
+   -------------------------------------------------------------------------
+   나중에 서버(Supabase / Firebase 등)로 옮길 때 이 객체 내부만 바꾸면 되도록
+   계정·세션 저장소 접근을 한 곳에 모았습니다.
+   - 계정 목록       : localStorage  'hs_auth_users_v1'   (배열)
+   - 자동 로그인 세션 : localStorage  'hs_auth_auto_v1'    (자동 로그인 체크 시)
+   - 탭/앱 세션       : sessionStorage 'hs_auth_session_v1' (자동 로그인 꺼짐 → 탭/앱 닫으면 로그아웃)
+   - 비밀번호         : 계정마다 임의 salt + SHA-256 해시만 저장 (원문 비밀번호 저장 안 함)
+   - 동시 접속 허용   : 새로 로그인해도 다른 탭/기기의 세션을 끊지 않습니다.
+   계정 스키마: { id, username(소문자 고유 키), displayId(입력한 그대로), company, phone, fax, salt, passwordHash, createdAt }
+   ========================================================================= */
+const AuthStore = (function () {
+  const USERS_KEY = 'hs_auth_users_v1';
+  const AUTO_KEY = 'hs_auth_auto_v1';
+  const SESSION_KEY = 'hs_auth_session_v1';
+  const FLEET_KEY_PREFIX = 'hs_rental_fleet_v2_';
+  const LEGACY_FLEET_KEY = 'hs_rental_fleet_v1';
+  const LEGACY_FLEET_MIGRATED_KEY = 'hs_auth_legacy_fleet_migrated_v1';
+  const LEGACY_CONTRACTS_MIGRATED_KEY = 'hs_auth_legacy_contracts_migrated_v1';
+  const USERNAME_RE = /^[A-Za-z0-9_.\-가-힣]{3,30}$/;
+  const MIN_PASSWORD_LEN = 4;
+  const HASH_PREFIX = 'hs-id-scanner-v1:';
+
+  /* ---------- 저장소 접근 (localStorage / sessionStorage) ---------- */
+  function lsGet(key) { try { return (typeof localStorage !== 'undefined' && localStorage) ? localStorage.getItem(key) : null; } catch (e) { return null; } }
+  function lsSet(key, val) { try { if (typeof localStorage !== 'undefined' && localStorage) { localStorage.setItem(key, val); return true; } } catch (e) { /* 무시 */ } return false; }
+  function lsRemove(key) { try { if (typeof localStorage !== 'undefined' && localStorage) localStorage.removeItem(key); } catch (e) { /* 무시 */ } }
+  function ssGet(key) { try { return (typeof sessionStorage !== 'undefined' && sessionStorage) ? sessionStorage.getItem(key) : null; } catch (e) { return null; } }
+  function ssSet(key, val) { try { if (typeof sessionStorage !== 'undefined' && sessionStorage) { sessionStorage.setItem(key, val); return true; } } catch (e) { /* 무시 */ } return false; }
+  function ssRemove(key) { try { if (typeof sessionStorage !== 'undefined' && sessionStorage) sessionStorage.removeItem(key); } catch (e) { /* 무시 */ } }
+
+  /* ---------- UTF-8 · hex · SHA-256 (crypto.subtle 이 없는 환경용 순수 JS 대체) ---------- */
+  function utf8Bytes(str) {
+    const out = [];
+    const s = String(str == null ? '' : str);
+    for (let i = 0; i < s.length; i++) {
+      let c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) { out.push(0xC0 | (c >> 6), 0x80 | (c & 63)); }
+      else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) {
+        const c2 = s.charCodeAt(++i);
+        const cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+        out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else { out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+    }
+    return out;
+  }
+  function bytesToHex(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i++) s += ('0' + (bytes[i] & 255).toString(16)).slice(-2);
+    return s;
+  }
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256Bytes(bytes) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const l = bytes.length;
+    const total = ((l + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[l] = 0x80;
+    const dv = new DataView(buf.buffer);
+    const bits = l * 8;
+    dv.setUint32(total - 8, Math.floor(bits / 0x100000000));
+    dv.setUint32(total - 4, bits >>> 0);
+    const w = new Uint32Array(64);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    const out = new Uint8Array(32);
+    const odv = new DataView(out.buffer);
+    for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i]);
+    return out;
+  }
+  function sha256Hex(str) { return bytesToHex(sha256Bytes(utf8Bytes(str))); }
+  function randomBytes(n) {
+    const arr = new Uint8Array(n);
+    if (typeof crypto !== 'undefined' && crypto && typeof crypto.getRandomValues === 'function') {
+      try { crypto.getRandomValues(arr); return arr; } catch (e) { /* 아래 대체 */ }
+    }
+    for (let i = 0; i < n; i++) arr[i] = Math.floor(Math.random() * 256);
+    return arr;
+  }
+  function randomHex(nBytes) { return bytesToHex(randomBytes(nBytes)); }
+
+  /* 비밀번호 해시: 'prefix + salt + ':' + password' 를 SHA-256 → 64자리 hex */
+  async function hashPassword(password, salt) {
+    const msg = HASH_PREFIX + String(salt == null ? '' : salt) + ':' + String(password == null ? '' : password);
+    if (typeof crypto !== 'undefined' && crypto && crypto.subtle && typeof crypto.subtle.digest === 'function') {
+      try {
+        const data = new Uint8Array(utf8Bytes(msg));
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        return bytesToHex(new Uint8Array(buf));
+      } catch (e) { /* Web Crypto 사용 불가 → 순수 JS SHA-256 */ }
+    }
+    return sha256Hex(msg);
+  }
+
+  /* ---------- 계정 목록 ---------- */
+  function loadUsers() {
+    try {
+      const raw = lsGet(USERS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (u) { return u && u.id && u.username; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveUsers(users) { return lsSet(USERS_KEY, JSON.stringify(users)); }
+  function publicAccount(u) {
+    if (!u) return null;
+    return { id: u.id, username: u.username, displayId: u.displayId || u.username, company: u.company || '', phone: u.phone || '', fax: u.fax || '', createdAt: u.createdAt || 0 };
+  }
+  function findByUsername(username) {
+    const key = String(username == null ? '' : username).trim().toLowerCase();
+    if (!key) return null;
+    return loadUsers().find(function (u) { return u.username === key; }) || null;
+  }
+  function findById(id) {
+    if (!id) return null;
+    return loadUsers().find(function (u) { return u.id === id; }) || null;
+  }
+  /* 이 기기에 만든 첫 번째 계정 (기존 데이터 이전 대상) */
+  function firstAccount() {
+    const users = loadUsers();
+    if (!users.length) return null;
+    return users.slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); })[0] || null;
+  }
+  function listUsers() { return loadUsers().map(publicAccount); }
+
+  /* ---------- 세션 ---------- */
+  function makeSession(acc) {
+    return { accountId: acc.id, username: acc.username, token: randomHex(16), createdAt: Date.now() };
+  }
+  function parseSession(raw) {
+    try {
+      const s = raw ? JSON.parse(raw) : null;
+      if (!s || !s.accountId) return null;
+      return { accountId: s.accountId, username: s.username || '', token: s.token || '', createdAt: s.createdAt || 0 };
+    } catch (e) { return null; }
+  }
+  /* 현재 유효한 세션: 자동 로그인(localStorage) 우선, 없으면 이번 탭 세션(sessionStorage) */
+  function activeSession() {
+    const auto = parseSession(lsGet(AUTO_KEY));
+    if (auto && findById(auto.accountId)) return { session: auto, persistent: true };
+    const sess = parseSession(ssGet(SESSION_KEY));
+    if (sess && findById(sess.accountId)) return { session: sess, persistent: false };
+    return null;
+  }
+  function currentUser() {
+    const act = activeSession();
+    if (!act) return null;
+    return publicAccount(findById(act.session.accountId));
+  }
+  /* 새 세션 시작 — 기존 세션(다른 탭·기기)은 건드리지 않습니다 (동시 접속 허용). */
+  function beginSession(accountId, remember) {
+    const acc = findById(accountId);
+    if (!acc) return { ok: false, error: '계정을 찾을 수 없어요.' };
+    const sess = makeSession(acc);
+    if (remember) {
+      lsSet(AUTO_KEY, JSON.stringify(sess));
+      ssSet(SESSION_KEY, JSON.stringify(sess));
+    } else {
+      lsRemove(AUTO_KEY);
+      ssSet(SESSION_KEY, JSON.stringify(sess));
+    }
+    return { ok: true, account: publicAccount(acc), remember: !!remember };
+  }
+  function logout() {
+    lsRemove(AUTO_KEY);
+    ssRemove(SESSION_KEY);
+  }
+
+  /* ---------- 간단 회원가입 ---------- */
+  async function signup(input) {
+    const o = input || {};
+    const company = String(o.company == null ? '' : o.company).trim().replace(/\s+/g, ' ');
+    const displayId = String(o.username == null ? '' : o.username).trim();
+    const username = displayId.toLowerCase();
+    const password = String(o.password == null ? '' : o.password);
+    const password2 = String(o.password2 == null ? '' : o.password2);
+    const phone = String(o.phone == null ? '' : o.phone).trim();
+    const fax = String(o.fax == null ? '' : o.fax).trim();
+    if (!company) return { ok: false, field: 'company', error: '회사명 / 지점명을 입력해 주세요.' };
+    if (!displayId) return { ok: false, field: 'username', error: '아이디를 입력해 주세요.' };
+    if (!USERNAME_RE.test(displayId)) return { ok: false, field: 'username', error: '아이디는 3자 이상 30자 이하의 영문·숫자·한글·밑줄(_)·점(.)·하이픈(-)만 사용할 수 있어요.' };
+    if (findByUsername(username)) return { ok: false, field: 'username', error: '이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요.' };
+    if (password.length < MIN_PASSWORD_LEN) return { ok: false, field: 'password', error: '비밀번호는 4자 이상 입력해 주세요.' };
+    if (password !== password2) return { ok: false, field: 'password2', error: '비밀번호가 서로 달라요. 다시 확인해 주세요.' };
+    const salt = randomHex(16);
+    const passwordHash = await hashPassword(password, salt);
+    const now = Date.now();
+    const account = {
+      id: 'u_' + now.toString(36) + '_' + randomHex(4),
+      username: username,
+      displayId: displayId,
+      company: company,
+      phone: phone,
+      fax: fax,
+      salt: salt,
+      passwordHash: passwordHash,
+      createdAt: now
+    };
+    const users = loadUsers();
+    // 해시를 계산하는 동안 같은 아이디로 먼저 가입된 경우를 막기 위해 저장 직전에 한 번 더 확인
+    if (users.some(function (u) { return u.username === username; })) {
+      return { ok: false, field: 'username', error: '이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요.' };
+    }
+    users.push(account);
+    saveUsers(users);
+    return { ok: true, account: publicAccount(account) };
+  }
+
+  /* ---------- 로그인 ---------- */
+  async function login(input, password, remember) {
+    let username = '', pw = '', rem = false;
+    if (input && typeof input === 'object') { username = input.username; pw = input.password; rem = !!input.remember; }
+    else { username = input; pw = password; rem = !!remember; }
+    const idRaw = String(username == null ? '' : username).trim();
+    const pwStr = String(pw == null ? '' : pw);
+    if (!idRaw || !pwStr) return { ok: false, field: 'form', error: '아이디와 비밀번호를 모두 입력해 주세요.' };
+    const account = findByUsername(idRaw);
+    if (!account) return { ok: false, field: 'form', error: '아이디 또는 비밀번호가 올바르지 않아요.' };
+    const hash = await hashPassword(pwStr, account.salt);
+    if (hash !== account.passwordHash) return { ok: false, field: 'form', error: '아이디 또는 비밀번호가 올바르지 않아요.' };
+    return beginSession(account.id, rem);
+  }
+
+  /* ---------- 계정별 보유 차량 목록 키 · 기존 데이터 이전 도우미 ---------- */
+  function fleetKeyFor(accountId) { return FLEET_KEY_PREFIX + String(accountId || 'guest'); }
+  /* 첫 계정에 한해, 계정 구분이 없던 예전 보유 차량(hs_rental_fleet_v1)을 그 계정 목록으로 한 번만 옮깁니다. */
+  function migrateLegacyFleet(accountId) {
+    if (!accountId) return false;
+    const first = firstAccount();
+    if (!first || first.id !== accountId) return false;
+    if (lsGet(LEGACY_FLEET_MIGRATED_KEY)) return false;
+    let legacy = null;
+    try { const raw = lsGet(LEGACY_FLEET_KEY); legacy = raw ? JSON.parse(raw) : null; } catch (e) { legacy = null; }
+    if (Array.isArray(legacy) && legacy.length) {
+      const targetKey = fleetKeyFor(accountId);
+      let existing = [];
+      try { const raw2 = lsGet(targetKey); existing = raw2 ? JSON.parse(raw2) : []; } catch (e) { existing = []; }
+      if (!Array.isArray(existing)) existing = [];
+      const order = [];
+      const byPlate = {};
+      function normPlate(p) { return String(p == null ? '' : p).replace(/\s+/g, '').toUpperCase(); }
+      existing.forEach(function (x) { if (x && x.plate) { const k = normPlate(x.plate); if (!byPlate[k]) { byPlate[k] = x; order.push(k); } } });
+      legacy.forEach(function (x) { if (x && x.plate) { const k = normPlate(x.plate); if (!byPlate[k]) { byPlate[k] = x; order.push(k); } } });
+      if (order.length) lsSet(targetKey, JSON.stringify(order.map(function (k) { return byPlate[k]; })));
+    }
+    lsSet(LEGACY_FLEET_MIGRATED_KEY, JSON.stringify({ accountId: accountId, at: Date.now() }));
+    return true;
+  }
+  function legacyContractsMigrated() { return !!lsGet(LEGACY_CONTRACTS_MIGRATED_KEY); }
+  function markLegacyContractsMigrated(accountId) { lsSet(LEGACY_CONTRACTS_MIGRATED_KEY, JSON.stringify({ accountId: accountId, at: Date.now() })); }
+
+  return {
+    USERS_KEY: USERS_KEY, AUTO_KEY: AUTO_KEY, SESSION_KEY: SESSION_KEY,
+    FLEET_KEY_PREFIX: FLEET_KEY_PREFIX, LEGACY_FLEET_KEY: LEGACY_FLEET_KEY,
+    MIN_PASSWORD_LEN: MIN_PASSWORD_LEN,
+    loadUsers: loadUsers, listUsers: listUsers, findByUsername: findByUsername, findById: findById, firstAccount: firstAccount,
+    hashPassword: hashPassword, sha256Hex: sha256Hex,
+    signup: signup, login: login, beginSession: beginSession, logout: logout,
+    activeSession: activeSession, currentUser: currentUser,
+    fleetKeyFor: fleetKeyFor, migrateLegacyFleet: migrateLegacyFleet,
+    legacyContractsMigrated: legacyContractsMigrated, markLegacyContractsMigrated: markLegacyContractsMigrated
+  };
+})();
 
 /* =========================================================================
    app2_excel.js : 엑셀 템플릿 자동 셀 감지 · 입력값 작성 계획 · ExcelJS 저장 · IndexedDB
@@ -3083,23 +3577,32 @@ async function sharePanelPhoto(prefix) {
 
 /* =========================================================================
    보유 렌터카 목록 (차량번호 → 차종 자동 입력)
-   - 내 렌터카의 차량번호·차종을 이 기기(localStorage hs_rental_fleet_v1)에만 저장합니다. (외부 전송 없음)
+   - 내 렌터카의 차량번호·차종을 이 기기(localStorage)에만 저장합니다. (외부 전송 없음)
+   - 로그인 계정별로 분리 보관합니다: hs_rental_fleet_v2_${account.id}
+     (계정 구분이 없던 예전 hs_rental_fleet_v1 데이터는 첫 계정에 한 번만 옮겨 집니다)
    - 3단계 대여 렌터카 차량번호(E11)를 누르면 목록이 펼쳐지고, 고르면 E11 · A11 이 함께 채워집니다.
    ========================================================================= */
-const FLEET_KEY = 'hs_rental_fleet_v1';
 let fleetCache = null;        // [{ plate, model }]
+let fleetCacheKey = '';       // fleetCache 가 어느 계정 키의 목록인지
 let fleetDropOpen = false;    // 차량번호 드롭다운 펼침 여부
 let fleetDropActive = -1;     // 키보드 강조 행
 let fleetDropQuery = '';      // 드롭다운이 지금 보여 주는 검색어
 let fleetPanelOpen = false;   // 보유 차량 관리 패널 펼침 여부 (기본은 접힘)
 
+/* 현재 로그인 계정의 보유 차량 storage 키 (로그아웃 상태에서는 guest 키 — 비어 있음) */
+function fleetKey() {
+  const u = (typeof AuthStore !== 'undefined' && AuthStore) ? AuthStore.currentUser() : null;
+  return (typeof AuthStore !== 'undefined' && AuthStore) ? AuthStore.fleetKeyFor(u ? u.id : 'guest') : 'hs_rental_fleet_v2_guest';
+}
+
 function fleetNormalizePlate(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
 function fleetNormalizeModel(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' '); }
 function fleetLoad() {
-  if (fleetCache) return fleetCache;
+  const key = fleetKey();
+  if (fleetCache && fleetCacheKey === key) return fleetCache;
   let rows = [];
   try {
-    const raw = localStorage.getItem(FLEET_KEY);
+    const raw = localStorage.getItem(key);
     const arr = raw ? JSON.parse(raw) : [];
     if (Array.isArray(arr)) {
       rows = arr.map(function (x) {
@@ -3108,11 +3611,25 @@ function fleetLoad() {
     }
   } catch (e) { rows = []; }
   fleetCache = rows;
+  fleetCacheKey = key;
   return fleetCache;
 }
 function fleetPersist(rows) {
+  const key = fleetKey();
   fleetCache = rows;
-  try { localStorage.setItem(FLEET_KEY, JSON.stringify(rows)); } catch (e) { /* 저장소가 막혀 있으면 이번 사용 동안만 메모리 보관 */ }
+  fleetCacheKey = key;
+  try { localStorage.setItem(key, JSON.stringify(rows)); } catch (e) { /* 저장소가 막혀 있으면 이번 사용 동안만 메모리 보관 */ }
+}
+/* 계정이 바뀔 때(로그인 · 로그아웃) 보유 차량 캐시와 펼침 상태를 비우고 목록을 다시 그립니다. */
+function resetFleetForAccountChange() {
+  fleetCache = null;
+  fleetCacheKey = '';
+  fleetDropOpen = false;
+  fleetDropActive = -1;
+  fleetDropQuery = '';
+  closeCarNumberDropdown();
+  setFleetPanelOpen(false);
+  renderFleetUI();
 }
 function fleetUpsert(plate, model) {
   const p = fleetNormalizePlate(plate), m = fleetNormalizeModel(model);
@@ -4245,6 +4762,7 @@ function renderSummary() {
   const v = collectValues();
   const isLicense = state.idType === 'license';
   const rows = [];
+  rows.push({ key: 'company', label: '계약서 상호 (회사명)', value: activeCompanyProfile().company });
   rows.push({ key: 'carModel', label: '대여 렌터카 차종 (A11)', value: v.carModel });
   rows.push({ key: 'carNumber', label: '대여 렌터카 차량번호 (E11)', value: v.carNumber });
   rows.push({ key: 'accidentPlate', label: '사고대차 차량번호 (F51)', value: v.accidentPlate });
@@ -4350,6 +4868,7 @@ async function loadTemplateFromStorage() {
       state.templateSource = 'indexeddb';
     }
   } catch (e) { console.warn('저장된 템플릿을 불러오지 못했습니다', e); }
+  if (typeof document === 'undefined' || !document) return;   // 창이 닫힌 뒤에는 아무것도 하지 않음
   renderTemplateStatus();
   if (state.screen === 5) { ensureTemplateGrid(); refreshFillPreview(); }
 }
@@ -4506,21 +5025,24 @@ async function doExport() {
       wasProtected = res.wasProtected; stillProtected = res.stillProtected;
     } else {
       const plan = buildInstructions(v, state.mapping, null);
-      const wb = buildFallbackWorkbook(ExcelJS, plan.fields, v.signature);
+      const wb = buildFallbackWorkbook(ExcelJS, plan.fields, v.signature, activeCompanyProfile().company);
       const buf = await wb.xlsx.writeBuffer();
       xlsxBlob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       writtenCount = plan.instructions.length;
     }
-    /* 스캐너 앱 보관함(IndexedDB 'saved_contracts')에 레코드 + .xlsx Blob 저장 (이 기기 안에만) */
+    /* 스캐너 앱 보관함(IndexedDB 'saved_contracts')에 레코드 + .xlsx Blob 저장 (이 기기 안에만)
+       - 새로 저장하는 계약서에는 지금 로그인한 계정 id(ownerId)를 붙여 계정별로 분리합니다. */
+    const ownerId = currentOwnerId();
     let record = null;
     if (state.lastSavedId) {
-      record = (state.savedContracts || []).find(function (r) { return r.id === state.lastSavedId; }) || null;
+      record = (state.savedContracts || []).find(function (r) { return r.id === state.lastSavedId && r.ownerId === ownerId; }) || null;
       if (!record) {
-        try { record = (await savedList()).find(function (r) { return r.id === state.lastSavedId; }) || null; } catch (e) { record = null; }
+        try { record = (await savedList()).find(function (r) { return r.id === state.lastSavedId && r.ownerId === ownerId; }) || null; } catch (e) { record = null; }
       }
     }
     if (record) {
       const nv = snapshotValues(v);
+      if (!record.ownerId) record.ownerId = ownerId;
       // 이미 반납 완료된 기록이면 도착 일시·사용·연료는 그대로 유지합니다.
       if (record.status === 'returned' && record.values) {
         if (!nv.returnDate && record.values.returnDate) nv.returnDate = record.values.returnDate;
@@ -4537,6 +5059,7 @@ async function doExport() {
     } else {
       record = {
         id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1e6),
+        ownerId: ownerId,
         baseName: base,
         fileName: xlsxName,
         returnFileName: base + '_반납완료.png',
@@ -4646,10 +5169,23 @@ async function savedDelete(id) {
   savedMemory = savedMemory.filter(function (x) { return x.id !== id; });
 }
 
-/* 헤더의 🚗 차량반납 (N) 배지 · 보관함 요약 갱신 */
+/* 현재 로그인 계정의 id (로그아웃 상태면 '') */
+function currentOwnerId() {
+  try { const u = AuthStore.currentUser(); return u ? u.id : ''; } catch (e) { return ''; }
+}
+/* 저장된 계약서 중 현재 계정 소유분만 골라냅니다. (다른 계정 기록은 절대 보이지 않음) */
+function ownedContractRows(rows) {
+  const owner = currentOwnerId();
+  if (!owner) return [];
+  return (rows || []).filter(function (r) { return r && r.ownerId === owner; });
+}
+
+/* 헤더의 🚗 차량반납 (N) 배지 · 보관함 요약 갱신 (현재 계정 소유 계약서만 집계) */
 async function refreshReturnBadge() {
   let rows = [];
   try { rows = await savedList(); } catch (e) { rows = []; }
+  if (typeof document === 'undefined' || !document || !byId('returnCountBadge')) return [];
+  rows = ownedContractRows(rows);
   rows.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
   state.savedContracts = rows;
   const badge = byId('returnCountBadge');
@@ -4911,6 +5447,7 @@ async function openHistory() {
     if (clr) clr.classList.add('hidden');
   }
   stopLive();
+  updateAccountSummaryUI();
   await refreshReturnBadge();
   renderHistory();
   goScreen('history');
@@ -5127,11 +5664,12 @@ function drawContractSheet(ctx, W, H, rec, sigImg) {
   ctx.strokeRect(26, 26, W - 52, H - 52);
 
   const cx = W / 2;
+  const companyProfile = activeCompanyProfile();
   ctx.textAlign = 'center';
   ctx.fillStyle = INK; setFont('bold', 46);
-  ctx.fillText('(주)한성렌터카 우주항공 예약소', cx, 104);
+  ctx.fillText(companyProfile.company, cx, 104);
   ctx.fillStyle = MUTED; setFont('bold', 25);
-  ctx.fillText('TEL : 055)852-8887    FAX : 055)854-5783', cx, 146);
+  ctx.fillText('TEL : ' + companyProfile.phone + '    FAX : ' + companyProfile.fax, cx, 146);
   ctx.fillStyle = INK; setFont('bold', 54);
   ctx.fillText('자동차임대차계약서', cx, 226);
   ctx.strokeStyle = INK; ctx.lineWidth = 4;
@@ -5273,7 +5811,7 @@ function drawContractSheet(ctx, W, H, rec, sigImg) {
 
   ctx.textAlign = 'left'; ctx.fillStyle = MUTED; setFont('bold', 19);
   const foot1 = Math.min(y + 16, H - 56);
-  ctx.fillText('위 내용을 확인하였으며, (주)한성렌터카 우주항공 예약소와 자동차 임대차 계약을 체결합니다.', PAD, foot1);
+  ctx.fillText('위 내용을 확인하였으며, ' + companyProfile.company + '와 자동차 임대차 계약을 체결합니다.', PAD, foot1);
   const foot2 = Math.min(y + 44, H - 28);
   ctx.fillText('생성: ' + formatDateTimeKorean(new Date()) + (rec.status === 'returned' ? ' · 차량 반납 완료' : ' · 대여 중'), PAD, foot2);
 }
@@ -5615,7 +6153,7 @@ async function doReturnSave() {
       xlsxBlob = res.blob;
     } else {
       const plan = buildInstructions(v, state.mapping, null);
-      const wb = buildFallbackWorkbook(ExcelJS, plan.fields, v.signature);
+      const wb = buildFallbackWorkbook(ExcelJS, plan.fields, v.signature, activeCompanyProfile().company);
       const buf = await wb.xlsx.writeBuffer();
       xlsxBlob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     }
@@ -5728,7 +6266,7 @@ function clearIdFields() {
   toast('신분증 입력칸을 비웠습니다.');
 }
 
-function resetAll() {
+function resetAll(silent) {
   stopLive();
   ['f-renter', 'f-signerName', 'f-rrn', 'f-licenseNo', 'f-licenseType', 'f-address', 'f-plate', 'f-carModel', 'f-carNumber', 'f-phone',
     'f-departHour', 'f-departMin', 'f-returnHour', 'f-returnMin', 'f-fuelPct', 'f-selfDeductible', 'f-covPerson', 'f-covProperty', 'f-covInjury',
@@ -5775,7 +6313,7 @@ function resetAll() {
   setFleetStatus('');
   state.maxVisited = 1;
   goScreen(1);
-  toast('모든 입력과 사진을 지웠습니다. 새 고객으로 시작하세요. (저장된 계약서는 보관함에 그대로 남아 있습니다)');
+  if (!silent) toast('모든 입력과 사진을 지웠습니다. 새 고객으로 시작하세요. (저장된 계약서는 보관함에 그대로 남아 있습니다)');
 }
 
 /* =========================================================================
@@ -5950,6 +6488,218 @@ function initPhotoPanel(prefix, hasCrop) {
   byId(prefix + 'AutoLevelChk').addEventListener('change', function () { updatePreview(prefix); });
   byId(prefix + 'GrayChk').addEventListener('change', function () { updatePreview(prefix); });
   if (hasCrop && byId(prefix + 'CropChk')) byId(prefix + 'CropChk').addEventListener('change', function () { updatePreview(prefix); });
+}
+
+/* =========================================================================
+   로그인 · 간단 회원가입 · 자동 로그인 게이트 (#screen-auth)
+   - 로그아웃 상태에서는 메인 헤더·화면(#appHeader · #appMain)을 숨기고 #screen-auth 만 보여 줍니다.
+   - 계정·세션 저장은 AuthStore(app1_core.js)가 담당합니다. (나중에 서버 연동으로 교체하기 쉽게 분리)
+   ========================================================================= */
+function hideAuthMsg(el) {
+  if (!el) return;
+  el.textContent = '';
+  el.classList.add('hidden');
+}
+function showAuthMsg(el, msg) {
+  if (!el) return;
+  el.textContent = msg || '';
+  if (msg) el.classList.remove('hidden'); else el.classList.add('hidden');
+}
+function setAuthTab(tab) {
+  const isSignup = tab === 'signup';
+  const tabLogin = byId('authTabLogin'), tabSignup = byId('authTabSignup');
+  if (tabLogin) { tabLogin.classList.toggle('active', !isSignup); tabLogin.setAttribute('aria-selected', !isSignup ? 'true' : 'false'); }
+  if (tabSignup) { tabSignup.classList.toggle('active', isSignup); tabSignup.setAttribute('aria-selected', isSignup ? 'true' : 'false'); }
+  if (byId('authLoginForm')) byId('authLoginForm').classList.toggle('hidden', isSignup);
+  if (byId('authSignupForm')) byId('authSignupForm').classList.toggle('hidden', !isSignup);
+  hideAuthMsg(byId('authLoginMsg'));
+  hideAuthMsg(byId('authSignupMsg'));
+}
+
+/* 메인 앱 잠금/해제: 로그인 전에는 헤더·메인 화면·하단 바를 모두 숨깁니다. */
+function applyAuthGate(loggedIn) {
+  const locked = !loggedIn;
+  try { document.body.classList.toggle('auth-locked', locked); } catch (e) { /* ignore */ }
+  const header = byId('appHeader'), main = byId('appMain'), auth = byId('screen-auth');
+  if (header) header.classList.toggle('hidden', locked);
+  if (main) main.classList.toggle('hidden', locked);
+  if (auth) auth.classList.toggle('hidden', !locked);
+}
+
+function updateAccountSummaryUI(user) {
+  const u = user || AuthStore.currentUser();
+  const el = byId('historyAccountSummary');
+  if (el) el.textContent = u ? ((u.company || '회사명 없음') + ' · ' + (u.displayId || u.username)) : '—';
+}
+
+function bindPwToggle(btnId, inputId) {
+  const btn = byId(btnId), inp = byId(inputId);
+  if (!btn || !inp) return;
+  btn.addEventListener('click', function () {
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    btn.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+    btn.textContent = show ? '🙈' : '👁';
+  });
+}
+
+/* 기존(계정 구분이 없던) IndexedDB saved_contracts 레코드에 첫 계정의 ownerId 를 한 번만 붙입니다. */
+async function migrateLegacyContracts(accountId) {
+  const first = AuthStore.firstAccount();
+  if (!first || first.id !== accountId) return 0;
+  if (AuthStore.legacyContractsMigrated()) return 0;
+  let rows = [];
+  try { rows = await savedList(); } catch (e) { return 0; }
+  let moved = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r && !r.ownerId) {
+      r.ownerId = first.id;
+      try { await savedPut(r); moved++; } catch (e) { /* 개별 실패는 무시 */ }
+    }
+  }
+  AuthStore.markLegacyContractsMigrated(first.id);
+  return moved;
+}
+
+/* 로그인 성공(또는 자동 로그인 복원) 후: 계정별 데이터 이전·불러오기 후 1단계 화면으로 */
+async function completeSignIn(user) {
+  if (!user) { showAuthGate(); return; }
+  try { AuthStore.migrateLegacyFleet(user.id); } catch (e) { /* ignore */ }
+  try { await migrateLegacyContracts(user.id); } catch (e) { /* ignore */ }
+  if (typeof document === 'undefined' || !document || !byId('appMain')) return;   // 창이 닫힌 뒤에는 아무것도 하지 않음
+  resetFleetForAccountChange();
+  applyAuthGate(true);
+  updateAccountSummaryUI(user);
+  await refreshReturnBadge();
+  renderReturnsList();
+  state.maxVisited = 1;
+  goScreen(1);
+}
+
+function showAuthGate() {
+  applyAuthGate(false);
+  setAuthTab('login');
+  const lp = byId('authLoginPw'); if (lp) { lp.value = ''; lp.type = 'password'; }
+  const sp = byId('authSignupPw'); if (sp) { sp.value = ''; sp.type = 'password'; }
+  const sp2 = byId('authSignupPw2'); if (sp2) sp2.value = '';
+  ['authLoginPwToggle', 'authSignupPwToggle'].forEach(function (id) {
+    const b = byId(id);
+    if (b) { b.textContent = '👁'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', '비밀번호 보기'); }
+  });
+}
+
+async function onAuthLoginSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const msg = byId('authLoginMsg');
+  hideAuthMsg(msg);
+  const username = val('authLoginId');
+  const passwordEl = byId('authLoginPw');
+  const password = passwordEl ? passwordEl.value : '';
+  const remember = !!(byId('authRemember') && byId('authRemember').checked);
+  if (!username || !password) {
+    showAuthMsg(msg, '아이디와 비밀번호를 모두 입력해 주세요.');
+    return;
+  }
+  const btn = byId('btnAuthLogin');
+  const oldLabel = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '로그인 중...'; }
+  try {
+    const res = await AuthStore.login({ username: username, password: password, remember: remember });
+    if (!res || !res.ok) {
+      showAuthMsg(msg, (res && res.error) || '로그인하지 못했어요.');
+      return;
+    }
+    if (passwordEl) passwordEl.value = '';
+    await completeSignIn(res.account);
+    const rememberChk = byId('authRemember');
+    if (rememberChk) rememberChk.checked = false;   // 다음 로그인 때 실수로 자동 로그인이 켜져 있지 않게
+  } catch (err) {
+    showAuthMsg(msg, '로그인 중 문제가 생겼어요: ' + (err && err.message ? err.message : String(err)));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+  }
+}
+
+async function onAuthSignupSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const msg = byId('authSignupMsg');
+  hideAuthMsg(msg);
+  const company = val('authSignupCompany');
+  const username = val('authSignupId');
+  const pwEl = byId('authSignupPw'), pw2El = byId('authSignupPw2');
+  const password = pwEl ? pwEl.value : '';
+  const password2 = pw2El ? pw2El.value : '';
+  const phone = val('authSignupPhone');
+  const fax = val('authSignupFax');
+  const btn = byId('btnAuthSignup');
+  const oldLabel = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '가입 중...'; }
+  try {
+    const res = await AuthStore.signup({ company: company, username: username, password: password, password2: password2, phone: phone, fax: fax });
+    if (!res || !res.ok) {
+      showAuthMsg(msg, (res && res.error) || '가입하지 못했어요.');
+      const fieldMap = { company: 'authSignupCompany', username: 'authSignupId', password: 'authSignupPw', password2: 'authSignupPw2' };
+      const focusEl = byId(fieldMap[res && res.field]);
+      if (focusEl && focusEl.focus) { try { focusEl.focus(); } catch (err) { /* ignore */ } }
+      return;
+    }
+    const started = AuthStore.beginSession(res.account.id, false);   // 가입 직후 이번 세션으로 바로 시작
+    if (!started || !started.ok) { showAuthMsg(msg, '가입은 되었지만 로그인하지 못했어요. 로그인 화면에서 로그인해 주세요.'); setAuthTab('login'); return; }
+    if (pwEl) pwEl.value = '';
+    if (pw2El) pw2El.value = '';
+    await completeSignIn(started.account);
+    toast('가입이 완료되었습니다. ' + (started.account.company || '') + ' 계정으로 시작합니다.', 3000);
+  } catch (err) {
+    showAuthMsg(msg, '가입 중 문제가 생겼어요: ' + (err && err.message ? err.message : String(err)));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+  }
+}
+
+function logoutToAuthGate() {
+  AuthStore.logout();
+  resetAll(true);           // 이전 계정의 입력칸·사진·서명을 메모리에서 지움
+  state.savedContracts = [];
+  state.lastSavedId = null;
+  state.historyOpenId = null;
+  state.currentReturnId = null;
+  const badge = byId('returnCountBadge');
+  if (badge) badge.textContent = '(0)';
+  resetFleetForAccountChange();
+  renderReturnsList();
+  renderHistory();
+  showAuthGate();
+  toast('로그아웃되었습니다.', 2400);
+}
+
+async function startSessionFlow() {
+  let user = null;
+  try { user = AuthStore.currentUser(); } catch (e) { user = null; }
+  if (user) { await completeSignIn(user); return; }
+  showAuthGate();
+}
+
+function initAuthGate() {
+  const loginForm = byId('authLoginForm'), signupForm = byId('authSignupForm');
+  if (loginForm) loginForm.addEventListener('submit', onAuthLoginSubmit);
+  if (signupForm) signupForm.addEventListener('submit', onAuthSignupSubmit);
+  if (byId('authTabLogin')) byId('authTabLogin').addEventListener('click', function () { setAuthTab('login'); });
+  if (byId('authTabSignup')) byId('authTabSignup').addEventListener('click', function () { setAuthTab('signup'); });
+  if (byId('btnAuthGoSignup')) byId('btnAuthGoSignup').addEventListener('click', function () { setAuthTab('signup'); });
+  if (byId('btnAuthGoLogin')) byId('btnAuthGoLogin').addEventListener('click', function () { setAuthTab('login'); });
+  bindPwToggle('authLoginPwToggle', 'authLoginPw');
+  bindPwToggle('authSignupPwToggle', 'authSignupPw');
+  ['authLoginId', 'authLoginPw'].forEach(function (id) {
+    const el = byId(id);
+    if (el) el.addEventListener('input', function () { hideAuthMsg(byId('authLoginMsg')); });
+  });
+  ['authSignupCompany', 'authSignupId', 'authSignupPw', 'authSignupPw2'].forEach(function (id) {
+    const el = byId(id);
+    if (el) el.addEventListener('input', function () { hideAuthMsg(byId('authSignupMsg')); });
+  });
+  if (byId('btnLogout')) byId('btnLogout').addEventListener('click', logoutToAuthGate);
 }
 
 /* =========================================================================
@@ -6172,9 +6922,13 @@ function init() {
     if (window.confirm('모든 입력과 사진을 지우고 새 고객으로 시작할까요?')) resetAll();
   });
 
+  /* 로그인 · 간단 회원가입 게이트 */
+  initAuthGate();
+
   /* 저장된 템플릿 불러오기 · 저장된 계약서 보관함(차량반납 배지) 불러오기 */
   loadTemplateFromStorage();
   refreshReturnBadge();
+  startSessionFlow();   // 자동 로그인/세션 확인 → 로그인됨: 1단계 화면 / 아니면: 로그인 화면
 
   /* PWA 서비스 워커 (폴더 배포본 · HTTPS/localhost 에서만 등록됨. 단독 HTML 파일에는 이 블록이 없습니다) */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
