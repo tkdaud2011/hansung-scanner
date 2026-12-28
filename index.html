@@ -602,26 +602,6 @@ body.auth-locked { padding-bottom: 0; }
   .auth-optional-grid .field { margin-bottom: 13px; }
 }
 
-/* 대여 기록 보관함 상단 내 계정 바 */
-.history-account-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  background: #f8fbff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 9px 10px 9px 12px;
-  margin-bottom: 8px;
-}
-.history-account-who { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.history-account-avatar {
-  flex: none; width: 38px; height: 38px; border-radius: 12px; background: #fff;
-  border: 1.5px solid var(--line-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
-}
-.history-account-text { min-width: 0; }
-.history-account-cap { font-size: 11.5px; font-weight: 800; color: var(--primary); line-height: 1.2; }
-.history-account-summary {
-  font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.35;
-  word-break: break-all;
-}
-.history-logout-btn { flex: none; width: auto; min-height: 42px; padding: 7px 12px; white-space: nowrap; }
-.history-account-scope { margin: 0 2px 12px; font-size: 12.5px; }
-
 /* ===== 상단 왼쪽 H 로고 드롭다운 메뉴 ===== */
 .logo-menu-wrap { position: relative; flex: none; }
 .logo-menu {
@@ -1427,17 +1407,6 @@ body.auth-locked { padding-bottom: 0; }
   <!-- ============================ SCREEN · 대여 기록 보관함 (상단 로고 → 대여기록보관) ============================ -->
   <section id="screen-history" class="screen" aria-label="대여 기록 보관함">
     <div class="card history-header-card">
-      <div class="history-account-bar">
-        <div class="history-account-who">
-          <span class="history-account-avatar" aria-hidden="true">👤</span>
-          <div class="history-account-text">
-            <div class="history-account-cap">내 계정</div>
-            <div id="historyAccountSummary" class="history-account-summary">—</div>
-          </div>
-        </div>
-        <button type="button" id="btnLogout" class="btn btn-secondary btn-mini history-logout-btn">로그아웃</button>
-      </div>
-      <div class="history-account-scope hint">🔐 이 계정의 보유 차량 목록과 대여 기록만 표시됩니다.</div>
       <div class="history-header-row">
         <h2 id="historyTitle" class="history-title">📋 대여 기록 보관함 (0건)</h2>
         <button type="button" id="btnHistoryBack" class="btn btn-secondary btn-mini history-back-btn">← 돌아가기</button>
@@ -6073,7 +6042,6 @@ async function openHistory() {
     if (clr) clr.classList.add('hidden');
   }
   stopLive();
-  updateAccountSummaryUI();
   await refreshReturnBadge();
   renderHistory();
   goScreen('history');
@@ -6258,8 +6226,6 @@ function saveBusinessForm() {
     const msg = (res && res.error) || '사업장 정보를 저장하지 못했습니다.';
     setBusinessStatus(msg, true); toast(msg, 3000); return;
   }
-  const u = res.account || AuthStore.currentUser();
-  updateAccountSummaryUI(u);
   updateLogoMenuAccount();
   renderBusinessForm();
   renderSummary();          // 5단계 최종 확인의 계약서 상호 즉시 갱신
@@ -7836,12 +7802,6 @@ function applyAuthGate(loggedIn) {
   if (auth) auth.classList.toggle('hidden', !locked);
 }
 
-function updateAccountSummaryUI(user) {
-  const u = user || AuthStore.currentUser();
-  const el = byId('historyAccountSummary');
-  if (el) el.textContent = u ? ((u.company || '회사명 없음') + ' · ' + (u.displayId || u.username)) : '—';
-}
-
 function bindPwToggle(btnId, inputId) {
   const btn = byId(btnId), inp = byId(inputId);
   if (!btn || !inp) return;
@@ -7883,7 +7843,6 @@ async function completeSignIn(user) {
   state.menuBackScreen = 1;
   closeLogoMenu();
   applyAuthGate(true);
-  updateAccountSummaryUI(user);
   updateLogoMenuAccount();
   await refreshReturnBadge();
   renderReturnsList();
@@ -7986,7 +7945,6 @@ function logoutToAuthGate() {
   state.menuBackScreen = 1;
   state.fleetManageQuery = '';
   state.editingBranchId = null;
-  updateAccountSummaryUI(null);
   updateLogoMenuAccount();
   const badge = byId('returnCountBadge');
   if (badge) badge.textContent = '(0)';
@@ -8022,7 +7980,6 @@ function initAuthGate() {
     const el = byId(id);
     if (el) el.addEventListener('input', function () { hideAuthMsg(byId('authSignupMsg')); });
   });
-  if (byId('btnLogout')) byId('btnLogout').addEventListener('click', logoutToAuthGate);
 }
 
 /* =========================================================================
