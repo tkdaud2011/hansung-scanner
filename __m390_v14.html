@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v14 모바일 390 미리보기 (임시)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #e2e8f0; }
+  #app { display: block; width: 390px; height: 1200px; margin: 0; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<iframe id="app" src="./index.html?v=14m" title="v14 mobile preview"></iframe>
+<script>
+(function () {
+  var f = document.getElementById('app');
+  function fit() {
+    try {
+      var d = f.contentDocument;
+      if (!d) return;
+      var h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0);
+      if (h > 0) f.style.height = h + 'px';
+    } catch (e) {}
+  }
+  f.addEventListener('load', function () { fit(); setTimeout(fit, 400); setTimeout(fit, 1200); });
+  setInterval(fit, 500);
+})();
+</script>
+</body>
+</html>
