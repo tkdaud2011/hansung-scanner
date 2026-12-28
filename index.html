@@ -662,21 +662,23 @@ body.auth-locked { padding-bottom: 0; }
 .field input[readonly] { background: #f1f5f9; color: var(--muted); }
 
 /* 영업소 목록 */
+.branch-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.branch-list-head h2 { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.branch-list-head .btn { flex: none; width: auto; min-height: 40px; padding: 6px 14px; white-space: nowrap; }
+.branch-count { font-size: 13px; font-weight: 700; color: var(--muted); }
+.branch-add-form { margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--line-soft); }
+.branch-add-toggle { font-size: 17px; }
 .branch-list { display: flex; flex-direction: column; gap: 10px; }
 .branch-row { border: 1.5px solid var(--line-soft); border-radius: 14px; padding: 12px; background: #fff; }
-.branch-row.is-default { border-color: #93c5fd; background: #f8fbff; }
 .branch-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .branch-name { font-size: 16px; font-weight: 900; color: var(--ink); word-break: break-all; }
-.branch-default-badge {
-  flex: none; font-size: 11.5px; font-weight: 800; color: var(--primary);
-  background: var(--primary-soft); border: 1px solid #bfdbfe; border-radius: 999px; padding: 1px 8px;
-}
-.branch-meta { font-size: 13.5px; font-weight: 700; color: var(--ink-2); line-height: 1.55; word-break: break-all; }
+.branch-lines { display: flex; flex-direction: column; gap: 3px; }
+.branch-line { font-size: 13.5px; font-weight: 700; color: var(--ink-2); line-height: 1.5; word-break: break-all; }
 .branch-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .branch-actions .btn { width: auto; flex: 1 1 auto; }
 .branch-edit-form { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-soft); }
 .branch-edit-form .check { margin-top: 4px; }
-.branch-phone-row { margin-top: 6px; }
+.branch-phone-row { margin-top: 4px; }
 .branch-tel-link {
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px;
   border-radius: 999px; background: var(--primary-soft); border: 1.5px solid #93c5fd;
@@ -1619,35 +1621,43 @@ body.auth-locked { padding-bottom: 0; }
         <h2 class="menu-screen-title" id="branchTitle">영업소 (0곳)</h2>
         <button type="button" id="btnBranchesBack" class="btn btn-secondary btn-mini menu-back-btn">← 돌아가기</button>
       </div>
-      <p class="hint" style="margin-top:0">이 계정의 영업소(지점)를 관리합니다. 처음 열면 로그인한 계정의 회사 정보로 <b>기본 영업소</b>가 하나 만들어집니다.</p>
+      <p class="hint" style="margin-top:0">이 계정의 영업소(지점)를 관리합니다. 처음 열면 로그인한 계정의 회사 정보로 영업소가 하나 만들어집니다.</p>
     </div>
 
     <div class="card">
-      <h2><span class="badge">추가</span> 영업소 등록</h2>
-      <div class="field">
-        <label for="brName">영업소명 <span class="auth-req">필수</span></label>
-        <input id="brName" type="text" autocomplete="off" placeholder="예: (주)한성렌터카 우주항공 예약소">
+      <div class="branch-list-head">
+        <h2><span class="badge">목록</span> 등록된 영업소 <span id="branchCount" class="branch-count"></span></h2>
+        <button type="button" id="btnBranchEditMode" class="btn btn-secondary btn-mini" aria-pressed="false">수정</button>
       </div>
-      <div class="field">
-        <label for="brRepresentative">대표자 이름 <span class="auth-opt">선택</span></label>
-        <input id="brRepresentative" type="text" autocomplete="off" placeholder="예: 홍길동">
-      </div>
-      <div class="field-grid-2">
-        <div class="field"><label for="brPhone">전화번호 <span class="auth-opt">선택</span></label><input id="brPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)852-8887"></div>
-        <div class="field"><label for="brFax">팩스번호 <span class="auth-opt">선택</span></label><input id="brFax" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)854-5783"></div>
-      </div>
-      <div class="field">
-        <label for="brAddress">주소 <span class="auth-opt">선택</span></label>
-        <input id="brAddress" type="text" autocomplete="off" placeholder="예: 경상남도 사천시 ...">
-      </div>
-      <label class="check"><input type="checkbox" id="brDefault"> 기본 영업소로 지정</label>
-      <button type="button" id="btnBranchAdd" class="btn btn-primary btn-mini" style="margin-top:10px">저장</button>
-      <div id="branchStatus" class="fleet-status" role="status" aria-live="polite"></div>
-    </div>
-
-    <div class="card">
-      <h2><span class="badge">목록</span> 등록된 영업소</h2>
       <div id="branchList" class="branch-list"></div>
+    </div>
+
+    <div class="card branch-add-card">
+      <button type="button" id="btnBranchAddToggle" class="btn btn-primary branch-add-toggle" aria-expanded="false" aria-controls="branchAddForm">+ 영업소 등록</button>
+      <div id="branchAddForm" class="branch-add-form hidden">
+        <h2><span class="badge">추가</span> 영업소 등록</h2>
+        <div class="field">
+          <label for="brName">영업소명 <span class="auth-req">필수</span></label>
+          <input id="brName" type="text" autocomplete="off" placeholder="예: (주)한성렌터카 우주항공 예약소">
+        </div>
+        <div class="field">
+          <label for="brRepresentative">대표자 이름 <span class="auth-opt">선택</span></label>
+          <input id="brRepresentative" type="text" autocomplete="off" placeholder="예: 홍길동">
+        </div>
+        <div class="field-grid-2">
+          <div class="field"><label for="brPhone">전화번호 <span class="auth-opt">선택</span></label><input id="brPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)852-8887"></div>
+          <div class="field"><label for="brFax">팩스번호 <span class="auth-opt">선택</span></label><input id="brFax" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)854-5783"></div>
+        </div>
+        <div class="field">
+          <label for="brAddress">주소 <span class="auth-opt">선택</span></label>
+          <input id="brAddress" type="text" autocomplete="off" placeholder="예: 경상남도 사천시 ...">
+        </div>
+        <div class="branch-actions">
+          <button type="button" id="btnBranchAdd" class="btn btn-primary btn-mini">저장</button>
+          <button type="button" id="btnBranchAddClose" class="btn btn-secondary btn-mini">닫기</button>
+        </div>
+      </div>
+      <div id="branchStatus" class="fleet-status" role="status" aria-live="polite"></div>
     </div>
   </section>
 
@@ -3874,7 +3884,9 @@ const state = {
   fleetManageQuery: '',        // 렌트차량 관리 화면 검색어
   fleetDetailPlate: null,      // 렌트차량 관리 화면에서 펼쳐 둔 차량 번호
   fleetDetailEditing: false,   // 차량 정보 수정 모드 여부
-  editingBranchId: null        // 영업소 화면 인라인 수정 중인 영업소 id
+  editingBranchId: null,       // 영업소 화면 인라인 수정 중인 영업소 id
+  branchEditMode: false,       // 영업소 화면 편집 모드 (제목 옆 수정 → 완료)
+  branchAddOpen: false         // 영업소 등록 입력 폼 펼침 여부 (기본 접힘)
 };
 
 const panels = {
@@ -4515,8 +4527,17 @@ function goScreen(n) {
   }
   if (n === 'branches') {
     state.editingBranchId = null;
+    state.branchEditMode = false;
+    state.branchAddOpen = false;
     setBranchStatus('', false);
     renderBranches();
+    applyBranchAddOpenUI();
+  } else if (state.branchEditMode || state.editingBranchId || state.branchAddOpen) {
+    // 영업소 화면을 벗어나면 편집 모드와 등록 폼을 닫고 보기 모드로 돌아갑니다.
+    state.branchEditMode = false;
+    state.editingBranchId = null;
+    state.branchAddOpen = false;
+    applyBranchAddOpenUI();
   }
 }
 
@@ -6500,7 +6521,7 @@ function branchNormalizeRow(x) {
   if (!name) return null;
   return { id: String(x.id || branchMakeId()), name: name, representative: branchNormText(x.representative), phone: branchNormText(x.phone), fax: branchNormText(x.fax), address: branchNormText(x.address), isDefault: !!x.isDefault };
 }
-/* 저장된 목록을 읽습니다. 아직 한 번도 저장한 적이 없으면 null (아래에서 계정 정보로 기본 영업소를 심습니다) */
+/* 저장된 목록을 읽습니다. 아직 한 번도 저장한 적이 없으면 null (아래에서 계정 정보로 영업소를 심습니다) */
 function branchReadStorage() {
   const key = branchKey();
   if (branchCache && branchCacheKey === key) return branchCache;
@@ -6532,7 +6553,7 @@ function branchSeedFromAccount() {
     isDefault: true
   }];
 }
-/* 영업소 화면을 처음 열 때(저장된 적 없음) 로그인한 계정의 회사 정보로 기본 영업소 하나를 만들어 둡니다. */
+/* 영업소 화면을 처음 열 때(저장된 적 없음) 로그인한 계정의 회사 정보로 영업소 하나를 만들어 둡니다. */
 function branchEnsureSeeded() {
   const rows = branchReadStorage();
   if (rows !== null) return rows;
@@ -6601,6 +6622,28 @@ function resetBranchesForAccountChange() {
   branchCache = null;
   branchCacheKey = '';
   state.editingBranchId = null;
+  state.branchEditMode = false;
+  state.branchAddOpen = false;
+  applyBranchAddOpenUI();
+}
+/* 영업소 등록 입력 폼 펼침/접힘 UI (기본은 접힘 — 버튼 하나로 펼칩니다) */
+function applyBranchAddOpenUI() {
+  const form = byId('branchAddForm');
+  const btn = byId('btnBranchAddToggle');
+  if (form) form.classList.toggle('hidden', !state.branchAddOpen);
+  if (btn) {
+    btn.textContent = state.branchAddOpen ? '영업소 등록 접기' : '+ 영업소 등록';
+    btn.setAttribute('aria-expanded', state.branchAddOpen ? 'true' : 'false');
+    btn.className = 'btn branch-add-toggle ' + (state.branchAddOpen ? 'btn-secondary' : 'btn-primary');
+  }
+}
+function setBranchAddOpen(open) {
+  state.branchAddOpen = !!open;
+  applyBranchAddOpenUI();
+  if (state.branchAddOpen) {
+    const el = byId('brName');
+    if (el && el.focus) { try { el.focus(); } catch (err) { /* ignore */ } }
+  }
 }
 function setBranchStatus(msg, isError) {
   const el = byId('branchStatus');
@@ -6611,56 +6654,67 @@ function setBranchStatus(msg, isError) {
 function renderBranches() {
   const listEl = byId('branchList');
   const title = byId('branchTitle');
+  const countEl = byId('branchCount');
+  const editBtn = byId('btnBranchEditMode');
   const rows = branchEnsureSeeded();
   if (title) title.textContent = '영업소 (' + rows.length + '곳)';
+  if (countEl) countEl.textContent = '(' + rows.length + '곳)';
+  if (editBtn) {
+    editBtn.textContent = state.branchEditMode ? '완료' : '수정';
+    editBtn.setAttribute('aria-pressed', state.branchEditMode ? 'true' : 'false');
+    editBtn.className = 'btn btn-mini ' + (state.branchEditMode ? 'btn-primary' : 'btn-secondary');
+  }
   if (!listEl) return;
   if (!rows.length) {
     listEl.innerHTML = '<div class="hint">등록된 영업소가 없습니다. 위에서 영업소를 추가해 보세요.</div>';
     return;
   }
   listEl.innerHTML = rows.map(function (r) {
-    if (state.editingBranchId === r.id) {
+    const isEditing = state.editingBranchId === r.id;
+    if (isEditing) {
       return '<div class="branch-row editing" data-id="' + esc(r.id) + '">' +
-        '<div class="branch-edit-form" style="margin-top:0;padding-top:0;border-top:none">' +
+        '<div class="branch-row-head"><b class="branch-name">' + esc(r.name) + '</b></div>' +
+        '<div class="branch-edit-form">' +
         '<div class="field"><label for="branchEditName">영업소명</label><input id="branchEditName" type="text" value="' + esc(r.name) + '"></div>' +
         '<div class="field"><label for="branchEditRepresentative">대표자 이름</label><input id="branchEditRepresentative" type="text" value="' + esc(r.representative) + '"></div>' +
-        '<div class="field-grid-2">' +
-          '<div class="field"><label for="branchEditPhone">전화번호</label><input id="branchEditPhone" type="tel" value="' + esc(r.phone) + '"></div>' +
-          '<div class="field"><label for="branchEditFax">팩스번호</label><input id="branchEditFax" type="tel" value="' + esc(r.fax) + '"></div>' +
-        '</div>' +
         '<div class="field"><label for="branchEditAddress">주소</label><input id="branchEditAddress" type="text" value="' + esc(r.address) + '"></div>' +
-        '<label class="check"><input type="checkbox" id="branchEditDefault"' + (r.isDefault ? ' checked' : '') + '> 기본 영업소로 지정</label>' +
+        '<div class="field"><label for="branchEditPhone">전화번호</label><input id="branchEditPhone" type="tel" value="' + esc(r.phone) + '"></div>' +
+        '<div class="field"><label for="branchEditFax">팩스번호</label><input id="branchEditFax" type="tel" value="' + esc(r.fax) + '"></div>' +
         '<div class="branch-actions">' +
           '<button type="button" class="btn btn-primary btn-mini" data-action="branch-edit-save" data-id="' + esc(r.id) + '">저장</button>' +
           '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-edit-cancel">취소</button>' +
         '</div>' +
         '</div></div>';
     }
-    const meta = [];
-    if (r.representative) meta.push('대표 ' + esc(r.representative));
-    if (r.fax) meta.push('팩스 ' + esc(r.fax));
-    if (r.address) meta.push('주소 ' + esc(r.address));
+    /* 표시 순서: ① 회사명(영업소명) ② 대표자 이름 ③ 주소 ④ 전화번호 ⑤ 팩스번호 — 값이 없는 항목은 그 줄을 생략합니다. */
+    const lines = [];
+    if (r.representative) lines.push('<div class="branch-line branch-rep">대표 ' + esc(r.representative) + '</div>');
+    if (r.address) lines.push('<div class="branch-line branch-addr">주소 ' + esc(r.address) + '</div>');
     const telDigits = digitsOnly(r.phone);
     const phoneHtml = telDigits
       ? '<a href="tel:' + esc(telDigits) + '" class="branch-tel-link" aria-label="' + esc(r.name) + ' 전화 걸기 ' + esc(r.phone) + '">📞 ' + esc(r.phone) + '</a>'
       : '<span class="branch-tel-none">전화번호 미입력</span>';
-    return '<div class="branch-row' + (r.isDefault ? ' is-default' : '') + '" data-id="' + esc(r.id) + '">' +
-      '<div class="branch-row-head"><b class="branch-name">' + esc(r.name) + '</b>' +
-        (r.isDefault ? '<span class="branch-default-badge">기본 영업소</span>' : '') + '</div>' +
-      '<div class="branch-phone-row">' + phoneHtml + '</div>' +
-      '<div class="branch-meta">' + (meta.length ? meta.join(' · ') : '대표·팩스·주소 미입력') + '</div>' +
-      '<div class="branch-actions">' +
-        (r.isDefault ? '' : '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-set-default" data-id="' + esc(r.id) + '">기본 영업소로</button>') +
-        '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-edit" data-id="' + esc(r.id) + '">수정</button>' +
-        '<button type="button" class="btn btn-danger btn-mini" data-action="branch-delete" data-id="' + esc(r.id) + '">삭제</button>' +
-      '</div></div>';
+    lines.push('<div class="branch-line branch-phone-row">' + phoneHtml + '</div>');
+    if (r.fax) lines.push('<div class="branch-line branch-fax">팩스 ' + esc(r.fax) + '</div>');
+    const actionsHtml = state.branchEditMode
+      ? '<div class="branch-actions">' +
+          '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-edit" data-id="' + esc(r.id) + '">수정</button>' +
+          '<button type="button" class="btn btn-danger btn-mini" data-action="branch-delete" data-id="' + esc(r.id) + '">삭제</button>' +
+        '</div>'
+      : '';
+    return '<div class="branch-row" data-id="' + esc(r.id) + '">' +
+      '<div class="branch-row-head"><b class="branch-name">' + esc(r.name) + '</b></div>' +
+      '<div class="branch-lines">' + lines.join('') + '</div>' +
+      actionsHtml +
+      '</div>';
   }).join('');
 }
 function addBranchFromForm() {
-  const res = branchAdd({ name: val('brName'), representative: val('brRepresentative'), phone: val('brPhone'), fax: val('brFax'), address: val('brAddress'), isDefault: !!(byId('brDefault') && byId('brDefault').checked) });
+  const res = branchAdd({ name: val('brName'), representative: val('brRepresentative'), phone: val('brPhone'), fax: val('brFax'), address: val('brAddress') });
   if (!res.ok) { setBranchStatus(res.error, true); toast(res.error, 2600); return; }
   ['brName', 'brRepresentative', 'brPhone', 'brFax', 'brAddress'].forEach(function (id) { const el = byId(id); if (el) el.value = ''; });
-  if (byId('brDefault')) byId('brDefault').checked = false;
+  state.branchAddOpen = false;
+  applyBranchAddOpenUI();
   renderBranches();
   const msg = '영업소를 저장했습니다: ' + res.branch.name;
   setBranchStatus(msg, false);
@@ -6744,6 +6798,13 @@ function initMenuSystem() {
   /* 영업소 */
   if (byId('btnBranchesBack')) byId('btnBranchesBack').addEventListener('click', goBackFromMenuScreen);
   if (byId('btnBranchAdd')) byId('btnBranchAdd').addEventListener('click', addBranchFromForm);
+  if (byId('btnBranchEditMode')) byId('btnBranchEditMode').addEventListener('click', function () {
+    state.branchEditMode = !state.branchEditMode;
+    state.editingBranchId = null;
+    renderBranches();
+  });
+  if (byId('btnBranchAddToggle')) byId('btnBranchAddToggle').addEventListener('click', function () { setBranchAddOpen(!state.branchAddOpen); });
+  if (byId('btnBranchAddClose')) byId('btnBranchAddClose').addEventListener('click', function () { setBranchAddOpen(false); });
   ['brName', 'brRepresentative', 'brPhone', 'brFax', 'brAddress'].forEach(function (id) {
     const el = byId(id);
     if (el) el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addBranchFromForm(); } });
@@ -6754,11 +6815,8 @@ function initMenuSystem() {
     if (!b) return;
     const act = b.getAttribute('data-action');
     const id = b.getAttribute('data-id') || '';
-    if (act === 'branch-set-default') {
-      const res = branchSetDefault(id);
-      renderBranches();
-      if (res.ok) { setBranchStatus('기본 영업소로 지정했습니다.', false); toast('기본 영업소로 지정했습니다.', 2200); }
-    } else if (act === 'branch-edit') {
+    if (act === 'branch-edit') {
+      state.branchEditMode = true;
       state.editingBranchId = id;
       renderBranches();
       const el = byId('branchEditName');
@@ -6769,7 +6827,7 @@ function initMenuSystem() {
     } else if (act === 'branch-edit-save') {
       const res = branchUpdate(id, {
         name: val('branchEditName'), representative: val('branchEditRepresentative'), phone: val('branchEditPhone'), fax: val('branchEditFax'),
-        address: val('branchEditAddress'), isDefault: !!(byId('branchEditDefault') && byId('branchEditDefault').checked)
+        address: val('branchEditAddress')
       });
       if (!res.ok) { setBranchStatus(res.error, true); toast(res.error, 2600); return; }
       state.editingBranchId = null;
