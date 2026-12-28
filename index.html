@@ -4818,7 +4818,7 @@ async function deliverContractPng(info, opts) {
     }
 
     downloadBlob(png.blob, info.name);
-    const why = shareError === 'aborted' ? '공유 창을 닫아서 ' : (shareError === 'unsupported' ? '이 브라우저는 파일 공유를 지원하지 않아 ' : '공유를 열지 못해 ');
+    const why = shareError === 'aborted' ? '공유 창을 닫거나 열지 못해 ' : (shareError === 'unsupported' ? '이 브라우저는 파일 공유를 지원하지 않아 ' : '공유를 열지 못해 ');
     const head = wantShare
       ? ('📥 ' + why + '<b>' + esc(info.name) + '</b> PNG를 Download 폴더(갤러리)에 저장했습니다. 문자 · 카카오톡 · 모바일팩스에 첨부해 보내세요.')
       : ('📥 <b>' + esc(info.name) + '</b> PNG를 Download 폴더(갤러리)에 저장했습니다. 문자 · 카카오톡 · 모바일팩스에 첨부해 보내세요.');
