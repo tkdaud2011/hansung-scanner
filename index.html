@@ -70,7 +70,13 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
   background: #fff; display: flex; align-items: center; justify-content: center;
   box-shadow: var(--shadow); border: 1.5px solid var(--line-soft); padding: 2px;
 }
-.logo-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.logo-img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+/* 상단 왼쪽 H 로고 = 대여 기록 보관함 열기 버튼 */
+.logo-btn { cursor: pointer; padding: 2px; margin: 0; font: inherit; color: inherit; -webkit-appearance: none; appearance: none;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease; }
+.logo-btn:hover { border-color: #93c5fd; box-shadow: 0 4px 14px rgba(29, 78, 216, .22); }
+.logo-btn:active { transform: scale(.93); background: #eff6ff; box-shadow: 0 1px 4px rgba(15, 23, 42, .2); }
+.logo-btn:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
 .appbar h1 { font-size: 19px; line-height: 1.25; letter-spacing: -.01em; }
 .appbar .sub { font-size: 13px; color: var(--muted); font-weight: 600; }
 .appbar-title { flex: 1 1 auto; min-width: 0; }
@@ -204,7 +210,7 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .field { margin-bottom: 14px; }
 .field:last-child { margin-bottom: 0; }
 .field label { display: block; font-size: 15px; font-weight: 800; color: var(--ink-2); margin-bottom: 6px; }
-.field input[type="text"], .field input[type="tel"], .field input[type="number"],
+.field input[type="text"], .field input[type="tel"], .field input[type="number"], .field input[type="search"],
 .field input[type="date"], .field select, .field textarea {
   width: 100%; padding: 13px 14px; font-size: 19px; font-weight: 600;
   color: var(--ink); background: #fff; border: 2px solid var(--line);
@@ -213,6 +219,7 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .field textarea { resize: vertical; line-height: 1.45; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, .16); }
 .field input::placeholder, .field textarea::placeholder { color: #94a3b8; font-weight: 500; }
+.field input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .field input.invalid { border-color: var(--danger); background: #fff5f5; }
 .input-phone { font-size: 26px !important; text-align: center; letter-spacing: .04em; font-weight: 800 !important; min-height: 64px !important; }
 .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -478,6 +485,52 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 .return-preview-wrap { margin-top: 12px; border: 1.5px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: #f8fafc; }
 .return-preview { display: block; width: 100%; height: auto; }
 
+/* 대여 기록 보관함 (상단 로고 클릭) */
+.history-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+h2.history-title { font-size: 19px; line-height: 1.3; margin: 0; flex: 1 1 auto; min-width: 0; display: block; letter-spacing: -.01em; }
+.history-back-btn { flex: none; width: auto; white-space: nowrap; }
+.history-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.history-filter {
+  flex: 1 1 auto; min-height: 44px; padding: 8px 12px; border-radius: 999px;
+  border: 2px solid var(--line-soft); background: #fff; color: var(--ink-2);
+  font-size: 14.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.history-filter:active { background: #f1f5f9; }
+.history-filter.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow); }
+.history-search-field { margin-bottom: 0; }
+.history-search-row { display: flex; gap: 8px; align-items: stretch; }
+.history-search-row input { flex: 1 1 auto; min-width: 0; }
+.history-search-clear { flex: none; width: 50px; padding: 8px 0; font-size: 18px; }
+.history-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.history-row {
+  background: #fff; border: 1.5px solid var(--line-soft); border-left: 6px solid #f59e0b;
+  border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
+}
+.history-row.status-returned { border-left-color: #16a34a; background: #f7fef9; }
+.history-row.is-open { border-color: #93c5fd; box-shadow: 0 4px 16px rgba(29, 78, 216, .14); }
+.history-row-toggle {
+  display: block; width: 100%; margin: 0; padding: 14px; border: none; background: transparent;
+  text-align: left; color: inherit; font: inherit; cursor: pointer;
+}
+.history-row-toggle:active { background: #eff6ff; }
+.history-row-toggle:focus-visible { outline: 3px solid #60a5fa; outline-offset: -3px; border-radius: 12px; }
+.history-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.history-date { font-size: 15px; font-weight: 900; color: var(--ink); }
+.history-file { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-left: auto; word-break: break-all; text-align: right; }
+.history-row-car { display: block; font-size: 18px; font-weight: 900; line-height: 1.3; color: var(--ink); word-break: break-word; }
+.history-row-customer { display: block; font-size: 15px; font-weight: 800; color: var(--ink-2); line-height: 1.5; word-break: break-word; }
+.history-row-time { display: block; font-size: 14px; font-weight: 700; color: var(--ink-2); line-height: 1.55; margin-top: 2px; word-break: break-word; }
+.history-row-more { display: inline-block; margin-top: 8px; font-size: 13.5px; font-weight: 800; color: var(--primary); }
+.history-detail { padding: 12px 14px 14px; border-top: 1.5px dashed var(--line-soft); }
+.history-detail-list { margin: 0; }
+.history-detail-row { display: grid; grid-template-columns: 138px 1fr; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line-soft); font-size: 14.5px; align-items: baseline; }
+.history-detail-row:last-child { border-bottom: none; }
+.history-detail-row dt { font-size: 13px; font-weight: 800; color: var(--muted); line-height: 1.4; }
+.history-detail-row dd { font-weight: 700; color: var(--ink); word-break: break-word; line-height: 1.45; }
+.history-detail-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+.history-detail-actions .btn { width: 100%; }
+.history-empty { text-align: center; padding: 34px 16px; color: var(--muted); font-weight: 700; line-height: 1.6; }
+
 /* 토스트 */
 .toast {
   position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);
@@ -500,6 +553,8 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
   .appbar h1 { font-size: 15.5px; }
   .appbar .sub { font-size: 11.5px; }
   .return-home-btn { font-size: 12px; padding: 6px 7px; min-height: 42px; }
+  h2.history-title { font-size: 16px; }
+  .history-detail-row { grid-template-columns: 112px 1fr; }
   .map-row { grid-template-columns: 1fr 120px; }
   .fill-row { grid-template-columns: 80px 1fr auto; }
 }
@@ -509,7 +564,7 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 <body>
 <header class="appbar">
   <div class="appbar-inner">
-    <div class="logo" aria-hidden="true"><img class="logo-img" src="./icon-192.png" alt=""></div>
+    <button type="button" id="btnOpenHistory" class="logo logo-btn" aria-label="대여 기록 조회" title="눌러서 대여 기록 조회"><img class="logo-img" src="./icon-192.png" alt="" aria-hidden="true"></button>
     <div class="appbar-title">
       <h1>한성렌터카 신분증 스캐너</h1>
       <div class="sub">번호판 · 신분증 촬영 → 손님 서명 → 자동차임대차계약서 엑셀 자동 입력</div>
@@ -1070,6 +1125,31 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
         <button type="button" id="btnReturnsBack" class="btn btn-secondary btn-big">← 돌아가기</button>
       </div>
     </div>
+  </section>
+
+  <!-- ============================ SCREEN · 대여 기록 보관함 (상단 로고 클릭) ============================ -->
+  <section id="screen-history" class="screen" aria-label="대여 기록 보관함">
+    <div class="card history-header-card">
+      <div class="history-header-row">
+        <h2 id="historyTitle" class="history-title">📋 대여 기록 보관함 (0건)</h2>
+        <button type="button" id="btnHistoryBack" class="btn btn-secondary btn-mini history-back-btn">← 돌아가기</button>
+      </div>
+      <div class="history-filters" role="group" aria-label="대여 상태 필터">
+        <button type="button" id="historyFilterAll" class="history-filter active" data-filter="all" aria-pressed="true">전체 (0)</button>
+        <button type="button" id="historyFilterRented" class="history-filter" data-filter="rented" aria-pressed="false">대여 중 (0)</button>
+        <button type="button" id="historyFilterReturned" class="history-filter" data-filter="returned" aria-pressed="false">반납 완료 (0)</button>
+      </div>
+      <div class="field history-search-field">
+        <label for="historySearch">통합 검색 <span class="time24-label-hint">이름 · 전화 · 차량 · 보험사 · 날짜</span></label>
+        <div class="history-search-row">
+          <input id="historySearch" type="search" inputmode="search" autocomplete="off" placeholder="홍길동 · 010 · 34나 · 아반떼 · 2026-12-27">
+          <button type="button" id="btnHistorySearchClear" class="btn btn-secondary btn-mini history-search-clear hidden" aria-label="검색어 지우기">✕</button>
+        </div>
+      </div>
+      <div id="historySummary" class="hint" style="margin-top:8px" role="status" aria-live="polite"></div>
+      <div class="info-box" style="margin-top:10px">🔒 저장된 대여 기록은 <b>이 휴대폰(브라우저 저장소)</b> 안에만 보관됩니다. 외부 서버로 보내지 않으며, 주민등록번호는 이미 마스킹(<b>XXXXXX-X******</b>)된 상태로만 표시·저장됩니다.</div>
+    </div>
+    <div id="historyList" class="history-list"></div>
   </section>
 
   <!-- ============================ SCREEN · 차량 반납 입력 ============================ -->
@@ -2767,7 +2847,13 @@ const state = {
   lastReturnPngName: '',
   sendingContract: false,      // 계약서 사진(PNG) 생성·공유 중복 실행 방지
   lastContractPng: null,       // 방금 만든 계약서 사진 PNG Blob (손님 전송용, 메모리)
-  lastContractPngName: ''
+  lastContractPngName: '',
+  /* 대여 기록 보관함 (상단 왼쪽 H 로고 클릭) */
+  historyBackScreen: 1,        // 보관함 '← 돌아가기'가 돌아갈 화면 (1~5 · 'returns' · 'return')
+  historyFilter: 'all',        // 'all' | 'rented' | 'returned'
+  historyQuery: '',            // 통합 검색어
+  historyOpenId: null,         // 상세 정보를 펼쳐 둔 계약 id
+  returnBackScreen: 'returns'  // 반납 입력 화면 '← 목록'이 돌아갈 화면 ('returns' | 'history')
 };
 
 const panels = {
@@ -3320,6 +3406,7 @@ function goScreen(n) {
     refreshContractSendUI();
   }
   if (n === 'return') refreshReturnSendUI();
+  if (n === 'history') renderHistory();
 }
 
 /* =========================================================================
@@ -4571,6 +4658,7 @@ async function refreshReturnBadge() {
   const returned = rows.length - rented;
   const sum = byId('returnsSummary');
   if (sum) sum.innerHTML = '저장된 계약서 <b>' + rows.length + '건</b> · <span class="chip chip-miss">대여 중 ' + rented + '</span> <span class="chip chip-ok">반납 완료 ' + returned + '</span>';
+  if (byId('historyList')) renderHistory();   // 대여 기록 보관함 목록·건수도 함께 갱신
   return rows;
 }
 
@@ -4628,8 +4716,10 @@ async function deleteSavedContract(rec) {
   await savedDelete(rec.id);
   if (state.lastSavedId === rec.id) state.lastSavedId = null;
   if (state.currentReturnId === rec.id) state.currentReturnId = null;
+  if (state.historyOpenId === rec.id) state.historyOpenId = null;
   await refreshReturnBadge();
   renderReturnsList();
+  renderHistory();
   toast('계약서를 삭제했습니다.');
 }
 
@@ -4647,15 +4737,279 @@ function onReturnsListClick(e) {
   else if (act === 'delete-contract') deleteSavedContract(rec);
 }
 
+/* ---------- 대여 기록 보관함 (상단 왼쪽 H 로고 클릭 · #screen-history) ----------
+   - IndexedDB 'saved_contracts'의 모든 계약서를 최신 저장순으로 보여 줍니다.
+   - 상태 필터(전체 · 대여 중 · 반납 완료)와 통합 검색(임차인 성명 · 전화번호 ·
+     대여 렌터카 차량번호(E11) · 차종(A11) · 사고대차 차량번호(F51) · 보험사 ·
+     출발/도착 날짜)으로 찾고, 항목을 누르면 상세 정보를 펼칩니다.
+   - 상세 버튼: 🚗 반납 입력 · 📩 계약서(사진) 보내기 · 📥 엑셀 다운로드 · 🗑 삭제
+   - 주민등록번호는 저장된 마스킹 값(XXXXXX-X******)만 표시하며 원문은 절대 보여 주지 않습니다. */
+function historyMaskedRrn(v) {
+  const raw = v && v.rrn ? String(v.rrn).trim() : '';
+  if (!raw) return '';
+  try { return maskRRNText(raw); } catch (e) { return raw.replace(/^(\d{6}[-–—~]?\d)[\s\S]*$/, '$1******'); }
+}
+function history24Text(d) {
+  const dd = toDateVal(d);
+  return dd ? formatDateTime24(dd) : '';
+}
+function historySortRows(rows) {
+  return (rows || []).slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+}
+function historyHaystack(rec) {
+  const v = rec.values || {};
+  const dep = toDateVal(v.departDate);
+  const ret = toDateVal(v.returnDate);
+  /* 통합 검색 대상: 임차인 성명 · 전화번호 · 대여 렌터카 차량번호(E11) · 차종(A11) ·
+     사고대차 차량번호(F51) · 보험사 · 출발/도착 날짜 (YYYY-MM-DD 와 한글 날짜 모두) */
+  return [
+    v.renter, v.signerName, v.phone, digitsOnly(v.phone),
+    v.carNumber, v.carModel, v.accidentPlate, v.accidentInsurer,
+    dep ? dateStr(dep) : '', dep ? formatDateTimeKorean(dep) : '',
+    ret ? dateStr(ret) : '', ret ? formatDateTimeKorean(ret) : ''
+  ].filter(function (x) { return x !== null && x !== undefined && String(x).trim() !== ''; })
+    .join(' ').toLowerCase();
+}
+function historyMatchesQuery(rec, rawQuery) {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if (!q) return true;
+  const hay = historyHaystack(rec);
+  if (hay.indexOf(q) >= 0) return true;
+  const compactHay = hay.replace(/\s+/g, '');
+  const compactQ = q.replace(/\s+/g, '');
+  return !!compactQ && compactHay.indexOf(compactQ) >= 0;
+}
+function historyPngName(rec) {
+  if (rec && rec.status === 'returned') return rec.returnFileName || ((rec.baseName || '계약서') + '_반납완료.png');
+  return (rec && rec.baseName ? rec.baseName : '계약서') + '.png';
+}
+function historyDetailRow(label, value) {
+  const has = value !== null && value !== undefined && String(value).trim() !== '';
+  return '<div class="history-detail-row' + (has ? '' : ' is-empty') + '"><dt>' + esc(label) + '</dt><dd>' +
+    (has ? esc(value) : '<span class="badge-missing">미입력</span>') + '</dd></div>';
+}
+function renderHistoryRow(rec) {
+  const v = rec.values || {};
+  const returned = rec.status === 'returned';
+  const open = state.historyOpenId === rec.id;
+  const dep = toDateVal(v.departDate);
+  const ret = toDateVal(v.returnDate);
+  const savedAt = rec.createdAt ? toDateVal(rec.createdAt) : null;
+  const mainDate = dep ? dateStr(dep) : (savedAt ? dateStr(savedAt) : '');
+  const depText = dep ? ('출발 ' + formatDateTime24(dep)) : '출발 미입력';
+  const timeText = returned ? (depText + ' → 도착 ' + (ret ? formatDateTime24(ret) : '미입력')) : (depText + ' → 대여 중');
+  const carText = (v.carNumber || '차량번호 미입력') + ' · ' + (v.carModel || '차종 미입력');
+  const customerText = (v.renter || v.signerName || '임차인 미입력') + ' · ' + (v.phone || '전화 미입력');
+  const licenseText = [v.licenseNo, v.licenseType].filter(function (x) { return x && String(x).trim(); }).join(' · ');
+  const usageText = v.usage ? (v.usage.days + '일 ' + trimNum(v.usage.hours) + '시간') : '';
+  const fuelRaw = v.fuel == null ? '' : String(v.fuel).trim();
+  const fuelText = fuelRaw ? (/%$/.test(fuelRaw) ? fuelRaw : fuelRaw + '%') : '';
+  const detailId = 'historyDetail-' + rec.id;
+  const statusId = 'historySendStatus-' + rec.id;
+  const returnBtn = returned
+    ? '<button type="button" class="btn btn-secondary btn-mini" data-action="history-return-input">✏️ 반납 정보 수정</button>'
+    : '<button type="button" class="btn btn-primary btn-mini" data-action="history-return-input">🚗 반납 입력</button>';
+  const detail = '<div class="history-detail' + (open ? '' : ' hidden') + '" id="' + esc(detailId) + '" role="region" aria-label="계약 상세 정보">' +
+    '<dl class="history-detail-list">' +
+      historyDetailRow('대여 렌터카 차량번호 (E11)', v.carNumber) +
+      historyDetailRow('대여 렌터카 차종 (A11)', v.carModel) +
+      historyDetailRow('사고대차 차량번호 (F51)', v.accidentPlate) +
+      historyDetailRow('보험사 (B49)', v.accidentInsurer) +
+      historyDetailRow('수리공장 (F50)', v.accidentRepairShop) +
+      historyDetailRow('임차인 성명 (A15)', v.renter || v.signerName) +
+      historyDetailRow('주민등록번호 (E15 · 마스킹)', historyMaskedRrn(v)) +
+      historyDetailRow('운전면허 (A19 / F19)', licenseText) +
+      historyDetailRow('전화번호 (A28)', v.phone) +
+      historyDetailRow('주소 (A24)', v.address) +
+      historyDetailRow('출발 날짜·시간 (24h)', history24Text(v.departDate)) +
+      historyDetailRow('도착 날짜·시간 (24h)', returned ? history24Text(v.returnDate) : '') +
+      historyDetailRow('사용일 / 사용시간', usageText) +
+      historyDetailRow('연료 (%)', fuelText) +
+      historyDetailRow('저장된 엑셀 파일명', rec.fileName) +
+      historyDetailRow('저장 일시', savedAt ? formatDateTime24(savedAt) : '') +
+    '</dl>' +
+    '<div class="history-detail-actions">' +
+      returnBtn +
+      '<button type="button" class="btn btn-primary btn-mini" data-action="history-send-png">📩 계약서(사진) 보내기</button>' +
+      '<button type="button" class="btn btn-secondary btn-mini" data-action="history-download-xlsx">📥 엑셀 다운로드</button>' +
+      '<button type="button" class="btn btn-danger btn-mini" data-action="history-delete">🗑 삭제</button>' +
+    '</div>' +
+    '<div class="send-status" id="' + esc(statusId) + '" role="status" aria-live="polite"></div>' +
+  '</div>';
+  return '<article class="history-row status-' + (returned ? 'returned' : 'rented') + (open ? ' is-open' : '') + '" data-id="' + esc(rec.id) + '" data-status="' + (returned ? 'returned' : 'rented') + '">' +
+    '<button type="button" class="history-row-toggle" data-action="toggle-history-detail" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + esc(detailId) + '">' +
+      '<span class="history-row-head">' +
+        '<span class="status-badge ' + (returned ? 'status-returned' : 'status-rented') + '">' + (returned ? '반납 완료' : '대여 중') + '</span>' +
+        '<span class="history-date">' + esc(mainDate || '날짜 없음') + '</span>' +
+        '<span class="history-file">' + esc(rec.fileName || '파일명 없음') + '</span>' +
+      '</span>' +
+      '<span class="history-row-car">' + esc(carText) + '</span>' +
+      '<span class="history-row-customer">' + esc(customerText) + '</span>' +
+      '<span class="history-row-time">' + esc(timeText) + '</span>' +
+      '<span class="history-row-more">' + (open ? '▾ 상세 닫기' : '▸ 상세 보기') + '</span>' +
+    '</button>' +
+    detail +
+  '</article>';
+}
+function renderHistory() {
+  const list = byId('historyList');
+  if (!list) return;
+  const rows = historySortRows(state.savedContracts || []);
+  const total = rows.length;
+  const rented = rows.filter(function (r) { return r.status !== 'returned'; }).length;
+  const returned = total - rented;
+  const title = byId('historyTitle');
+  if (title) title.textContent = '📋 대여 기록 보관함 (' + total + '건)';
+  [['historyFilterAll', 'all', '전체', total],
+   ['historyFilterRented', 'rented', '대여 중', rented],
+   ['historyFilterReturned', 'returned', '반납 완료', returned]].forEach(function (c) {
+    const el = byId(c[0]);
+    if (!el) return;
+    el.textContent = c[2] + ' (' + c[3] + ')';
+    const on = state.historyFilter === c[1];
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const q = String(state.historyQuery || '').trim().toLowerCase();
+  const filtered = rows.filter(function (rec) {
+    if (state.historyFilter === 'rented' && rec.status === 'returned') return false;
+    if (state.historyFilter === 'returned' && rec.status !== 'returned') return false;
+    return historyMatchesQuery(rec, q);
+  });
+  if (state.historyOpenId && !filtered.some(function (r) { return r.id === state.historyOpenId; })) state.historyOpenId = null;
+  const sumEl = byId('historySummary');
+  if (sumEl) {
+    if (!total) sumEl.textContent = '저장된 대여 기록이 아직 없습니다. 5단계에서 최종확인저장을 누르면 여기에 기록이 쌓입니다.';
+    else if (q || state.historyFilter !== 'all') {
+      sumEl.innerHTML = '전체 <b>' + total + '건</b> 중 <b>' + filtered.length + '건</b> 표시' +
+        (q ? ' · 검색어 “' + esc(String(state.historyQuery || '').trim()) + '”' : '');
+    } else {
+      sumEl.innerHTML = '전체 <b>' + total + '건</b> · 대여 중 <b>' + rented + '건</b> · 반납 완료 <b>' + returned + '건</b> · 항목을 누르면 상세 정보가 열립니다.';
+    }
+  }
+  if (!total) {
+    list.innerHTML = '<div class="card history-empty">📋 저장된 대여 기록이 아직 없습니다.<br>5단계에서 <b>최종확인저장</b>을 누르면 여기에 기록이 쌓입니다.</div>';
+    return;
+  }
+  if (!filtered.length) {
+    list.innerHTML = '<div class="card history-empty">🔎 조건에 맞는 대여 기록이 없습니다.' +
+      (q ? '<br>검색어: <b>' + esc(String(state.historyQuery || '').trim()) + '</b>' : '') +
+      '<br>다른 검색어를 입력하거나 <b>전체</b> 필터를 눌러 보세요.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(renderHistoryRow).join('');
+}
+async function openHistory() {
+  if (state.screen !== 'history') {
+    state.historyBackScreen = state.screen;
+    state.historyFilter = 'all';
+    state.historyQuery = '';
+    state.historyOpenId = null;
+    const se = byId('historySearch');
+    if (se) se.value = '';
+    const clr = byId('btnHistorySearchClear');
+    if (clr) clr.classList.add('hidden');
+  }
+  stopLive();
+  await refreshReturnBadge();
+  renderHistory();
+  goScreen('history');
+}
+async function goBackFromHistory() {
+  const back = state.historyBackScreen;
+  if (back === 'returns') { await openReturnsList(); return; }
+  if (back === 'return') {
+    if (state.currentReturnId && currentReturnRecord()) { goScreen('return'); return; }
+    await openReturnsList();
+    return;
+  }
+  goScreen(typeof back === 'number' && back >= 1 && back <= 5 ? back : 1);
+}
+function toggleHistoryDetail(rec, rowEl, btn) {
+  if (!rec) return;
+  const willOpen = state.historyOpenId !== rec.id;
+  $$('#historyList .history-row').forEach(function (r) {
+    if (rowEl && r === rowEl) return;
+    const d = r.querySelector('.history-detail');
+    const b = r.querySelector('[data-action="toggle-history-detail"]');
+    if (d) d.classList.add('hidden');
+    if (b) {
+      b.setAttribute('aria-expanded', 'false');
+      const m = b.querySelector('.history-row-more');
+      if (m) m.textContent = '▸ 상세 보기';
+    }
+    r.classList.remove('is-open');
+  });
+  state.historyOpenId = willOpen ? rec.id : null;
+  if (rowEl) rowEl.classList.toggle('is-open', willOpen);
+  const detail = byId('historyDetail-' + rec.id);
+  if (detail) detail.classList.toggle('hidden', !willOpen);
+  if (btn) {
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    const more = btn.querySelector('.history-row-more');
+    if (more) more.textContent = willOpen ? '▾ 상세 닫기' : '▸ 상세 보기';
+  }
+}
+function historySendInfo(rec, buttonEl) {
+  const v = rec.values || {};
+  const returned = rec.status === 'returned';
+  return {
+    kind: 'history',
+    ready: true,
+    rec: { status: returned ? 'returned' : 'rented', values: v },
+    name: historyPngName(rec),
+    phone: v.phone || '',
+    message: buildContractSmsText(v, returned),
+    phoneEl: null,
+    smsEl: null,
+    statusEl: byId('historySendStatus-' + rec.id),
+    buttonEl: buttonEl || null
+  };
+}
+function sendHistoryContractPng(rec, buttonEl) {
+  if (!rec) return;
+  return deliverContractPng(historySendInfo(rec, buttonEl), { share: true });
+}
+function onHistoryListClick(e) {
+  const btn = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+  if (!btn) return;
+  const rowEl = btn.closest ? btn.closest('.history-row') : null;
+  const id = rowEl ? rowEl.getAttribute('data-id') : '';
+  const rec = (state.savedContracts || []).find(function (r) { return r.id === id; });
+  if (!rec) return;
+  const act = btn.getAttribute('data-action');
+  if (act === 'toggle-history-detail') toggleHistoryDetail(rec, rowEl, btn);
+  else if (act === 'history-return-input') openReturnForm(rec, 'history');
+  else if (act === 'history-send-png') sendHistoryContractPng(rec, btn);
+  else if (act === 'history-download-xlsx') downloadSavedXlsx(rec);
+  else if (act === 'history-delete') deleteSavedContract(rec);
+}
+function applyHistorySearch() {
+  const el = byId('historySearch');
+  state.historyQuery = el ? (el.value || '') : '';
+  const clr = byId('btnHistorySearchClear');
+  if (clr) clr.classList.toggle('hidden', !String(state.historyQuery).trim());
+  renderHistory();
+}
+function clearHistorySearch() {
+  const el = byId('historySearch');
+  if (el) { el.value = ''; try { el.focus(); } catch (e) { /* ignore */ } }
+  state.historyQuery = '';
+  const clr = byId('btnHistorySearchClear');
+  if (clr) clr.classList.add('hidden');
+  renderHistory();
+}
+
 /* ---------- 차량 반납 입력 화면 ---------- */
 function currentReturnRecord() {
   const id = state.currentReturnId;
   return (state.savedContracts || []).find(function (r) { return r.id === id; }) || null;
 }
 
-function openReturnForm(rec) {
+function openReturnForm(rec, backScreen) {
   if (!rec) return;
   state.currentReturnId = rec.id;
+  state.returnBackScreen = (backScreen === 'history') ? 'history' : 'returns';
   const v = rec.values || {};
   byId('returnTargetName').textContent = (rec.baseName || rec.fileName || '계약서') + ' — ' + (v.carModel || '차종 미입력');
   const rows = [
@@ -5673,10 +6027,38 @@ function init() {
   byId('btnReturnHome').addEventListener('click', openReturnsList);
   byId('btnReturnsBack').addEventListener('click', function () { goScreen(state.returnsBackScreen || 1); });
   byId('returnsList').addEventListener('click', onReturnsListClick);
-  byId('btnReturnBack').addEventListener('click', openReturnsList);
+  byId('btnReturnBack').addEventListener('click', function () {
+    if (state.returnBackScreen === 'history') {
+      // 대여 기록 보관함 상세에서 [반납 입력]으로 들어온 경우: 보관함으로 돌아갑니다.
+      renderHistory();
+      goScreen('history');
+    } else {
+      openReturnsList();
+    }
+  });
   byId('btnReturnSave').addEventListener('click', doReturnSave);
   byId('btnReturnSaveSticky').addEventListener('click', doReturnSave);
   byId('returnResult').addEventListener('click', onReturnResultClick);
+
+  /* 대여 기록 보관함 (상단 왼쪽 H 로고 클릭 · 상태 필터 · 통합 검색 · 상세 펼침) */
+  byId('btnOpenHistory').addEventListener('click', openHistory);
+  byId('btnHistoryBack').addEventListener('click', goBackFromHistory);
+  byId('historyList').addEventListener('click', onHistoryListClick);
+  $$('#screen-history .history-filter').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const f = b.getAttribute('data-filter');
+      state.historyFilter = (f === 'rented' || f === 'returned') ? f : 'all';
+      renderHistory();
+    });
+  });
+  const historySearchEl = byId('historySearch');
+  if (historySearchEl) {
+    historySearchEl.addEventListener('input', applyHistorySearch);
+    historySearchEl.addEventListener('search', applyHistorySearch);
+    historySearchEl.addEventListener('change', applyHistorySearch);
+  }
+  const historyClearEl = byId('btnHistorySearchClear');
+  if (historyClearEl) historyClearEl.addEventListener('click', clearHistorySearch);
 
   /* 손님께 계약서(사진) 보내기 — 5단계(최종 확인·저장) */
   byId('btnSendContract').addEventListener('click', function () { sendContractPng(); });
