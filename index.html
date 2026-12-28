@@ -1617,14 +1617,6 @@ body.auth-locked { padding-bottom: 0; }
   <!-- ============================ SCREEN · 영업소 (상단 로고 메뉴) ============================ -->
   <section id="screen-branches" class="screen" aria-label="영업소">
     <div class="card">
-      <div class="menu-screen-head">
-        <h2 class="menu-screen-title" id="branchTitle">영업소 (0곳)</h2>
-        <button type="button" id="btnBranchesBack" class="btn btn-secondary btn-mini menu-back-btn">← 돌아가기</button>
-      </div>
-      <p class="hint" style="margin-top:0">이 계정의 영업소(지점)를 관리합니다. 처음 열면 로그인한 계정의 회사 정보로 영업소가 하나 만들어집니다.</p>
-    </div>
-
-    <div class="card">
       <div class="branch-list-head">
         <h2><span class="badge">목록</span> 등록된 영업소 <span id="branchCount" class="branch-count"></span></h2>
         <button type="button" id="btnBranchEditMode" class="btn btn-secondary btn-mini" aria-pressed="false">수정</button>
@@ -6653,11 +6645,9 @@ function setBranchStatus(msg, isError) {
 }
 function renderBranches() {
   const listEl = byId('branchList');
-  const title = byId('branchTitle');
   const countEl = byId('branchCount');
   const editBtn = byId('btnBranchEditMode');
   const rows = branchEnsureSeeded();
-  if (title) title.textContent = '영업소 (' + rows.length + '곳)';
   if (countEl) countEl.textContent = '(' + rows.length + '곳)';
   if (editBtn) {
     editBtn.textContent = state.branchEditMode ? '완료' : '수정';
@@ -6796,7 +6786,6 @@ function initMenuSystem() {
   if (byId('btnFleetDetailSave')) byId('btnFleetDetailSave').addEventListener('click', saveFleetDetail);
 
   /* 영업소 */
-  if (byId('btnBranchesBack')) byId('btnBranchesBack').addEventListener('click', goBackFromMenuScreen);
   if (byId('btnBranchAdd')) byId('btnBranchAdd').addEventListener('click', addBranchFromForm);
   if (byId('btnBranchEditMode')) byId('btnBranchEditMode').addEventListener('click', function () {
     state.branchEditMode = !state.branchEditMode;
