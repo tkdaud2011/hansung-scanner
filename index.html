@@ -165,6 +165,19 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .btn-mini { min-height: 46px; font-size: 15px; padding: 8px 10px; border-radius: 12px; }
 .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .btn-row .btn { width: 100%; }
+.btn-row.send-sms-row { grid-template-columns: 1fr; }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+/* 손님께 계약서(사진) 보내기 */
+.send-card { border-color: #bfdbfe; }
+.send-phone-line { font-size: 15px; font-weight: 700; color: var(--ink-2); margin-bottom: 10px; }
+.send-phone-line b { color: var(--primary); }
+.send-status { margin-top: 10px; font-size: 14.5px; font-weight: 700; line-height: 1.5; color: #166534; }
+.send-status:empty { display: none; }
+.send-status:not(:empty) { background: var(--success-soft); border: 1.5px solid #86efac; border-radius: 12px; padding: 10px 12px; }
+.send-status.is-error { color: #7f1d1d; }
+.send-status.is-error:not(:empty) { background: var(--danger-soft); border-color: #fca5a5; }
+.send-honest-note { margin-top: 10px; }
 
 /* 하단 고정 바 */
 .sticky-bar {
@@ -944,6 +957,23 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
       <button type="button" id="btnNewCustomer" class="btn btn-secondary" style="margin-top:12px">🔄 새 고객 작성 (초기화)</button>
     </div>
 
+    <!-- 손님께 계약서(사진) 보내기 — 서명 후 언제든(최종확인저장 전·후 모두) 사용 -->
+    <div class="card send-card" id="contractSendCard">
+      <h2><span class="badge">보내기</span> 손님께 계약서(사진) 보내기</h2>
+      <div class="hint" style="margin-bottom:10px">서명까지 끝난 계약서 전체 내용을 <b>A4 사진(PNG, 1240×1754)</b>으로 만들어 손님께 <b>문자 · 카카오톡 · 모바일팩스</b>로 보낼 수 있습니다. <b>최종확인저장</b> 전에도, 후에도 언제든 누르세요.</div>
+      <div class="send-phone-line">받는 분 전화번호: <b id="contractSendPhone">번호 없음 (3단계에서 입력)</b></div>
+      <button type="button" id="btnSendContract" class="btn btn-primary btn-big">📩 손님께 계약서(사진) 보내기</button>
+      <div class="btn-row send-sms-row" style="margin-top:8px">
+        <a id="btnOpenSmsApp" class="btn btn-secondary btn-mini is-disabled" href="#" aria-disabled="true">📱 손님 번호로 문자 앱 열기</a>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button type="button" id="btnCopyPhone" class="btn btn-secondary btn-mini">📋 번호 복사</button>
+        <button type="button" id="btnSaveContractPng" class="btn btn-secondary btn-mini">💾 계약서 사진 저장</button>
+      </div>
+      <div id="contractSendStatus" class="send-status" role="status" aria-live="polite"></div>
+      <div class="hint send-honest-note">웹앱 보안상 문자가 몰래 자동 발송되지는 않으며, 위 버튼으로 사진이 첨부된 공유 창(또는 번호가 입력된 문자 앱)을 열어 직접 보내실 수 있어요.</div>
+    </div>
+
     <div class="sticky-bar">
       <div class="sticky-inner">
         <button type="button" id="btnExport" class="btn btn-primary btn-big">최종확인저장</button>
@@ -1012,6 +1042,23 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
       <button type="button" id="btnReturnSave" class="btn btn-primary btn-big">💾 최종저장 (그림파일 저장)</button>
     </div>
 
+    <!-- 손님께 계약서(사진) 보내기 — 도착 날짜·시간을 입력하면 반납 완료가 표시된 계약서 사진을 만들어 보낼 수 있음 -->
+    <div class="card send-card" id="returnSendCard">
+      <h2><span class="badge">보내기</span> 손님께 계약서(사진) 보내기 — 반납 완료</h2>
+      <div class="hint" style="margin-bottom:10px">도착 날짜·시간을 입력한 뒤 누르면 <b>반납 완료</b>가 표시된 계약서를 <b>A4 사진(PNG, 1240×1754)</b>으로 만들어 손님께 <b>문자 · 카카오톡 · 모바일팩스</b>로 보낼 수 있습니다. <b>최종저장</b> 전에도 만들 수 있어요.</div>
+      <div class="send-phone-line">받는 분 전화번호: <b id="returnSendPhone">—</b></div>
+      <button type="button" id="btnReturnSendContract" class="btn btn-primary btn-big">📩 손님께 계약서(사진) 보내기</button>
+      <div class="btn-row send-sms-row" style="margin-top:8px">
+        <a id="btnReturnOpenSmsApp" class="btn btn-secondary btn-mini is-disabled" href="#" aria-disabled="true">📱 손님 번호로 문자 앱 열기</a>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button type="button" id="btnReturnCopyPhone" class="btn btn-secondary btn-mini">📋 번호 복사</button>
+        <button type="button" id="btnReturnSaveContractPng" class="btn btn-secondary btn-mini">💾 계약서 사진 저장</button>
+      </div>
+      <div id="returnSendStatus" class="send-status" role="status" aria-live="polite"></div>
+      <div class="hint send-honest-note">웹앱 보안상 문자가 몰래 자동 발송되지는 않으며, 위 버튼으로 사진이 첨부된 공유 창(또는 번호가 입력된 문자 앱)을 열어 직접 보내실 수 있어요.</div>
+    </div>
+
     <div class="sticky-bar">
       <div class="sticky-inner">
         <button type="button" id="btnReturnBack" class="btn btn-secondary btn-back">← 목록</button>
@@ -1047,7 +1094,7 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 (function () {
 'use strict';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 const CDN = {
   tesseract: [
@@ -1235,6 +1282,48 @@ function formatPhone(raw) {
   if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
   if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(d.length - 4);
   return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7, 11);
+}
+
+/* ---------- 손님께 계약서(사진) 보내기 도우미 (문자 링크 · PNG 파일 이름 · 안내 문구) ---------- */
+function sanitizeFileNamePart(s) {
+  return String(s == null ? '' : s).replace(/[\\/:*?"<>|\r\n\t]+/g, '').replace(/\s+/g, '').replace(/\.+$/g, '');
+}
+/* 계약서 사진 파일 이름: {YYYY-MM-DD}_{차종 또는 계약서}.png (날짜는 출발 날짜, 없으면 fallbackDate) */
+function contractPngBase(v, fallbackDate) {
+  const d = (v && v.departDate instanceof Date && !isNaN(v.departDate.getTime())) ? v.departDate : null;
+  const datePart = d ? (d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())) : String(fallbackDate || '');
+  const car = sanitizeFileNamePart(v && v.carModel);
+  return datePart + '_' + (car || '계약서');
+}
+function contractPngName(v, fallbackDate) { return contractPngBase(v, fallbackDate) + '.png'; }
+/* 손님 전화번호 → 숫자만 (sms: 링크용). 번호가 없으면 '' */
+function contractPhoneDigits(phone) { return digitsOnly(phone); }
+/* 문자 앱에 미리 채워 넣을 정중한 안내 문구 (사진은 첨부되지 않고 본문만 채워집니다) */
+function buildContractSmsText(v, returned) {
+  function dtValText(x) {
+    let d = null;
+    if (x instanceof Date) d = isNaN(x.getTime()) ? null : x;
+    else if (x) { const dd = new Date(x); d = isNaN(dd.getTime()) ? null : dd; }
+    if (!d) return '';
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  const lines = ['안녕하세요, (주)한성렌터카 우주항공 예약소입니다.'];
+  lines.push(returned ? '차량 반납이 완료된 자동차 임대차 계약서 사진을 보내드립니다. 확인해 주세요.' : '자동차 임대차 계약서 사진을 보내드립니다. 확인해 주세요.');
+  const car = [v && v.carModel, v && v.carNumber].filter(function (x) { return x && String(x).trim(); }).join(' / ');
+  if (car) lines.push('차량: ' + car);
+  if (v && v.renter) lines.push('임차인: ' + v.renter);
+  const depText = dtValText(v && v.departDate);
+  if (depText) lines.push('출발: ' + depText);
+  const retText = returned ? dtValText(v && v.returnDate) : '';
+  if (retText) lines.push('도착: ' + retText);
+  lines.push('문의: 055)852-8887');
+  return lines.join('\n');
+}
+/* 문자 앱 열기 링크: sms:{숫자만}?body={인코딩한 본문}. 번호가 없으면 '' */
+function buildSmsUri(phone, body) {
+  const d = contractPhoneDigits(phone);
+  if (!d) return '';
+  return 'sms:' + d + '?body=' + encodeURIComponent(String(body == null ? '' : body));
 }
 
 /* ---------- 운전면허번호 정규화 ---------- */
@@ -2599,7 +2688,10 @@ const state = {
   returnsBackScreen: 1,        // 차량반납 목록의 '← 돌아가기'가 돌아갈 화면
   currentReturnId: null,       // 차량 반납 입력 중인 계약 id
   lastReturnPng: null,         // 방금 만든 반납완료 PNG Blob (공유용, 메모리)
-  lastReturnPngName: ''
+  lastReturnPngName: '',
+  sendingContract: false,      // 계약서 사진(PNG) 생성·공유 중복 실행 방지
+  lastContractPng: null,       // 방금 만든 계약서 사진 PNG Blob (손님 전송용, 메모리)
+  lastContractPngName: ''
 };
 
 const panels = {
@@ -2850,7 +2942,9 @@ function goScreen(n) {
     renderTemplateStatus();
     ensureTemplateGrid();
     refreshFillPreview();
+    refreshContractSendUI();
   }
+  if (n === 'return') refreshReturnSendUI();
 }
 
 /* =========================================================================
@@ -3883,6 +3977,7 @@ function refreshFillPreview() {
   else if (state.templateProtected === false) head += ' · <span class="muted">참고: 템플릿에 시트 보호가 켜져 있지 않음</span>';
   head += '</div>';
   el.innerHTML = head + (rows || '<div class="hint">입력된 내용이 없습니다.</div>');
+  if (byId('contractSendPhone')) refreshContractSendUI();
 }
 
 /* =========================================================================
@@ -4009,6 +4104,7 @@ async function doExport() {
     html += '<div class="info-box" style="margin-top:8px">🔒 이 계약서는 <b>이 휴대폰(브라우저 저장소)</b> 안에만 보관됩니다. 외부 서버로 보내지 않으며, 주민등록번호는 이미 마스킹(<b>XXXXXX-X******</b>)된 상태로만 저장됩니다. 저장된 계약서는 상단 <b>🚗 차량반납</b>에서 꺼내거나 삭제할 수 있습니다.</div>';
     html += '<div class="post-save-edit" style="margin-top:12px">' +
       '<button type="button" id="btnDownloadAfterSave" class="btn btn-primary btn-big" data-action="download-xlsx">📥 엑셀(.xlsx) 파일로 내려받기</button>' +
+      '<button type="button" id="btnSendContractAfterSave" class="btn btn-primary btn-big" data-action="send-contract" style="margin-top:8px">📩 손님께 계약서(사진) 보내기</button>' +
       '<div class="btn-row" style="margin-top:10px">' +
       '<button type="button" id="btnEditAfterSave" class="btn btn-secondary btn-mini" data-action="edit-manual">✏️ 수정하기 (직접 입력)</button>' +
       '<button type="button" id="btnResignAfterSave" class="btn btn-secondary btn-mini" data-action="sign-again">✍️ 서명 다시 받기</button>' +
@@ -4215,6 +4311,7 @@ function openReturnForm(rec) {
   byId('r-fuel').value = v.fuel ? String(v.fuel) : '';
   byId('returnResult').classList.add('hidden');
   byId('returnResult').innerHTML = '';
+  if (byId('returnSendStatus')) byId('returnSendStatus').innerHTML = '';
   state.lastReturnPng = null;
   state.lastReturnPngName = '';
   autoCalcReturnUsage();
@@ -4237,6 +4334,7 @@ function autoCalcReturnUsage() {
     byId('r-usageHours').value = trimNum(u.hours);
   }
   updateReturnUsageNote();
+  refreshReturnSendUI();
 }
 
 function updateReturnUsageNote() {
@@ -4507,10 +4605,242 @@ function onReturnResultClick(e) {
   if (!btn) return;
   const act = btn.getAttribute('data-action');
   if (act === 'share-png') shareReturnPng();
+  else if (act === 'send-contract') sendReturnContractPng();
   else if (act === 'redownload-png') {
     if (state.lastReturnPng) downloadBlob(state.lastReturnPng, state.lastReturnPngName || '반납완료.png');
   }
 }
+
+/* =========================================================================
+   손님께 계약서(사진) 보내기 — 5단계(최종 확인·저장) · 차량반납 화면
+   - 계약서 전체 내용을 A4 PNG(1240×1754)로 그려(renderContractPng 재사용)
+     navigator.share({ files:[png], title, text }) 로 문자/카카오톡/모바일팩스 공유 창을 엽니다.
+   - 손님 전화번호(3단계 전화번호 → A28)는 클립보드에 복사해 받는 사람 칸에 붙여넣게 합니다.
+   - 문자는 자동 발송하지 않습니다(브라우저 보안상 불가) — sms: 링크로 문자 앱만 열어 드립니다.
+   ========================================================================= */
+const CONTRACT_SHARE_TITLE = '자동차 임대차 계약서';
+const CONTRACT_COPY_HINT = ' (받는 사람 칸에 붙여넣기 하세요)';
+
+function setSendStatus(info, html, isError) {
+  const el = info && info.statusEl;
+  if (!el) return;
+  el.innerHTML = html || '';
+  if (el.classList) el.classList.toggle('is-error', !!isError);
+}
+
+async function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* 클립보드 권한이 없거나 http 환경이면 아래 대체 방법 시도 */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta);
+    if (ta.select) ta.select();
+    let ok = false;
+    if (typeof document.execCommand === 'function') { try { ok = !!document.execCommand('copy'); } catch (e2) { ok = false; } }
+    if (ta.parentNode) ta.parentNode.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+function refreshSendUi(info) {
+  if (!info) return;
+  const digits = contractPhoneDigits(info.phone);
+  if (info.phoneEl) info.phoneEl.textContent = info.phone || '번호 없음 (3단계에서 입력)';
+  const sms = info.smsEl;
+  if (!sms) return;
+  if (digits) {
+    sms.setAttribute('href', buildSmsUri(info.phone, info.message));
+    sms.setAttribute('aria-disabled', 'false');
+    if (sms.classList) sms.classList.remove('is-disabled');
+  } else {
+    sms.setAttribute('href', '#');
+    sms.setAttribute('aria-disabled', 'true');
+    if (sms.classList) sms.classList.add('is-disabled');
+  }
+}
+
+/* 5단계(최종 확인·저장): 지금 화면에 입력된 값으로 계약서 사진 정보를 만듭니다. (최종확인저장 전·후 모두 가능) */
+function stage5SendInfo() {
+  const v = collectValues();
+  const out = snapshotValues(v);
+  const saved = (state.savedContracts || []).find(function (r) { return r.id === state.lastSavedId; }) || null;
+  const returned = !!(saved && saved.status === 'returned');
+  if (returned && saved.values) {
+    if (!out.returnDate && saved.values.returnDate) out.returnDate = saved.values.returnDate;
+    if (!out.usage && saved.values.usage) out.usage = { days: saved.values.usage.days, hours: saved.values.usage.hours };
+    if (!out.fuel && saved.values.fuel) out.fuel = saved.values.fuel;
+  }
+  return {
+    kind: 'contract',
+    ready: true,
+    rec: { status: returned ? 'returned' : 'rented', values: out },
+    name: contractPngName(out, todayStr()),
+    phone: out.phone || '',
+    message: buildContractSmsText(out, returned),
+    phoneEl: byId('contractSendPhone'),
+    smsEl: byId('btnOpenSmsApp'),
+    statusEl: byId('contractSendStatus'),
+    buttonEl: byId('btnSendContract')
+  };
+}
+
+/* 차량반납 화면: 저장된 계약서 + 지금 입력한 도착 일시·사용·연료로 반납완료 계약서 사진 정보를 만듭니다. */
+function returnScreenSendInfo() {
+  const rec0 = currentReturnRecord();
+  if (!rec0) return null;
+  const prev = rec0.values || {};
+  const v = snapshotValues(prev);
+  const ret = readDateTime('r-returnDate', 'r-returnHour', 'r-returnMin');
+  const rdt = ret || toDateVal(prev.returnDate);
+  const ready = !!rdt;
+  if (rdt) {
+    v.returnDate = rdt;
+    const dep = toDateVal(v.departDate);
+    const calc = dep ? computeUsage(dep, rdt) : null;
+    const dRaw = val('r-usageDays'), hRaw = val('r-usageHours');
+    const days = dRaw === '' ? (calc ? calc.days : (prev.usage ? prev.usage.days : 0)) : Number(dRaw);
+    const hours = hRaw === '' ? (calc ? calc.hours : (prev.usage ? prev.usage.hours : 0)) : Number(hRaw);
+    v.usage = {
+      days: Math.round((isFinite(days) && days >= 0 ? days : 0) * 10) / 10,
+      hours: Math.round((isFinite(hours) && hours >= 0 ? hours : 0) * 10) / 10
+    };
+    const fuel = val('r-fuel').replace(/[^\d.]/g, '');
+    if (fuel !== '') v.fuel = fuel;
+  }
+  return {
+    kind: 'return',
+    ready: ready,
+    rec: { status: 'returned', values: v },
+    name: rec0.returnFileName || ((rec0.baseName || '계약서') + '_반납완료.png'),
+    phone: v.phone || '',
+    message: buildContractSmsText(v, true),
+    phoneEl: byId('returnSendPhone'),
+    smsEl: byId('btnReturnOpenSmsApp'),
+    statusEl: byId('returnSendStatus'),
+    buttonEl: byId('btnReturnSendContract')
+  };
+}
+
+function refreshContractSendUI() { refreshSendUi(stage5SendInfo()); }
+function refreshReturnSendUI() {
+  const info = returnScreenSendInfo();
+  if (!info) return;
+  refreshSendUi(info);
+}
+
+async function copyContractPhone(info) {
+  if (!info) { toast('손님 전화번호를 찾지 못했습니다.'); return false; }
+  refreshSendUi(info);
+  const phone = info.phone || '';
+  if (!contractPhoneDigits(phone)) {
+    const msg = '손님 전화번호가 없습니다. 3단계 직접 입력에서 전화번호를 먼저 입력해 주세요.';
+    setSendStatus(info, esc(msg), true);
+    toast(msg, 3200);
+    return false;
+  }
+  const ok = await copyTextToClipboard(phone);
+  const okMsg = '손님 번호 복사됨: ' + phone + CONTRACT_COPY_HINT;
+  const failMsg = '브라우저가 클립보드 복사를 막았습니다. 번호를 길게 눌러 직접 복사해 주세요: ' + phone;
+  setSendStatus(info, esc(ok ? okMsg : failMsg), !ok);
+  toast(ok ? okMsg : failMsg, 3200);
+  return ok;
+}
+
+function makePngFile(blob, name) {
+  if (typeof File === 'undefined') return null;
+  try { return new File([blob], name, { type: 'image/png' }); } catch (e) { return null; }
+}
+
+/* opts.share === false 이면 공유 창 없이 바로 PNG 다운로드(💾 계약서 사진 저장) */
+async function deliverContractPng(info, opts) {
+  if (!info) { toast('보낼 계약서를 찾지 못했습니다. 목록에서 다시 선택해 주세요.'); return; }
+  refreshSendUi(info);
+  if (!info.ready) {
+    const msg = '도착 날짜와 시간을 먼저 입력해 주세요. (반납완료 계약서 사진을 만들 수 있습니다)';
+    setSendStatus(info, esc(msg), true);
+    toast(msg, 3200);
+    return;
+  }
+  if (state.sendingContract) return;
+  state.sendingContract = true;
+  const btn = info.buttonEl;
+  const btnText = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 계약서 사진 만드는 중...'; }
+  try {
+    const phone = info.phone || '';
+    // 1) 손님 번호는 클립보드에 조용히 복사 (실패해도 계속 진행)
+    const phoneCopied = phone ? await copyTextToClipboard(phone) : false;
+    const copyLine = phone
+      ? (phoneCopied ? '손님 번호 복사됨: ' + phone + CONTRACT_COPY_HINT : '손님 번호: ' + phone + ' (클립보드 복사가 막혀 있으니 직접 적어 주세요)')
+      : '손님 전화번호가 비어 있습니다. (3단계 직접 입력에서 입력)';
+
+    // 2) A4 PNG 생성 (서명·차종 A11·차량번호 E11·사고대차 F51·마스킹 주민번호·출발/도착/사용 등 현재 값 전체)
+    const png = await renderContractPng(info.rec);
+    if (!png || !png.blob) throw new Error('그림파일을 만들지 못했습니다.');
+    state.lastContractPng = png.blob;
+    state.lastContractPngName = info.name;
+
+    // 3) 파일 공유(navigator.share) → 지원하지 않거나 취소하면 PNG 다운로드
+    const wantShare = !opts || opts.share !== false;
+    let shared = false;
+    let shareError = null;
+    if (wantShare) {
+      const file = makePngFile(png.blob, info.name);
+      let canShareFiles = false;
+      if (file && typeof navigator.share === 'function') {
+        if (typeof navigator.canShare === 'function') { try { canShareFiles = !!navigator.canShare({ files: [file] }); } catch (e) { canShareFiles = false; } }
+        else canShareFiles = true;
+      }
+      if (canShareFiles) {
+        try {
+          await navigator.share({ files: [file], title: CONTRACT_SHARE_TITLE, text: info.message });
+          shared = true;
+        } catch (e) {
+          if (e && e.name === 'AbortError') shareError = 'aborted';
+          else { shareError = 'failed'; console.warn('계약서 공유 실패', e); }
+        }
+      } else {
+        shareError = 'unsupported';
+      }
+    }
+
+    if (shared) {
+      setSendStatus(info, '✅ 공유 창을 열었습니다. <b>문자 · 카카오톡 · 모바일팩스</b> 중 골라 보내세요.<br>📋 ' + esc(copyLine));
+      toast(phoneCopied ? ('손님 번호 복사됨: ' + phone + CONTRACT_COPY_HINT) : '공유 창을 열었습니다. 문자 · 카카오톡 · 모바일팩스 중 골라 보내세요.', 3600);
+      return;
+    }
+
+    downloadBlob(png.blob, info.name);
+    const why = shareError === 'aborted' ? '공유 창을 닫아서 ' : (shareError === 'unsupported' ? '이 브라우저는 파일 공유를 지원하지 않아 ' : '공유를 열지 못해 ');
+    const head = wantShare
+      ? ('📥 ' + why + '<b>' + esc(info.name) + '</b> PNG를 Download 폴더(갤러리)에 저장했습니다. 문자 · 카카오톡 · 모바일팩스에 첨부해 보내세요.')
+      : ('📥 <b>' + esc(info.name) + '</b> PNG를 Download 폴더(갤러리)에 저장했습니다. 문자 · 카카오톡 · 모바일팩스에 첨부해 보내세요.');
+    setSendStatus(info, head + '<br>📋 ' + esc(copyLine));
+    toast(phoneCopied ? ('손님 번호 복사됨: ' + phone + CONTRACT_COPY_HINT) : (info.name + ' 사진을 Download 폴더에 저장했습니다.'), 3600);
+  } catch (err) {
+    console.error(err);
+    const msg = '계약서 사진을 만들지 못했습니다: ' + (err && err.message ? err.message : String(err));
+    setSendStatus(info, esc(msg), true);
+    toast(msg, 3800);
+  } finally {
+    state.sendingContract = false;
+    if (btn) { btn.disabled = false; btn.textContent = btnText; }
+  }
+}
+
+function sendContractPng() { return deliverContractPng(stage5SendInfo(), { share: true }); }
+function saveContractPng() { return deliverContractPng(stage5SendInfo(), { share: false }); }
+function copyContractPhoneFromStage5() { return copyContractPhone(stage5SendInfo()); }
+function sendReturnContractPng() { return deliverContractPng(returnScreenSendInfo(), { share: true }); }
+function saveReturnContractPng() { return deliverContractPng(returnScreenSendInfo(), { share: false }); }
+function copyReturnPhone() { return copyContractPhone(returnScreenSendInfo()); }
 
 async function doReturnSave() {
   if (state.busy) return;
@@ -4576,7 +4906,8 @@ async function doReturnSave() {
       (isFirstReturn ? ' 반납 정보로 엑셀도 함께 갱신했습니다.' : ' 반납 정보를 수정했습니다.') +
       '<br>Download 앨범에 그림파일로 저장됩니다. 갤러리 앱의 <b>Download</b> 폴더에서 확인하세요.</div>' +
       '<div class="return-preview-wrap"><img id="returnPreviewImg" class="return-preview" alt="반납 완료 계약서 미리보기" src="' + esc(png.dataUrl) + '"></div>' +
-      '<div class="btn-row" style="margin-top:10px">' +
+      '<button type="button" id="btnReturnSendAfterSave" class="btn btn-primary btn-mini" data-action="send-contract" style="margin-top:10px">📩 손님께 계약서(사진) 보내기</button>' +
+      '<div class="btn-row" style="margin-top:8px">' +
       '<button type="button" id="btnReturnShare" class="btn btn-secondary btn-mini" data-action="share-png">📤 앨범·갤러리로 공유/저장</button>' +
       '<button type="button" id="btnReturnRedownload" class="btn btn-secondary btn-mini" data-action="redownload-png">⬇️ 그림 다시 내려받기</button>' +
       '</div>' +
@@ -4705,6 +5036,10 @@ function resetAll() {
   state.currentReturnId = null;
   state.lastReturnPng = null;
   state.lastReturnPngName = '';
+  state.lastContractPng = null;
+  state.lastContractPngName = '';
+  if (byId('contractSendStatus')) byId('contractSendStatus').innerHTML = '';
+  refreshContractSendUI();
   state.maxVisited = 1;
   goScreen(1);
   toast('모든 입력과 사진을 지웠습니다. 새 고객으로 시작하세요. (저장된 계약서는 보관함에 그대로 남아 있습니다)');
@@ -4944,6 +5279,7 @@ function init() {
     const act = btn.getAttribute('data-action');
     if (act === 'edit-manual') editManualFields();
     else if (act === 'sign-again') signAgain();
+    else if (act === 'send-contract') sendContractPng();
     else if (act === 'download-xlsx') {
       const rec = (state.savedContracts || []).find(function (r) { return r.id === state.lastSavedId; });
       if (rec) downloadSavedXlsx(rec);
@@ -4962,6 +5298,32 @@ function init() {
   byId('btnReturnSave').addEventListener('click', doReturnSave);
   byId('btnReturnSaveSticky').addEventListener('click', doReturnSave);
   byId('returnResult').addEventListener('click', onReturnResultClick);
+
+  /* 손님께 계약서(사진) 보내기 — 5단계(최종 확인·저장) */
+  byId('btnSendContract').addEventListener('click', function () { sendContractPng(); });
+  byId('btnCopyPhone').addEventListener('click', function () { copyContractPhoneFromStage5(); });
+  byId('btnSaveContractPng').addEventListener('click', function () { saveContractPng(); });
+  byId('btnOpenSmsApp').addEventListener('click', function (e) {
+    if (this.getAttribute('aria-disabled') === 'true') {
+      e.preventDefault();
+      toast('손님 전화번호가 없습니다. 3단계 직접 입력에서 전화번호를 먼저 입력해 주세요.', 3200);
+    } else {
+      toast('문자 앱을 엽니다. 계약서 사진은 [📩 손님께 계약서(사진) 보내기]로 만들어 첨부해 주세요.', 3600);
+    }
+  });
+  /* 손님께 계약서(사진) 보내기 — 차량반납 화면 */
+  byId('btnReturnSendContract').addEventListener('click', function () { sendReturnContractPng(); });
+  byId('btnReturnCopyPhone').addEventListener('click', function () { copyReturnPhone(); });
+  byId('btnReturnSaveContractPng').addEventListener('click', function () { saveReturnContractPng(); });
+  byId('btnReturnOpenSmsApp').addEventListener('click', function (e) {
+    if (this.getAttribute('aria-disabled') === 'true') {
+      e.preventDefault();
+      toast('손님 전화번호가 없습니다. 3단계 직접 입력에서 전화번호를 먼저 입력해 주세요.', 3200);
+    } else {
+      toast('문자 앱을 엽니다. 계약서 사진은 [📩 손님께 계약서(사진) 보내기]로 만들어 첨부해 주세요.', 3600);
+    }
+  });
+  ['input', 'change'].forEach(function (ev) { byId('r-fuel').addEventListener(ev, refreshReturnSendUI); });
   ['input', 'change'].forEach(function (ev) {
     byId('r-returnDate').addEventListener(ev, autoCalcReturnUsage);
   });
