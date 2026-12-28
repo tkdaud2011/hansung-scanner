@@ -738,6 +738,26 @@ body.auth-locked { padding-bottom: 0; }
 .fleet-detail-row dd { font-weight: 800; color: var(--ink); word-break: break-word; }
 .fleet-detail-form { margin-top: 6px; }
 .fleet-detail-form .field-grid-2 { margin-bottom: 0; }
+/* 차량 정보 수정 — 나이·연료·기어방식 선택 칩 (단일 선택 · 다시 누르면 해제) */
+.fleet-chip-field { margin-bottom: 12px; }
+.fleet-chip-field label { margin-bottom: 7px; }
+.fleet-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.fleet-chip {
+  flex: 1 1 64px; min-width: 64px; min-height: 46px; padding: 8px 6px;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2);
+  font-size: 14.5px; font-weight: 800; line-height: 1.2; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  transition: background .1s ease, border-color .1s ease, color .1s ease;
+}
+.fleet-chip:active { transform: scale(.97); }
+.fleet-chip:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.fleet-chip[aria-pressed="true"] {
+  background: var(--primary); border-color: var(--primary); color: #fff;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, .28);
+}
+.fleet-chip.is-legacy { border-style: dashed; }
+.fleet-chip.is-legacy[aria-pressed="true"] { border-style: solid; }
 .fleet-reg-photo-btn { width: 100%; margin-top: 10px; }
 .fleet-detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .fleet-detail-actions .btn { width: 100%; }
@@ -1534,30 +1554,19 @@ body.auth-locked { padding-bottom: 0; }
     <div class="fleet-row-detail hidden" id="fleetDetail">
       <div id="fleetDetailView" class="fleet-detail-view"></div>
       <div id="fleetDetailForm" class="fleet-detail-form hidden">
+        <div class="field fleet-chip-field">
+          <label id="fd-age-label">나이</label>
+          <div class="fleet-chip-row" id="fd-age-chips" role="group" aria-labelledby="fd-age-label"></div>
+        </div>
+        <div class="field fleet-chip-field">
+          <label id="fd-fuel-label">연료</label>
+          <div class="fleet-chip-row" id="fd-fuel-chips" role="group" aria-labelledby="fd-fuel-label"></div>
+        </div>
+        <div class="field fleet-chip-field">
+          <label id="fd-gear-label">기어방식</label>
+          <div class="fleet-chip-row" id="fd-gear-chips" role="group" aria-labelledby="fd-gear-label"></div>
+        </div>
         <div class="field-grid-2">
-          <div class="field">
-            <label for="fd-age">나이</label>
-            <input id="fd-age" type="text" autocomplete="off" placeholder="예: 2024년식 / 2년">
-          </div>
-          <div class="field">
-            <label for="fd-fuel">연료</label>
-            <input id="fd-fuel" type="text" list="fuelList" autocomplete="off" placeholder="예: 휘발유">
-            <datalist id="fuelList">
-              <option value="휘발유"></option>
-              <option value="경유"></option>
-              <option value="LPG"></option>
-              <option value="하이브리드"></option>
-              <option value="전기"></option>
-            </datalist>
-          </div>
-          <div class="field">
-            <label for="fd-gear">기어방식</label>
-            <input id="fd-gear" type="text" list="gearList" autocomplete="off" placeholder="예: 자동(A/T)">
-            <datalist id="gearList">
-              <option value="자동(A/T)"></option>
-              <option value="수동(M/T)"></option>
-            </datalist>
-          </div>
           <div class="field">
             <label for="fd-displacement">배기량</label>
             <input id="fd-displacement" type="text" autocomplete="off" placeholder="예: 1,598cc">
@@ -1569,6 +1578,10 @@ body.auth-locked { padding-bottom: 0; }
           <div class="field">
             <label for="fd-inspectionDate">자동차 검사일</label>
             <input id="fd-inspectionDate" type="date">
+          </div>
+          <div class="field">
+            <label for="fd-expiryDate">차량 만료일</label>
+            <input id="fd-expiryDate" type="text" autocomplete="off" placeholder="예: 2031-05-10">
           </div>
         </div>
         <div class="btn-row" style="margin-top:10px">
@@ -4168,7 +4181,7 @@ async function sharePanelPhoto(prefix) {
      (계정 구분이 없던 예전 hs_rental_fleet_v1 데이터는 첫 계정에 한 번만 옮겨 집니다)
    - 3단계 대여 렌터카 차량번호(E11)를 누르면 목록이 펼쳐지고, 고르면 E11 · A11 이 함께 채워집니다.
    ========================================================================= */
-let fleetCache = null;        // [{ plate, model, age, fuel, gear, displacement, color, inspectionDate }]
+let fleetCache = null;        // [{ plate, model, age, fuel, gear, displacement, color, inspectionDate, expiryDate }]
 let fleetCacheKey = '';       // fleetCache 가 어느 계정 키의 목록인지
 let fleetDropOpen = false;    // 차량번호 드롭다운 펼침 여부
 let fleetDropActive = -1;     // 키보드 강조 행
@@ -4190,7 +4203,15 @@ function fleetNormalizeDate(v) {
   if (!m) return '';
   return m[1] + '-' + m[2] + '-' + m[3];
 }
-/* 차량 한 대 스키마 — 예전 데이터({plate, model})도 빈 정보 칸을 채워 그대로 읽습니다. */
+/* 차량 만료일 — 직접 입력한 날짜(YYYY-MM-DD · YYYY.MM.DD 등)는 YYYY-MM-DD로 맞추고,
+   날짜 형식이 아니어도 사용자가 적은 글자는 그대로 보존합니다. */
+function fleetNormalizeExpiry(v) {
+  const s = fleetNormDetail(v);
+  const m = s.match(/^(\d{4})[-.\/]?(\d{2})[-.\/]?(\d{2})$/);
+  return m ? (m[1] + '-' + m[2] + '-' + m[3]) : s;
+}
+/* 차량 한 대 스키마 — 예전 데이터({plate, model})도 빈 정보 칸을 채워 그대로 읽습니다.
+   차량 만료일(expiryDate)이 없던 예전 저장 차량은 빈 문자열 ''로 자연스럽게 읽힙니다. */
 function fleetNormalizeItem(x) {
   return {
     plate: fleetNormalizePlate(x && x.plate),
@@ -4200,18 +4221,28 @@ function fleetNormalizeItem(x) {
     gear: fleetNormDetail(x && x.gear),
     displacement: fleetNormDetail(x && x.displacement),
     color: fleetNormDetail(x && x.color),
-    inspectionDate: fleetNormalizeDate(x && x.inspectionDate)
+    inspectionDate: fleetNormalizeDate(x && x.inspectionDate),
+    expiryDate: fleetNormalizeExpiry(x && x.expiryDate)
   };
 }
-/* 렌트차량 관리 화면 차량 정보의 6개 항목 (나이 · 연료 · 기어방식 · 배기량 · 색상 · 자동차 검사일) */
+/* 렌트차량 관리 화면 차량 정보의 7개 항목
+   (나이 · 연료 · 기어방식 · 배기량 · 색상 · 자동차 검사일 · 차량 만료일) */
 const FLEET_DETAIL_FIELDS = [
   { key: 'age', label: '나이' },
   { key: 'fuel', label: '연료' },
   { key: 'gear', label: '기어방식' },
   { key: 'displacement', label: '배기량' },
   { key: 'color', label: '색상' },
-  { key: 'inspectionDate', label: '자동차 검사일' }
+  { key: 'inspectionDate', label: '자동차 검사일' },
+  { key: 'expiryDate', label: '차량 만료일' }
 ];
+/* 선택형 칩(단일 선택 · 다시 누르면 해제) — 나이 · 연료 · 기어방식 */
+const FLEET_CHIP_OPTIONS = {
+  age: ['만21세', '만26세'],
+  fuel: ['휘발유', '경유', 'LPG', '전기'],
+  gear: ['말뚝', '레버', '다이얼', '버튼']
+};
+const FLEET_CHIP_KEYS = ['age', 'fuel', 'gear'];
 function fleetLoad() {
   const key = fleetKey();
   if (fleetCache && fleetCacheKey === key) return fleetCache;
@@ -4266,7 +4297,7 @@ function fleetFind(plate) {
   const p = fleetNormalizePlate(plate);
   return fleetLoad().find(function (x) { return x.plate === p; }) || null;
 }
-/* 차량 정보 6개 항목 저장 (렌트차량 관리 → 차량 상세 → 수정 → 저장) */
+/* 차량 정보 7개 항목 저장 (렌트차량 관리 → 차량 상세 → 수정 → 저장) */
 function fleetUpdateDetails(plate, detail) {
   const p = fleetNormalizePlate(plate);
   const rows = fleetLoad().map(function (x) { return Object.assign({}, x); });
@@ -4275,7 +4306,8 @@ function fleetUpdateDetails(plate, detail) {
   const d = detail || {};
   FLEET_DETAIL_FIELDS.forEach(function (f) {
     if (d[f.key] !== undefined) {
-      rows[i][f.key] = (f.key === 'inspectionDate') ? fleetNormalizeDate(d[f.key]) : fleetNormDetail(d[f.key]);
+      rows[i][f.key] = (f.key === 'inspectionDate') ? fleetNormalizeDate(d[f.key])
+        : (f.key === 'expiryDate') ? fleetNormalizeExpiry(d[f.key]) : fleetNormDetail(d[f.key]);
     }
   });
   fleetPersist(rows);
@@ -6424,6 +6456,52 @@ function setFleetDetailStatus(msg, isError) {
   el.textContent = msg || '';
   if (el.classList) el.classList.toggle('is-error', !!isError);
 }
+/* 선택형 칩(나이 · 연료 · 기어방식) — 옵션 목록에 없는 예전 직접 입력값이 있으면
+   그 값도 칩으로 함께 보여 주어 저장할 때 조용히 사라지지 않게 합니다. */
+function fleetChipOptionsFor(key, currentValue) {
+  const opts = (FLEET_CHIP_OPTIONS[key] || []).slice();
+  const v = String(currentValue == null ? '' : currentValue).trim();
+  if (v && opts.indexOf(v) < 0) opts.push(v);
+  return opts;
+}
+function renderFleetChips(item) {
+  FLEET_CHIP_KEYS.forEach(function (key) {
+    const box = byId('fd-' + key + '-chips');
+    if (!box) return;
+    const current = String((item && item[key]) || '').trim();
+    const opts = fleetChipOptionsFor(key, current);
+    box.innerHTML = opts.map(function (opt) {
+      const pressed = current === opt;
+      const isLegacy = (FLEET_CHIP_OPTIONS[key] || []).indexOf(opt) < 0;
+      return '<button type="button" class="fleet-chip' + (pressed ? ' is-selected' : '') + (isLegacy ? ' is-legacy' : '') + '"' +
+        ' data-action="fleet-chip" data-chip-key="' + key + '" data-chip-value="' + esc(opt) + '"' +
+        ' aria-pressed="' + (pressed ? 'true' : 'false') + '"' +
+        (isLegacy ? ' title="예전에 직접 입력한 값"' : '') + '>' +
+        (pressed ? '✓ ' : '') + esc(opt) + '</button>';
+    }).join('');
+  });
+}
+/* 한 칩을 누르면 그 항목의 선택을 바꾸고(단일 선택), 이미 선택된 칩을 다시 누르면 해제합니다. */
+function toggleFleetChip(btn) {
+  if (!btn) return;
+  const box = btn.parentElement;
+  if (!box) return;
+  const wasPressed = btn.getAttribute('aria-pressed') === 'true';
+  const buttons = box.querySelectorAll('[data-action="fleet-chip"]');
+  Array.prototype.forEach.call(buttons, function (b) {
+    const on = !wasPressed && b === btn;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.classList.toggle('is-selected', on);
+    const v = b.getAttribute('data-chip-value') || '';
+    b.textContent = (on ? '✓ ' : '') + v;
+  });
+}
+function fleetChipValue(key) {
+  const box = byId('fd-' + key + '-chips');
+  if (!box) return '';
+  const on = box.querySelector('[data-action="fleet-chip"][aria-pressed="true"]');
+  return on ? (on.getAttribute('data-chip-value') || '') : '';
+}
 function renderFleetDetail() {
   const card = byId('fleetDetail');
   if (!card) return;
@@ -6460,12 +6538,11 @@ function renderFleetDetail() {
   const actions = byId('fleetDetailActions');
   if (actions) actions.classList.toggle('hidden', editing);
   if (editing) {
-    if (byId('fd-age')) byId('fd-age').value = item.age || '';
-    if (byId('fd-fuel')) byId('fd-fuel').value = item.fuel || '';
-    if (byId('fd-gear')) byId('fd-gear').value = item.gear || '';
+    renderFleetChips(item);
     if (byId('fd-displacement')) byId('fd-displacement').value = item.displacement || '';
     if (byId('fd-color')) byId('fd-color').value = item.color || '';
     if (byId('fd-inspectionDate')) byId('fd-inspectionDate').value = item.inspectionDate || '';
+    if (byId('fd-expiryDate')) byId('fd-expiryDate').value = item.expiryDate || '';
   }
 }
 function openFleetDetail(plate) {
@@ -6490,7 +6567,8 @@ function startFleetDetailEdit() {
   state.fleetDetailEditing = true;
   setFleetDetailStatus('', false);
   renderFleetDetail();
-  const el = byId('fd-age');
+  const ageBox = byId('fd-age-chips');
+  const el = ageBox ? ageBox.querySelector('.fleet-chip') : null;
   if (el && el.focus) { try { el.focus(); } catch (e) { /* ignore */ } }
 }
 function cancelFleetDetailEdit() {
@@ -6502,8 +6580,9 @@ function saveFleetDetail() {
   const plate = state.fleetDetailPlate;
   if (!plate) return;
   const res = fleetUpdateDetails(plate, {
-    age: val('fd-age'), fuel: val('fd-fuel'), gear: val('fd-gear'),
-    displacement: val('fd-displacement'), color: val('fd-color'), inspectionDate: val('fd-inspectionDate')
+    age: fleetChipValue('age'), fuel: fleetChipValue('fuel'), gear: fleetChipValue('gear'),
+    displacement: val('fd-displacement'), color: val('fd-color'),
+    inspectionDate: val('fd-inspectionDate'), expiryDate: val('fd-expiryDate')
   });
   if (!res.ok) {
     const msg = res.error || '차량 정보를 저장하지 못했습니다.';
@@ -6952,6 +7031,11 @@ function initMenuSystem() {
   if (byId('btnFleetDetailEdit')) byId('btnFleetDetailEdit').addEventListener('click', startFleetDetailEdit);
   if (byId('btnFleetDetailCancel')) byId('btnFleetDetailCancel').addEventListener('click', cancelFleetDetailEdit);
   if (byId('btnFleetDetailSave')) byId('btnFleetDetailSave').addEventListener('click', saveFleetDetail);
+  const fleetDetailFormEl = byId('fleetDetailForm');
+  if (fleetDetailFormEl) fleetDetailFormEl.addEventListener('click', function (e) {
+    const chip = e.target && e.target.closest ? e.target.closest('[data-action="fleet-chip"]') : null;
+    if (chip) toggleFleetChip(chip);
+  });
   if (byId('btnFleetRegPhoto')) byId('btnFleetRegPhoto').addEventListener('click', function () { viewFleetRegPhoto(); });
   if (byId('btnFleetDetailRemove')) byId('btnFleetDetailRemove').addEventListener('click', function () { removeFleetFromManage(state.fleetDetailPlate); });
   if (byId('btnFleetRegPhotoClose')) byId('btnFleetRegPhotoClose').addEventListener('click', closeFleetRegPhotoModal);
