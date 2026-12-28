@@ -401,6 +401,19 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 }
 .fleet-row-name { font-size: 15px; font-weight: 800; word-break: break-all; }
 .fleet-del { width: auto; flex: none; min-height: 40px; padding: 6px 12px; }
+/* 렌트차량 관리 화면(#fleetManageList) 차량 행 — 차량 정보/삭제 버튼 없이 차량번호·차종을 크게, 행 클릭 시 바로 밑에 상세 펼침 */
+.fleet-mrow { display: block; padding: 0; border-radius: 12px; overflow: hidden; gap: 0; }
+.fleet-mrow .fleet-row-open {
+  width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 54px; padding: 12px 14px; border: none; background: transparent; text-align: left;
+  cursor: pointer; color: inherit; font: inherit; -webkit-appearance: none; appearance: none;
+}
+.fleet-mrow .fleet-row-open:focus-visible { outline: 3px solid #60a5fa; outline-offset: -3px; border-radius: 10px; }
+.fleet-mrow .fleet-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
+.fleet-row-plate { font-size: 18px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.fleet-row-sep { font-size: 15px; font-weight: 700; color: var(--muted); }
+.fleet-row-model { font-size: 15.5px; font-weight: 600; color: var(--ink-2); }
+.fleet-row-caret { flex: none; font-size: 13px; color: var(--muted); }
 .fleet-status { margin-top: 8px; font-size: 13.5px; font-weight: 700; color: #166534; line-height: 1.45; }
 .fleet-status:empty { display: none; }
 .fleet-status.is-error { color: var(--danger); }
@@ -706,16 +719,15 @@ body.auth-locked { padding-bottom: 0; }
 .branch-tel-link:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
 .branch-tel-none { font-size: 15px; font-weight: 700; color: var(--muted); }
 
-/* 렌트차량 관리 — 목록 행 열기 버튼 · 차량 정보(보기/수정) */
-.fleet-row.is-open { border-color: #93c5fd; background: #eff6ff; }
+/* 렌트차량 관리 — 목록 행(열림/닫힘) · 바로 밑에 펼쳐지는 차량 정보(보기/수정) · 자동차등록증 보기/수정/삭제 */
+.fleet-row.is-open, .fleet-mrow.is-open { border-color: #93c5fd; background: #eff6ff; }
 .fleet-row-open {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 44px; padding: 4px 2px; border: none; background: transparent; text-align: left;
   cursor: pointer; color: inherit; font: inherit; -webkit-appearance: none; appearance: none;
 }
 .fleet-row-open:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; border-radius: 8px; }
-.fleet-row-more { flex: none; font-size: 12.5px; font-weight: 800; color: var(--primary); white-space: nowrap; }
-.fleet-detail { border-color: #bfdbfe; }
+.fleet-row-detail { padding: 2px 14px 14px; border-top: 1px solid #bfdbfe; background: #fff; }
 .fleet-detail-list { display: flex; flex-direction: column; }
 .fleet-detail-row {
   display: grid; grid-template-columns: 118px 1fr; gap: 8px; align-items: baseline;
@@ -724,8 +736,12 @@ body.auth-locked { padding-bottom: 0; }
 .fleet-detail-row:last-child { border-bottom: none; }
 .fleet-detail-row dt { font-size: 13.5px; font-weight: 800; color: var(--muted); }
 .fleet-detail-row dd { font-weight: 800; color: var(--ink); word-break: break-word; }
-.fleet-detail-form { margin-top: 4px; }
+.fleet-detail-form { margin-top: 6px; }
 .fleet-detail-form .field-grid-2 { margin-bottom: 0; }
+.fleet-reg-photo-btn { width: 100%; margin-top: 10px; }
+.fleet-detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.fleet-detail-actions .btn { width: 100%; }
+.fleet-reg-photo-img { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 12px; border: 1.5px solid var(--line-soft); background: #f8fafc; }
 
 /* 토스트 */
 .toast {
@@ -1511,14 +1527,11 @@ body.auth-locked { padding-bottom: 0; }
         <input id="fleetManageSearch" type="search" inputmode="search" autocomplete="off" placeholder="12가 · 아반떼">
       </div>
       <div id="fleetManageList" class="fleet-list"></div>
+      <div id="fleetDetailAnchor"></div>
     </div>
 
-    <!-- 차량 한 대를 누르면 펼쳐지는 차량 정보 (보기 ↔ 수정) -->
-    <div class="card fleet-detail hidden" id="fleetDetail">
-      <div class="menu-screen-head">
-        <h2 class="menu-screen-title" id="fleetDetailTitle">차량 정보</h2>
-        <button type="button" id="btnFleetDetailEdit" class="btn btn-secondary btn-mini">수정</button>
-      </div>
+    <!-- 차량 한 대를 누르면 그 행 바로 밑에 펼쳐지는 차량 정보 (보기 ↔ 수정) — renderFleetManage가 열린 행 안으로 옮겨 붙입니다 -->
+    <div class="fleet-row-detail hidden" id="fleetDetail">
       <div id="fleetDetailView" class="fleet-detail-view"></div>
       <div id="fleetDetailForm" class="fleet-detail-form hidden">
         <div class="field-grid-2">
@@ -1562,6 +1575,11 @@ body.auth-locked { padding-bottom: 0; }
           <button type="button" id="btnFleetDetailCancel" class="btn btn-secondary">취소</button>
           <button type="button" id="btnFleetDetailSave" class="btn btn-primary">저장</button>
         </div>
+      </div>
+      <button type="button" id="btnFleetRegPhoto" class="btn btn-secondary fleet-reg-photo-btn">📄 자동차등록증 보기</button>
+      <div class="fleet-detail-actions" id="fleetDetailActions">
+        <button type="button" id="btnFleetDetailEdit" class="btn btn-secondary">수정</button>
+        <button type="button" id="btnFleetDetailRemove" class="btn btn-danger">삭제</button>
       </div>
       <div id="fleetDetailStatus" class="fleet-status" role="status" aria-live="polite"></div>
     </div>
@@ -1723,6 +1741,23 @@ body.auth-locked { padding-bottom: 0; }
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<!-- ============================ 자동차등록증 사진 보기 모달 (보유 렌트차량 → 자동차등록증 보기) ============================ -->
+<div id="fleetRegPhotoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="fleetRegPhotoTitle">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 id="fleetRegPhotoTitle">📄 자동차등록증 보기</h2>
+      <button type="button" id="btnFleetRegPhotoX" class="modal-x" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="fleetRegPhotoCaption" class="hint" style="margin-top:0"></div>
+      <img id="fleetRegPhotoImg" class="fleet-reg-photo-img" alt="자동차등록증 사진">
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="btnFleetRegPhotoClose" class="btn btn-secondary">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* =========================================================================
    (주)한성렌터카 자동차 임대차 계약서 — 단일 파일 웹앱 (외부 서버 없음, 모든 처리는 기기 안에서)
@@ -1801,6 +1836,7 @@ const LS_MAPPING_KEY = 'hs-id-scanner-mapping-v1';
 const IDB_NAME = 'hs-id-scanner';
 const IDB_STORE = 'kv';
 const SAVED_STORE_NAME = 'saved_contracts';   // 스캐너 앱 보관함(저장된 계약서 레코드 + .xlsx Blob) — 기기 안에만 보관
+const VEHICLE_PHOTO_STORE_NAME = 'vehicle_reg_photos';   // 보유 렌트차량 자동차등록증 사진 (키: ${account.id}::${plate}) — 기기 안에만 보관
 
 /* ---------- 작은 도우미 ---------- */
 function $(sel, root) { return (root || document).querySelector(sel); }
@@ -2893,7 +2929,7 @@ async function prepareTemplateBuffer(buffer) {
 
 /* ---------- IndexedDB (템플릿 파일 · 스캐너 앱 보관함만 보관, 고객 개인정보를 외부로 보내지 않음) ---------- */
 const IDB = (function () {
-  const DB_VERSION = 2;   // v2: saved_contracts (저장된 계약서 레코드 + .xlsx Blob) 추가
+  const DB_VERSION = 3;   // v2: saved_contracts 추가 · v3: vehicle_reg_photos (보유 차량 자동차등록증 사진) 추가
   let dbPromise = null;
   function open() {
     if (dbPromise) return dbPromise;
@@ -2905,6 +2941,7 @@ const IDB = (function () {
         const db = req.result;
         if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
         if (!db.objectStoreNames.contains(SAVED_STORE_NAME)) db.createObjectStore(SAVED_STORE_NAME, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(VEHICLE_PHOTO_STORE_NAME)) db.createObjectStore(VEHICLE_PHOTO_STORE_NAME, { keyPath: 'key' });
       };
       req.onsuccess = function () { resolve(req.result); };
       req.onerror = function () { reject(req.error || new Error('IndexedDB 열기 실패')); };
@@ -4163,6 +4200,7 @@ function resetFleetForAccountChange() {
   fleetDropOpen = false;
   fleetDropActive = -1;
   fleetDropQuery = '';
+  try { if (regOcrState && regOcrState.fleet) regOcrState.fleet.pendingPhoto = null; } catch (e) { /* ignore */ }
   closeCarNumberDropdown();
   setFleetPanelOpen(false);
   resetBranchesForAccountChange();
@@ -4207,7 +4245,56 @@ function fleetRemove(plate) {
   const p = fleetNormalizePlate(plate);
   const rows = fleetLoad().filter(function (x) { return x.plate !== p; });
   fleetPersist(rows);
+  deleteFleetRegPhoto(p);   // 저장된 자동차등록증 사진도 IndexedDB에서 함께 정리
   return rows;
+}
+
+/* ---------- 보유 렌트차량 자동차등록증 사진 (IndexedDB vehicle_reg_photos, 키 ${account.id}::${plate}, 기기 안에만 보관) ---------- */
+const FLEET_REG_PHOTO_MAX_SIDE = 1440;     // 긴 변 1440px (1280~1600)
+const FLEET_REG_PHOTO_JPEG_QUALITY = 0.82; // JPEG 품질 0.78~0.85
+function fleetAccountKeyPrefix() {
+  let u = null;
+  try { u = (typeof AuthStore !== 'undefined' && AuthStore) ? AuthStore.currentUser() : null; } catch (e) { u = null; }
+  return (u && u.id ? u.id : 'guest') + '::';
+}
+function fleetRegPhotoKey(plate) { return fleetAccountKeyPrefix() + fleetNormalizePlate(plate); }
+function compressFleetRegPhotoDataUrl(sourceCanvas) {
+  if (!sourceCanvas) return '';
+  try {
+    const w = sourceCanvas.width || 0, h = sourceCanvas.height || 0;
+    if (!w || !h) return '';
+    const scale = Math.min(1, FLEET_REG_PHOTO_MAX_SIDE / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * scale));
+    c.height = Math.max(1, Math.round(h * scale));
+    const ctx = c.getContext('2d');
+    ctx.drawImage(sourceCanvas, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', FLEET_REG_PHOTO_JPEG_QUALITY);
+  } catch (e) { return ''; }
+}
+function saveFleetRegPhoto(plate, dataUrl, meta) {
+  const p = fleetNormalizePlate(plate);
+  if (!p || !dataUrl) return Promise.resolve(false);
+  const rec = {
+    key: fleetRegPhotoKey(p),
+    accountId: fleetAccountKeyPrefix().slice(0, -2),
+    plate: p,
+    dataUrl: dataUrl,
+    width: (meta && meta.width) || 0,
+    height: (meta && meta.height) || 0,
+    savedAt: Date.now()
+  };
+  return IDB.put(VEHICLE_PHOTO_STORE_NAME, rec).then(function () { return true; }).catch(function () { return false; });
+}
+function getFleetRegPhoto(plate) {
+  const p = fleetNormalizePlate(plate);
+  if (!p) return Promise.resolve(null);
+  return IDB.getIn(VEHICLE_PHOTO_STORE_NAME, fleetRegPhotoKey(p)).then(function (r) { return r || null; }).catch(function () { return null; });
+}
+function deleteFleetRegPhoto(plate) {
+  const p = fleetNormalizePlate(plate);
+  if (!p) return Promise.resolve();
+  return IDB.remove(VEHICLE_PHOTO_STORE_NAME, fleetRegPhotoKey(p)).catch(function () { /* ignore */ });
 }
 function fleetFilterRows(query) {
   const raw = String(query == null ? '' : query).trim();
@@ -6226,6 +6313,10 @@ function renderFleetManage() {
   const count = byId('fleetManageCount');
   const all = fleetLoad();
   if (count) count.textContent = '(' + all.length + '대)';
+  /* #fleetDetail 은 열린 차량 행 안에 들어가 있으므로, 목록을 다시 그리기 전에 안전한 자리(#fleetDetailAnchor)로 꺼내 둡니다 */
+  const detailEl = byId('fleetDetail');
+  const anchor = byId('fleetDetailAnchor');
+  if (detailEl && anchor && detailEl.parentElement !== anchor) anchor.appendChild(detailEl);
   if (listEl) {
     const q = String(state.fleetManageQuery || '').trim();
     const rows = q ? fleetFilterRows(q) : all;
@@ -6236,12 +6327,11 @@ function renderFleetManage() {
     } else {
       listEl.innerHTML = rows.map(function (x) {
         const open = state.fleetDetailPlate === x.plate;
-        return '<div class="fleet-row' + (open ? ' is-open' : '') + '" data-plate="' + esc(x.plate) + '">' +
+        return '<div class="fleet-row fleet-mrow' + (open ? ' is-open' : '') + '" data-plate="' + esc(x.plate) + '">' +
           '<button type="button" class="fleet-row-open" data-action="fleet-open-detail" data-plate="' + esc(x.plate) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-            '<span class="fleet-row-name"><b>' + esc(x.plate) + '</b> · ' + esc(x.model || '차종 미입력') + '</span>' +
-            '<span class="fleet-row-more">' + (open ? '정보 닫기 ▾' : '차량 정보 ▸') + '</span>' +
+            '<span class="fleet-row-name"><b class="fleet-row-plate">' + esc(x.plate) + '</b> <span class="fleet-row-sep">·</span> <span class="fleet-row-model">' + esc(x.model || '차종 미입력') + '</span></span> ' +
+            '<span class="fleet-row-caret" aria-hidden="true">' + (open ? '▴' : '▾') + '</span>' +
           '</button>' +
-          '<button type="button" class="btn btn-danger btn-mini fleet-del" data-action="fleet-manage-remove" data-plate="' + esc(x.plate) + '">삭제</button>' +
           '</div>';
       }).join('');
     }
@@ -6251,6 +6341,12 @@ function renderFleetManage() {
 function addFleetFromManage() {
   const res = fleetUpsert(val('m-fleetPlate'), val('m-fleetModel'));
   if (!res.ok) { setFleetManageStatus(res.error, true); toast(res.error, 2600); return; }
+  /* 자동차등록증 촬영/앨범 사진이 있으면 이 차량의 등록증 사진으로 IndexedDB에 저장(교체) */
+  const st = regOcrState && regOcrState.fleet;
+  if (st && st.pendingPhoto && st.pendingPhoto.dataUrl) {
+    saveFleetRegPhoto(res.plate, st.pendingPhoto.dataUrl, st.pendingPhoto);
+    st.pendingPhoto = null;
+  }
   if (byId('m-fleetPlate')) byId('m-fleetPlate').value = '';
   if (byId('m-fleetModel')) byId('m-fleetModel').value = '';
   if (byId('fleetOcrNotice')) byId('fleetOcrNotice').textContent = '';
@@ -6270,6 +6366,8 @@ function setFleetDetailStatus(msg, isError) {
 function renderFleetDetail() {
   const card = byId('fleetDetail');
   if (!card) return;
+  const anchor = byId('fleetDetailAnchor');
+  if (anchor && card.parentElement !== anchor) anchor.appendChild(card);
   const item = state.fleetDetailPlate ? fleetFind(state.fleetDetailPlate) : null;
   if (!item) {
     card.classList.add('hidden');
@@ -6277,8 +6375,12 @@ function renderFleetDetail() {
     state.fleetDetailEditing = false;
     return;
   }
+  /* 차량 행 바로 밑에 펼침 — 검색으로 가려진 차량이면 숨긴 채 둡니다 */
+  const listEl = byId('fleetManageList');
+  const rowEl = listEl ? Array.prototype.find.call(listEl.querySelectorAll('.fleet-mrow'), function (r) { return r.getAttribute('data-plate') === item.plate; }) : null;
+  if (!rowEl) { card.classList.add('hidden'); return; }
+  rowEl.appendChild(card);
   card.classList.remove('hidden');
-  if (byId('fleetDetailTitle')) byId('fleetDetailTitle').textContent = item.plate + ' · ' + (item.model || '차종 미입력');
   const editing = !!state.fleetDetailEditing;
   const view = byId('fleetDetailView'), form = byId('fleetDetailForm'), editBtn = byId('btnFleetDetailEdit');
   if (view) {
@@ -6292,6 +6394,10 @@ function renderFleetDetail() {
   }
   if (form) form.classList.toggle('hidden', !editing);
   if (editBtn) editBtn.classList.toggle('hidden', editing);
+  const regBtn = byId('btnFleetRegPhoto');
+  if (regBtn) regBtn.classList.toggle('hidden', editing);
+  const actions = byId('fleetDetailActions');
+  if (actions) actions.classList.toggle('hidden', editing);
   if (editing) {
     if (byId('fd-age')) byId('fd-age').value = item.age || '';
     if (byId('fd-fuel')) byId('fd-fuel').value = item.fuel || '';
@@ -6347,9 +6453,53 @@ function saveFleetDetail() {
   setFleetDetailStatus('차량 정보를 저장했습니다.', false);
   toast('차량 정보를 저장했습니다.', 2400);
 }
+/* 보유 렌트차량 상세 → 자동차등록증 보기 모달 · 삭제 */
+function openFleetRegPhotoModal(rec, plate) {
+  const modal = byId('fleetRegPhotoModal');
+  const img = byId('fleetRegPhotoImg');
+  const cap = byId('fleetRegPhotoCaption');
+  if (!modal || !img) return;
+  img.src = rec.dataUrl || '';
+  if (cap) {
+    let when = '';
+    try { when = rec.savedAt ? ' · ' + new Date(rec.savedAt).toLocaleDateString('ko-KR') + ' 저장' : ''; } catch (e) { when = ''; }
+    cap.textContent = (fleetNormalizePlate(plate || rec.plate || '')) + ' 자동차등록증' + when;
+  }
+  modal.classList.remove('hidden');
+}
+function closeFleetRegPhotoModal() {
+  const modal = byId('fleetRegPhotoModal');
+  if (modal) modal.classList.add('hidden');
+  const img = byId('fleetRegPhotoImg');
+  if (img) img.removeAttribute('src');
+}
+async function viewFleetRegPhoto() {
+  const plate = state.fleetDetailPlate;
+  if (!plate) return;
+  const rec = await getFleetRegPhoto(plate);
+  if (!rec || !rec.dataUrl) {
+    const msg = '저장된 자동차등록증 사진이 없습니다. 렌터카 등록에서 등록증을 촬영하거나 앨범에서 불러온 뒤 차량을 저장하면 함께 보관됩니다.';
+    setFleetDetailStatus(msg, true);
+    toast('저장된 자동차등록증 사진이 없습니다.', 2600);
+    return;
+  }
+  setFleetDetailStatus('', false);
+  openFleetRegPhotoModal(rec, plate);
+}
+function removeFleetFromManage(plate) {
+  const p = fleetNormalizePlate(plate);
+  if (!p) return;
+  if (!window.confirm(p + ' 차량을 보유 목록에서 삭제할까요? 저장된 자동차등록증 사진도 함께 삭제됩니다.')) return;
+  fleetRemove(p);   // 등록증 사진도 IndexedDB에서 함께 삭제
+  if (state.fleetDetailPlate === p) { state.fleetDetailPlate = null; state.fleetDetailEditing = false; }
+  renderFleetUI();
+  const msg = '렌트차량에서 삭제했습니다: ' + p;
+  setFleetManageStatus(msg, false);
+  toast(p + ' 차량을 렌트차량에서 삭제했습니다.', 2400);
+}
 
 /* ---------- 등록증 사진 OCR (사업자등록증 · 자동차등록증, 기기 안에서만) ---------- */
-const regOcrState = { biz: { sourceCanvas: null, busy: false }, fleet: { sourceCanvas: null, busy: false } };
+const regOcrState = { biz: { sourceCanvas: null, busy: false }, fleet: { sourceCanvas: null, busy: false, pendingPhoto: null } };
 
 function setRegOcrUI(prefix, text, pct) {
   if (byId(prefix + 'OcrStatus')) byId(prefix + 'OcrStatus').textContent = text;
@@ -6380,6 +6530,11 @@ async function handleRegPhoto(prefix, file) {
     const src = await loadImageToCanvas(file);
     st.sourceCanvas = src;
     drawRegPreview(prefix, src);
+    if (prefix === 'fleet') {
+      /* 등록증 사진을 압축(긴 변 1440px JPEG 0.82)해 두었다가, 차량이 저장될 때 IndexedDB에 함께 보관합니다 */
+      const dataUrl = compressFleetRegPhotoDataUrl(src);
+      st.pendingPhoto = dataUrl ? { dataUrl: dataUrl, width: src.width, height: src.height } : null;
+    }
     if (byId(prefix + 'BtnOcrRetry')) byId(prefix + 'BtnOcrRetry').classList.remove('hidden');
     await runRegOcr(prefix);
   } catch (err) {
@@ -6732,19 +6887,18 @@ function initMenuSystem() {
   if (fleetList) fleetList.addEventListener('click', function (e) {
     const openBtn = e.target && e.target.closest ? e.target.closest('[data-action="fleet-open-detail"]') : null;
     if (openBtn) { openFleetDetail(openBtn.getAttribute('data-plate')); return; }
-    const del = e.target && e.target.closest ? e.target.closest('[data-action="fleet-manage-remove"]') : null;
-    if (!del) return;
-    const plate = del.getAttribute('data-plate');
-    fleetRemove(plate);
-    if (state.fleetDetailPlate === fleetNormalizePlate(plate)) { state.fleetDetailPlate = null; state.fleetDetailEditing = false; }
-    renderFleetUI();
-    const msg = '렌트차량에서 삭제했습니다: ' + plate;
-    setFleetManageStatus(msg, false);
-    toast(plate + ' 차량을 렌트차량에서 삭제했습니다.', 2400);
   });
   if (byId('btnFleetDetailEdit')) byId('btnFleetDetailEdit').addEventListener('click', startFleetDetailEdit);
   if (byId('btnFleetDetailCancel')) byId('btnFleetDetailCancel').addEventListener('click', cancelFleetDetailEdit);
   if (byId('btnFleetDetailSave')) byId('btnFleetDetailSave').addEventListener('click', saveFleetDetail);
+  if (byId('btnFleetRegPhoto')) byId('btnFleetRegPhoto').addEventListener('click', function () { viewFleetRegPhoto(); });
+  if (byId('btnFleetDetailRemove')) byId('btnFleetDetailRemove').addEventListener('click', function () { removeFleetFromManage(state.fleetDetailPlate); });
+  if (byId('btnFleetRegPhotoClose')) byId('btnFleetRegPhotoClose').addEventListener('click', closeFleetRegPhotoModal);
+  if (byId('btnFleetRegPhotoX')) byId('btnFleetRegPhotoX').addEventListener('click', closeFleetRegPhotoModal);
+  if (byId('fleetRegPhotoModal')) byId('fleetRegPhotoModal').addEventListener('click', function (e) { if (e.target === this) closeFleetRegPhotoModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && byId('fleetRegPhotoModal') && !byId('fleetRegPhotoModal').classList.contains('hidden')) closeFleetRegPhotoModal();
+  });
 
   /* 영업소 */
   if (byId('btnBranchAdd')) byId('btnBranchAdd').addEventListener('click', addBranchFromForm);
