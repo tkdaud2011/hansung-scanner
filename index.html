@@ -82,6 +82,16 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .appbar .sub { font-size: 13px; color: var(--muted); font-weight: 600; }
 .appbar-title { flex: 1 1 auto; min-width: 0; }
 .appbar-title h1, .appbar-title .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 상단 상호명((주)한성렌터카) = 차량대여 메인화면(1단계)으로 이동 버튼 */
+.appbar-home-btn {
+  display: block; text-align: left; background: transparent; border: none; border-radius: 10px;
+  padding: 4px 6px; margin: -4px -6px; cursor: pointer; font: inherit; color: inherit;
+  -webkit-appearance: none; appearance: none;
+  transition: background .12s ease, transform .05s ease;
+}
+.appbar-home-btn:hover { background: #eff6ff; }
+.appbar-home-btn:active { background: #dbeafe; transform: scale(.985); }
+.appbar-home-btn:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
 /* 상단 차량반납 보관함 버튼 (항상 표시 · 저장된 계약서 건수 배지) */
 .return-home-btn {
   flex: none; display: inline-flex; align-items: center; gap: 4px;
@@ -612,6 +622,91 @@ body.auth-locked { padding-bottom: 0; }
 .history-logout-btn { flex: none; width: auto; min-height: 42px; padding: 7px 12px; white-space: nowrap; }
 .history-account-scope { margin: 0 2px 12px; font-size: 12.5px; }
 
+/* ===== 상단 왼쪽 H 로고 드롭다운 메뉴 ===== */
+.logo-menu-wrap { position: relative; flex: none; }
+.logo-menu {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 95;
+  min-width: 232px; max-width: calc(100vw - 28px);
+  background: #fff; border: 1.5px solid var(--line-soft); border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, .22);
+  padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  animation: logoMenuIn .14s ease-out;
+}
+@keyframes logoMenuIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.logo-menu-account { padding: 7px 10px 9px; border-bottom: 1px solid var(--line-soft); margin-bottom: 4px; }
+.logo-menu-account-cap { display: block; font-size: 11px; font-weight: 800; color: var(--primary); letter-spacing: .02em; line-height: 1.3; }
+.logo-menu-account-name { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.35; word-break: break-all; }
+.logo-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px;
+  padding: 10px 12px; border: none; border-radius: 11px; background: transparent;
+  font-size: 16px; font-weight: 800; color: var(--ink); text-align: left; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  transition: background .1s ease, transform .05s ease;
+}
+.logo-menu-item::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #93c5fd; }
+.logo-menu-item:hover, .logo-menu-item:focus-visible { background: #eff6ff; outline: none; }
+.logo-menu-item:active { background: #dbeafe; transform: scale(.985); }
+.logo-menu-logout {
+  margin-top: 4px; border-top: 1px solid var(--line-soft); border-radius: 0 0 11px 11px; padding-top: 12px;
+  color: var(--danger);
+}
+.logo-menu-logout::before { background: #fca5a5; }
+.logo-menu-logout:hover, .logo-menu-logout:focus-visible { background: var(--danger-soft); }
+.logo-menu-logout:active { background: #fecaca; }
+
+/* ===== 사업장관리 · 렌트차량 관리 · 영업소 화면 ===== */
+.menu-screen-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.menu-screen-head h2 { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.menu-screen-title { font-size: 19px; line-height: 1.3; letter-spacing: -.01em; }
+.menu-back-btn { flex: none; width: auto; white-space: nowrap; }
+.field input[readonly] { background: #f1f5f9; color: var(--muted); }
+
+/* 영업소 목록 */
+.branch-list { display: flex; flex-direction: column; gap: 10px; }
+.branch-row { border: 1.5px solid var(--line-soft); border-radius: 14px; padding: 12px; background: #fff; }
+.branch-row.is-default { border-color: #93c5fd; background: #f8fbff; }
+.branch-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.branch-name { font-size: 16px; font-weight: 900; color: var(--ink); word-break: break-all; }
+.branch-default-badge {
+  flex: none; font-size: 11.5px; font-weight: 800; color: var(--primary);
+  background: var(--primary-soft); border: 1px solid #bfdbfe; border-radius: 999px; padding: 1px 8px;
+}
+.branch-meta { font-size: 13.5px; font-weight: 700; color: var(--ink-2); line-height: 1.55; word-break: break-all; }
+.branch-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.branch-actions .btn { width: auto; flex: 1 1 auto; }
+.branch-edit-form { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-soft); }
+.branch-edit-form .check { margin-top: 4px; }
+.branch-phone-row { margin-top: 6px; }
+.branch-tel-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px;
+  border-radius: 999px; background: var(--primary-soft); border: 1.5px solid #93c5fd;
+  color: var(--primary); font-size: 16px; font-weight: 900; text-decoration: none; letter-spacing: .01em;
+}
+.branch-tel-link:active { background: #bfdbfe; }
+.branch-tel-link:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.branch-tel-none { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+
+/* 렌트차량 관리 — 목록 행 열기 버튼 · 차량 정보(보기/수정) */
+.fleet-row.is-open { border-color: #93c5fd; background: #eff6ff; }
+.fleet-row-open {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 44px; padding: 4px 2px; border: none; background: transparent; text-align: left;
+  cursor: pointer; color: inherit; font: inherit; -webkit-appearance: none; appearance: none;
+}
+.fleet-row-open:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; border-radius: 8px; }
+.fleet-row-more { flex: none; font-size: 12.5px; font-weight: 800; color: var(--primary); white-space: nowrap; }
+.fleet-detail { border-color: #bfdbfe; }
+.fleet-detail-list { display: flex; flex-direction: column; }
+.fleet-detail-row {
+  display: grid; grid-template-columns: 118px 1fr; gap: 8px; align-items: baseline;
+  padding: 9px 0; border-bottom: 1px dashed var(--line-soft); font-size: 15px;
+}
+.fleet-detail-row:last-child { border-bottom: none; }
+.fleet-detail-row dt { font-size: 13.5px; font-weight: 800; color: var(--muted); }
+.fleet-detail-row dd { font-weight: 800; color: var(--ink); word-break: break-word; }
+.fleet-detail-form { margin-top: 4px; }
+.fleet-detail-form .field-grid-2 { margin-bottom: 0; }
+
 /* 토스트 */
 .toast {
   position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);
@@ -726,11 +821,24 @@ body.auth-locked { padding-bottom: 0; }
 
 <header class="appbar" id="appHeader">
   <div class="appbar-inner">
-    <button type="button" id="btnOpenHistory" class="logo logo-btn" aria-label="대여 기록 조회" title="눌러서 대여 기록 조회"><img class="logo-img" src="./icon-192.png" alt="" aria-hidden="true"></button>
-    <div class="appbar-title">
+    <div class="logo-menu-wrap">
+      <button type="button" id="btnOpenHistory" class="logo logo-btn" aria-label="메뉴 열기" title="메뉴 열기" aria-haspopup="menu" aria-expanded="false" aria-controls="logoMenu"><img class="logo-img" src="./icon-192.png" alt="" aria-hidden="true"></button>
+      <div id="logoMenu" class="logo-menu hidden" role="menu" aria-label="앱 메뉴">
+        <div class="logo-menu-account">
+          <span class="logo-menu-account-cap">내 계정</span>
+          <span id="logoMenuAccountName" class="logo-menu-account-name">—</span>
+        </div>
+        <button type="button" id="menuBusiness" class="logo-menu-item" role="menuitem">사업장관리</button>
+        <button type="button" id="menuHistory" class="logo-menu-item" role="menuitem">대여기록보관</button>
+        <button type="button" id="menuFleet" class="logo-menu-item" role="menuitem">렌트차량 관리</button>
+        <button type="button" id="menuBranches" class="logo-menu-item" role="menuitem">영업소</button>
+        <button type="button" id="menuLogout" class="logo-menu-item logo-menu-logout" role="menuitem">로그아웃</button>
+      </div>
+    </div>
+    <button type="button" id="btnGoHome" class="appbar-title appbar-home-btn" aria-label="차량대여 메인화면으로 이동" title="차량대여 메인화면으로 이동">
       <h1>(주)한성렌터카</h1>
       <div class="sub">자동차 임대차 계약서</div>
-    </div>
+    </button>
     <button type="button" id="btnReturnHome" class="return-home-btn" aria-label="차량반납 목록 열기">🚗 차량반납 <span id="returnCountBadge" class="count-badge">(0)</span></button>
   </div>
 </header>
@@ -1288,7 +1396,7 @@ body.auth-locked { padding-bottom: 0; }
     </div>
   </section>
 
-  <!-- ============================ SCREEN · 대여 기록 보관함 (상단 로고 클릭) ============================ -->
+  <!-- ============================ SCREEN · 대여 기록 보관함 (상단 로고 → 대여기록보관) ============================ -->
   <section id="screen-history" class="screen" aria-label="대여 기록 보관함">
     <div class="card history-header-card">
       <div class="history-account-bar">
@@ -1322,6 +1430,225 @@ body.auth-locked { padding-bottom: 0; }
       <div class="info-box" style="margin-top:10px">🔒 저장된 대여 기록은 <b>이 휴대폰(브라우저 저장소)</b> 안에만 보관됩니다. 외부 서버로 보내지 않으며, 주민등록번호는 이미 마스킹(<b>XXXXXX-X******</b>)된 상태로만 표시·저장됩니다.</div>
     </div>
     <div id="historyList" class="history-list"></div>
+  </section>
+
+  <!-- ============================ SCREEN · 사업장관리 (상단 로고 메뉴) ============================ -->
+  <section id="screen-business" class="screen" aria-label="사업장관리">
+    <div class="card">
+      <div class="menu-screen-head">
+        <h2 class="menu-screen-title"><span class="badge">사업장</span> 사업장관리</h2>
+        <button type="button" id="btnBusinessBack" class="btn btn-secondary btn-mini menu-back-btn">← 돌아가기</button>
+      </div>
+      <p class="hint" style="margin-top:0">로그인한 계정의 사업장 정보를 바꿀 수 있습니다. <b>저장</b>을 누르면 5단계 최종 확인 · 계약서 사진(PNG) 머리글 · 손님께 보내는 문자 안내에 바로 반영됩니다.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">사진</span> 사업자등록증으로 자동 입력</h2>
+      <p class="hint" style="margin:0 0 10px">사업자등록증을 찍거나 앨범에서 고르면 기기 안에서 글자를 인식해 아래 <b>사업장 정보</b> 칸을 채워 줍니다. <b>인식 결과는 참고용</b>이니 저장 전에 꼭 확인·수정하세요. (외부 서버 전송 없음)</p>
+      <button type="button" id="bizBtnCamera" class="btn btn-primary btn-big">📷 사업자등록증 촬영</button>
+      <div class="btn-row" style="margin-top:10px">
+        <button type="button" id="bizBtnAlbum" class="btn btn-secondary">🖼️ 앨범에서 불러오기</button>
+        <button type="button" id="bizBtnOcrRetry" class="btn btn-secondary hidden">🔍 다시 인식</button>
+      </div>
+      <input type="file" id="bizCameraInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="bizAlbumInput" accept="image/*" class="hidden">
+      <div id="bizOcrWrap" class="hidden" style="margin-top:12px">
+        <canvas id="bizPreviewCanvas" class="photo-canvas"></canvas>
+        <div class="ocr-status" style="margin-top:10px"><span id="bizOcrStatus">글자 인식 준비 중...</span><b id="bizOcrPct">0%</b></div>
+        <div class="progress"><i id="bizOcrBar"></i></div>
+        <div id="bizOcrError" class="error-box hidden"></div>
+      </div>
+      <div id="bizOcrNotice" class="hint" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">기본</span> 사업장 정보</h2>
+      <div class="field">
+        <label for="bizCompany">회사명 / 지점명 (상호·법인명) <span class="auth-req">필수</span></label>
+        <input id="bizCompany" type="text" autocomplete="organization" placeholder="예: (주)한성렌터카 우주항공 예약소">
+        <div class="hint">계약서 상호 · 계약서 사진 · 손님께 보내는 문자 안내에 표시됩니다.</div>
+      </div>
+      <div class="field">
+        <label for="bizNumber">사업자등록번호 <span class="auth-opt">선택</span></label>
+        <input id="bizNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 123-45-67890">
+      </div>
+      <div class="field">
+        <label for="bizRepresentative">대표자 성명 <span class="auth-opt">선택</span></label>
+        <input id="bizRepresentative" type="text" autocomplete="off" placeholder="예: 홍길동">
+      </div>
+      <div class="field">
+        <label for="bizAddress">사업장 주소 <span class="auth-opt">선택</span></label>
+        <input id="bizAddress" type="text" autocomplete="off" placeholder="예: 경상남도 사천시 사남면 ...">
+      </div>
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="bizOpenDate">개업연월일 <span class="auth-opt">선택</span></label>
+          <input id="bizOpenDate" type="date">
+        </div>
+        <div class="field">
+          <label for="bizType">업태 / 종목 <span class="auth-opt">선택</span></label>
+          <input id="bizType" type="text" autocomplete="off" placeholder="예: 서비스업 / 렌터카대여업">
+        </div>
+      </div>
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="bizPhone">대표 전화번호 <span class="auth-opt">선택</span></label>
+          <input id="bizPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)852-8887">
+        </div>
+        <div class="field">
+          <label for="bizFax">팩스번호 <span class="auth-opt">선택</span></label>
+          <input id="bizFax" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)854-5783">
+        </div>
+      </div>
+      <div class="field">
+        <label for="bizUsername">아이디 <span class="auth-opt">변경 불가</span></label>
+        <input id="bizUsername" type="text" readonly aria-readonly="true" tabindex="-1">
+      </div>
+      <div id="businessStatus" class="fleet-status" role="status" aria-live="polite"></div>
+      <button type="button" id="btnBusinessSave" class="btn btn-primary btn-big" style="margin-top:12px">저장</button>
+    </div>
+  </section>
+
+  <!-- ============================ SCREEN · 렌트차량 관리 (상단 로고 메뉴) ============================ -->
+  <section id="screen-fleet" class="screen" aria-label="렌트차량 관리">
+    <div class="card">
+      <div class="menu-screen-head">
+        <h2 class="menu-screen-title" id="fleetManageTitle">렌트차량 관리 (0대)</h2>
+        <button type="button" id="btnFleetManageBack" class="btn btn-secondary btn-mini menu-back-btn">← 돌아가기</button>
+      </div>
+      <p class="hint" style="margin-top:0">3단계 <b>대여 렌터카 차량번호(E11)</b>를 누르면 펼쳐지는 보유 렌터카 목록과 <b>같은 목록</b>입니다. 여기서 추가·수정·삭제한 내용은 3단계와 바로 함께 바뀝니다.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">사진</span> 자동차등록증으로 자동 입력</h2>
+      <p class="hint" style="margin:0 0 10px">자동차등록증을 찍거나 앨범에서 고르면 기기 안에서 글자를 인식해 아래 <b>차량번호 · 차종(차량명)</b> 칸을 채워 줍니다. <b>인식 결과는 참고용</b>이니 저장 전에 꼭 확인·수정하세요. (외부 서버 전송 없음)</p>
+      <button type="button" id="fleetBtnCamera" class="btn btn-primary btn-big">📷 자동차등록증 촬영</button>
+      <div class="btn-row" style="margin-top:10px">
+        <button type="button" id="fleetBtnAlbum" class="btn btn-secondary">🖼️ 앨범에서 불러오기</button>
+        <button type="button" id="fleetBtnOcrRetry" class="btn btn-secondary hidden">🔍 다시 인식</button>
+      </div>
+      <input type="file" id="fleetCameraInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="fleetAlbumInput" accept="image/*" class="hidden">
+      <div id="fleetOcrWrap" class="hidden" style="margin-top:12px">
+        <canvas id="fleetPreviewCanvas" class="photo-canvas"></canvas>
+        <div class="ocr-status" style="margin-top:10px"><span id="fleetOcrStatus">글자 인식 준비 중...</span><b id="fleetOcrPct">0%</b></div>
+        <div class="progress"><i id="fleetOcrBar"></i></div>
+        <div id="fleetOcrError" class="error-box hidden"></div>
+      </div>
+      <div id="fleetOcrNotice" class="hint" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">추가</span> 렌터카 등록</h2>
+      <div class="fleet-add-row">
+        <div class="field"><label for="m-fleetPlate">차량번호</label><input id="m-fleetPlate" type="text" autocomplete="off" placeholder="예: 12가3456"></div>
+        <div class="field"><label for="m-fleetModel">차종 (차량명)</label><input id="m-fleetModel" type="text" autocomplete="off" placeholder="예: 아반떼"></div>
+        <button type="button" id="btnFleetManageAdd" class="btn btn-primary btn-mini">차량 추가/저장</button>
+      </div>
+      <div class="hint">이미 있는 차량번호를 다시 추가하면 차종이 새 값으로 바뀌고, 저장해 둔 차량 정보(나이·연료 등)는 그대로 남습니다.</div>
+      <div id="fleetManageStatus" class="fleet-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">목록</span> 보유 렌트차량</h2>
+      <div class="field">
+        <label for="fleetManageSearch">차량 검색 <span class="time24-label-hint">차량번호 · 차종</span></label>
+        <input id="fleetManageSearch" type="search" inputmode="search" autocomplete="off" placeholder="12가 · 아반떼">
+      </div>
+      <div id="fleetManageList" class="fleet-list"></div>
+    </div>
+
+    <!-- 차량 한 대를 누르면 펼쳐지는 차량 정보 (보기 ↔ 수정) -->
+    <div class="card fleet-detail hidden" id="fleetDetail">
+      <div class="menu-screen-head">
+        <h2 class="menu-screen-title" id="fleetDetailTitle">차량 정보</h2>
+        <button type="button" id="btnFleetDetailEdit" class="btn btn-secondary btn-mini">수정</button>
+      </div>
+      <div id="fleetDetailView" class="fleet-detail-view"></div>
+      <div id="fleetDetailForm" class="fleet-detail-form hidden">
+        <div class="field-grid-2">
+          <div class="field">
+            <label for="fd-age">나이</label>
+            <input id="fd-age" type="text" autocomplete="off" placeholder="예: 2024년식 / 2년">
+          </div>
+          <div class="field">
+            <label for="fd-fuel">연료</label>
+            <input id="fd-fuel" type="text" list="fuelList" autocomplete="off" placeholder="예: 휘발유">
+            <datalist id="fuelList">
+              <option value="휘발유"></option>
+              <option value="경유"></option>
+              <option value="LPG"></option>
+              <option value="하이브리드"></option>
+              <option value="전기"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="fd-gear">기어방식</label>
+            <input id="fd-gear" type="text" list="gearList" autocomplete="off" placeholder="예: 자동(A/T)">
+            <datalist id="gearList">
+              <option value="자동(A/T)"></option>
+              <option value="수동(M/T)"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="fd-displacement">배기량</label>
+            <input id="fd-displacement" type="text" autocomplete="off" placeholder="예: 1,598cc">
+          </div>
+          <div class="field">
+            <label for="fd-color">색상</label>
+            <input id="fd-color" type="text" autocomplete="off" placeholder="예: 흰색, 검정, 은색">
+          </div>
+          <div class="field">
+            <label for="fd-inspectionDate">자동차 검사일</label>
+            <input id="fd-inspectionDate" type="date">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" id="btnFleetDetailCancel" class="btn btn-secondary">취소</button>
+          <button type="button" id="btnFleetDetailSave" class="btn btn-primary">저장</button>
+        </div>
+      </div>
+      <div id="fleetDetailStatus" class="fleet-status" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============================ SCREEN · 영업소 (상단 로고 메뉴) ============================ -->
+  <section id="screen-branches" class="screen" aria-label="영업소">
+    <div class="card">
+      <div class="menu-screen-head">
+        <h2 class="menu-screen-title" id="branchTitle">영업소 (0곳)</h2>
+        <button type="button" id="btnBranchesBack" class="btn btn-secondary btn-mini menu-back-btn">← 돌아가기</button>
+      </div>
+      <p class="hint" style="margin-top:0">이 계정의 영업소(지점)를 관리합니다. 처음 열면 로그인한 계정의 회사 정보로 <b>기본 영업소</b>가 하나 만들어집니다.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">추가</span> 영업소 등록</h2>
+      <div class="field">
+        <label for="brName">영업소명 <span class="auth-req">필수</span></label>
+        <input id="brName" type="text" autocomplete="off" placeholder="예: (주)한성렌터카 우주항공 예약소">
+      </div>
+      <div class="field">
+        <label for="brRepresentative">대표자 이름 <span class="auth-opt">선택</span></label>
+        <input id="brRepresentative" type="text" autocomplete="off" placeholder="예: 홍길동">
+      </div>
+      <div class="field-grid-2">
+        <div class="field"><label for="brPhone">전화번호 <span class="auth-opt">선택</span></label><input id="brPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)852-8887"></div>
+        <div class="field"><label for="brFax">팩스번호 <span class="auth-opt">선택</span></label><input id="brFax" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)854-5783"></div>
+      </div>
+      <div class="field">
+        <label for="brAddress">주소 <span class="auth-opt">선택</span></label>
+        <input id="brAddress" type="text" autocomplete="off" placeholder="예: 경상남도 사천시 ...">
+      </div>
+      <label class="check"><input type="checkbox" id="brDefault"> 기본 영업소로 지정</label>
+      <button type="button" id="btnBranchAdd" class="btn btn-primary btn-mini" style="margin-top:10px">저장</button>
+      <div id="branchStatus" class="fleet-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">목록</span> 등록된 영업소</h2>
+      <div id="branchList" class="branch-list"></div>
+    </div>
   </section>
 
   <!-- ============================ SCREEN · 차량 반납 입력 ============================ -->
@@ -1642,14 +1969,22 @@ function activeCompanyProfile(override) {
   let company = u && u.company;
   let phone = u && u.phone;
   let fax = u && u.fax;
+  let address = u && u.address;
+  let businessNumber = u && u.businessNumber;
   if (override && typeof override === 'object') {
     if (override.company != null) company = override.company;
     if (override.phone != null) phone = override.phone;
     if (override.fax != null) fax = override.fax;
+    if (override.address != null) address = override.address;
+    if (override.businessNumber != null) businessNumber = override.businessNumber;
   } else if (typeof override === 'string' && override.trim()) {
     company = override;
   }
-  return { company: companyNameOf(company), phone: companyPhoneOf(phone), fax: companyFaxOf(fax) };
+  return {
+    company: companyNameOf(company), phone: companyPhoneOf(phone), fax: companyFaxOf(fax),
+    address: String(address == null ? '' : address).trim(), businessNumber: String(businessNumber == null ? '' : businessNumber).trim(),
+    representative: String((u && u.representative) || '').trim(), openDate: String((u && u.openDate) || '').trim(), bizType: String((u && u.bizType) || '').trim()
+  };
 }
 
 /* 문자 앱에 미리 채워 넣을 정중한 안내 문구 (사진은 첨부되지 않고 본문만 채워집니다) */
@@ -1961,6 +2296,159 @@ function parseIdCard(safeText, idType) {
 }
 
 /* =========================================================================
+   사업자등록증 · 자동차등록증 OCR 파서 (사업장관리 · 렌트차량 관리 화면)
+   - OCR 원문은 참고용이며, 화면에서 사람이 확인·수정한 뒤 저장합니다.
+   - 개인정보(주민등록번호 등)는 maskRRNText 로 먼저 가린 뒤 다룹니다.
+   ========================================================================= */
+function bizRegDateText(s) {
+  const t = String(s == null ? '' : s);
+  let m = t.match(/(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?/);
+  if (m) return m[1] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[3]));
+  m = t.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  return '';
+}
+function bizRegNumberText(s) {
+  const d = digitsOnly(s);
+  if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5);
+  return String(s == null ? '' : s).trim();
+}
+function parseBusinessReg(rawText) {
+  const text = maskRRNText(String(rawText == null ? '' : rawText).replace(/\r/g, '\n').replace(/[\u00A0\u3000]/g, ' '));
+  const lines = text.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  const out = { company: '', bizNumber: '', representative: '', address: '', openDate: '', bizType: '' };
+  if (!lines.length) return out;
+
+  function cleanValue(v) {
+    return String(v == null ? '' : v)
+      .replace(/^[\s:：\-–—=|｜]+/, '')
+      .replace(/\s*[\[\]【】]\s*$/, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+  function isOtherLabelLine(s) {
+    return /[:：]/.test(s) || /^(등\s*록\s*번\s*호|법\s*인\s*등\s*록|법\s*인\s*명|단\s*체\s*명|상\s*호|대\s*표\s*자|성\s*명|개\s*업|소\s*재\s*지|사업\s*의\s*종\s*류|업\s*태|종\s*목|주\s*소|전화|팩스|발급|교부)/.test(s);
+  }
+  /* 라벨 오른쪽 값 → 없으면 라벨 바로 다음 줄 (다른 라벨이 아닐 때만) */
+  function valueAfter(labelRe) {
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(labelRe);
+      if (!m) continue;
+      let v = cleanValue(lines[i].slice(m.index + m[0].length));
+      if (!v && i + 1 < lines.length && !isOtherLabelLine(lines[i + 1])) v = cleanValue(lines[i + 1]);
+      if (v) return v;
+    }
+    return '';
+  }
+
+  /* 1) 사업자등록번호: '등록번호' 라벨(법인등록번호 제외) → 없으면 NNN-NN-NNNNN 패턴 */
+  let biz = '';
+  for (let i = 0; i < lines.length && !biz; i++) {
+    const ln = lines[i];
+    if (/등\s*록\s*번\s*호/.test(ln) && !/법\s*인\s*등\s*록/.test(ln)) {
+      const tail = ln.replace(/^.*?등\s*록\s*번\s*호\s*[:：]?/, '');
+      let d = digitsOnly(tail);
+      if (d.length < 10 && i + 1 < lines.length && !isOtherLabelLine(lines[i + 1])) d = digitsOnly(lines[i + 1]);
+      if (d.length >= 10) biz = bizRegNumberText(d.slice(0, 10));
+    }
+  }
+  if (!biz) {
+    const m = text.match(/(?<!\d)(\d{3})\s*[-–—]?\s*(\d{2})\s*[-–—]?\s*(\d{5})(?!\d)/);
+    if (m) biz = m[1] + '-' + m[2] + '-' + m[3];
+  }
+  out.bizNumber = biz;
+
+  /* 2) 상호 / 법인명 */
+  out.company = valueAfter(/(?:법\s*인\s*명|단\s*체\s*명|상\s*호|회\s*사\s*명)\s*(?:\(\s*단\s*체\s*명\s*\)|\(\s*법\s*인\s*명\s*\))?\s*[:：]?/);
+  if (!out.company) out.company = valueAfter(/상\s*호|법\s*인\s*명/);
+
+  /* 3) 대표자 성명 */
+  out.representative = valueAfter(/(?:대\s*표\s*자\s*(?:성\s*명)?|성\s*명(?:\s*\([^)]*\))?)\s*[:：]?/);
+
+  /* 4) 사업장 주소: '사업장 소재지' 우선, 없으면 '소재지' */
+  out.address = valueAfter(/사\s*업\s*장\s*소\s*재\s*지\s*(?:주\s*소)?\s*[:：]?/);
+  if (!out.address) out.address = valueAfter(/소\s*재\s*지\s*(?:주\s*소)?\s*[:：]?/);
+
+  /* 5) 개업연월일 (라벨 줄 + 다음 줄까지 합쳐 날짜 형식이 보이면 YYYY-MM-DD) */
+  for (let i = 0; i < lines.length; i++) {
+    if (!/개\s*업\s*연\s*월\s*일|개\s*업\s*일/.test(lines[i])) continue;
+    out.openDate = bizRegDateText(lines[i] + ' ' + (lines[i + 1] || ''));
+    break;
+  }
+
+  /* 6) 업태 / 종목 → "업태 / 종목" */
+  let uptae = '', jongmok = '';
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    let m = ln.match(/업\s*태\s*[:：]?/);
+    if (m) {
+      let v = cleanValue(ln.slice(m.index + m[0].length));
+      const cut = v.match(/종\s*목\s*[:：]?/);
+      if (cut) v = cleanValue(v.slice(0, cut.index));
+      if (v) uptae = v;
+    }
+    m = ln.match(/종\s*목\s*[:：]?/);
+    if (m) {
+      let v = cleanValue(ln.slice(m.index + m[0].length));
+      if (v) jongmok = v;
+    }
+  }
+  out.bizType = [uptae, jongmok].filter(Boolean).join(' / ');
+
+  return out;
+}
+
+function parseVehicleReg(rawText) {
+  const out = { plate: '', model: '', rawMasked: '' };
+  const text = maskRRNText(String(rawText == null ? '' : rawText).replace(/\r/g, '').replace(/[\u00A0\u3000]/g, ' '));
+  out.rawMasked = text;
+  const lines = text.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  if (!lines.length) return out;
+
+  function cleanValue(v) {
+    return String(v == null ? '' : v).replace(/^[\s:：\-–—=|｜]+/, '').replace(/\s*[\[\]【】]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+  }
+  function isOtherLabelLine(s) {
+    return /[:：]/.test(s) || /^(자동차\s*등록|등록\s*번호|차\s*량\s*번호|차\s*명|차\s*량\s*명|차\s*종|모\s*델\s*명|제원\s*관리|사용\s*본거지|형\s*식|원\s*동\s*기|연\s*료|배\s*기\s*량|색\s*상|검\s*사)/.test(s);
+  }
+  function valueAfter(labelRe) {
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(labelRe);
+      if (!m) continue;
+      let v = cleanValue(lines[i].slice(m.index + m[0].length));
+      if (!v && i + 1 < lines.length && !isOtherLabelLine(lines[i + 1])) v = cleanValue(lines[i + 1]);
+      if (v) return v;
+    }
+    return '';
+  }
+
+  /* 1) 차량번호: '자동차등록번호' · '등록번호' · '차량번호' 라벨 값 우선, 없으면 번호판 규칙(parsePlate) */
+  let plate = '';
+  for (let i = 0; i < lines.length && !plate; i++) {
+    const ln = lines[i];
+    if (!/(?:자동차\s*)?등\s*록\s*번\s*호|차\s*량\s*번\s*호|번\s*호\s*판/.test(ln)) continue;
+    if (/법\s*인\s*등\s*록/.test(ln)) continue;
+    let tail = ln.replace(/^.*?(?:자동차\s*)?등\s*록\s*번\s*호\s*[:：]?|^.*?차\s*량\s*번\s*호\s*[:：]?|^.*?번\s*호\s*판\s*[:：]?/, '');
+    let cand = tail;
+    if (!parsePlate(cand).plate && i + 1 < lines.length && !isOtherLabelLine(lines[i + 1])) cand = cand + ' ' + lines[i + 1];
+    const pp = parsePlate(cand);
+    if (pp.plate) plate = pp.plate.replace(/\s+/g, '');
+  }
+  if (!plate) {
+    const pp = parsePlate(text);
+    if (pp.plate) plate = pp.plate.replace(/\s+/g, '');
+  }
+  out.plate = plate;
+
+  /* 2) 차량명: '차명' · '차량명' 우선, 없으면 '모델명' → '차종' */
+  let model = valueAfter(/(?:차\s*량\s*명|차\s*명)\s*(?:\(\s*차\s*종\s*\))?\s*[:：]?/);
+  if (!model) model = valueAfter(/모\s*델\s*명\s*[:：]?/);
+  if (!model) model = valueAfter(/차\s*종\s*(?:명)?\s*[:：]?/);
+  out.model = model;
+  return out;
+}
+
+/* =========================================================================
    AuthStore — 로그인 · 간단 회원가입 · 자동 로그인 (시안: 이 기기 내 저장)
    -------------------------------------------------------------------------
    나중에 서버(Supabase / Firebase 등)로 옮길 때 이 객체 내부만 바꾸면 되도록
@@ -2097,7 +2585,7 @@ const AuthStore = (function () {
   function saveUsers(users) { return lsSet(USERS_KEY, JSON.stringify(users)); }
   function publicAccount(u) {
     if (!u) return null;
-    return { id: u.id, username: u.username, displayId: u.displayId || u.username, company: u.company || '', phone: u.phone || '', fax: u.fax || '', createdAt: u.createdAt || 0 };
+    return { id: u.id, username: u.username, displayId: u.displayId || u.username, company: u.company || '', phone: u.phone || '', fax: u.fax || '', address: u.address || '', businessNumber: u.businessNumber || '', representative: u.representative || '', openDate: u.openDate || '', bizType: u.bizType || '', createdAt: u.createdAt || 0 };
   }
   function findByUsername(username) {
     const key = String(username == null ? '' : username).trim().toLowerCase();
@@ -2159,6 +2647,34 @@ const AuthStore = (function () {
     ssRemove(SESSION_KEY);
   }
 
+  /* ---------- 사업장관리: 로그인한 계정의 사업장 정보 수정 ----------
+     회사명/지점명(필수) · 대표 전화번호 · 팩스번호 · 주소 · 사업자등록번호를
+     hs_auth_users_v1 의 해당 계정에 저장하고, 갱신된 공개 계정을 돌려줍니다. */
+  function updateProfile(patch) {
+    const act = activeSession();
+    if (!act) return { ok: false, error: '로그인이 필요합니다.' };
+    const users = loadUsers();
+    const i = users.findIndex(function (u) { return u.id === act.session.accountId; });
+    if (i < 0) return { ok: false, error: '계정을 찾을 수 없어요.' };
+    const o = patch || {};
+    const rawCompany = o.company !== undefined ? o.company : users[i].company;
+    const company = String(rawCompany == null ? '' : rawCompany).trim().replace(/\s+/g, ' ');
+    if (!company) return { ok: false, field: 'company', error: '회사명 / 지점명을 입력해 주세요.' };
+    function pick(cur, next) { return String((next !== undefined ? next : cur) == null ? '' : (next !== undefined ? next : cur)).trim(); }
+    users[i] = Object.assign({}, users[i], {
+      company: company,
+      phone: pick(users[i].phone, o.phone),
+      fax: pick(users[i].fax, o.fax),
+      address: pick(users[i].address, o.address),
+      businessNumber: pick(users[i].businessNumber, o.businessNumber),
+      representative: pick(users[i].representative, o.representative),
+      openDate: pick(users[i].openDate, o.openDate),
+      bizType: pick(users[i].bizType, o.bizType)
+    });
+    if (!saveUsers(users)) return { ok: false, error: '이 기기에 저장하지 못했습니다.' };
+    return { ok: true, account: publicAccount(users[i]) };
+  }
+
   /* ---------- 간단 회원가입 ---------- */
   async function signup(input) {
     const o = input || {};
@@ -2185,6 +2701,11 @@ const AuthStore = (function () {
       company: company,
       phone: phone,
       fax: fax,
+      address: '',
+      businessNumber: '',
+      representative: '',
+      openDate: '',
+      bizType: '',
       salt: salt,
       passwordHash: passwordHash,
       createdAt: now
@@ -2248,7 +2769,7 @@ const AuthStore = (function () {
     MIN_PASSWORD_LEN: MIN_PASSWORD_LEN,
     loadUsers: loadUsers, listUsers: listUsers, findByUsername: findByUsername, findById: findById, firstAccount: firstAccount,
     hashPassword: hashPassword, sha256Hex: sha256Hex,
-    signup: signup, login: login, beginSession: beginSession, logout: logout,
+    signup: signup, login: login, beginSession: beginSession, logout: logout, updateProfile: updateProfile,
     activeSession: activeSession, currentUser: currentUser,
     fleetKeyFor: fleetKeyFor, migrateLegacyFleet: migrateLegacyFleet,
     legacyContractsMigrated: legacyContractsMigrated, markLegacyContractsMigrated: markLegacyContractsMigrated
@@ -3347,7 +3868,13 @@ const state = {
   historyFilter: 'all',        // 'all' | 'rented' | 'returned'
   historyQuery: '',            // 통합 검색어
   historyOpenId: null,         // 상세 정보를 펼쳐 둔 계약 id
-  returnBackScreen: 'returns'  // 반납 입력 화면 '← 목록'이 돌아갈 화면 ('returns' | 'history')
+  returnBackScreen: 'returns', // 반납 입력 화면 '← 목록'이 돌아갈 화면 ('returns' | 'history')
+  /* 상단 로고 드롭다운 메뉴 · 사업장관리 · 렌트차량 관리 · 영업소 화면 */
+  menuBackScreen: 1,           // 메뉴 화면 '← 돌아가기'가 돌아갈 화면 (1~5 · 'returns' · 'return')
+  fleetManageQuery: '',        // 렌트차량 관리 화면 검색어
+  fleetDetailPlate: null,      // 렌트차량 관리 화면에서 펼쳐 둔 차량 번호
+  fleetDetailEditing: false,   // 차량 정보 수정 모드 여부
+  editingBranchId: null        // 영업소 화면 인라인 수정 중인 영업소 id
 };
 
 const panels = {
@@ -3582,7 +4109,7 @@ async function sharePanelPhoto(prefix) {
      (계정 구분이 없던 예전 hs_rental_fleet_v1 데이터는 첫 계정에 한 번만 옮겨 집니다)
    - 3단계 대여 렌터카 차량번호(E11)를 누르면 목록이 펼쳐지고, 고르면 E11 · A11 이 함께 채워집니다.
    ========================================================================= */
-let fleetCache = null;        // [{ plate, model }]
+let fleetCache = null;        // [{ plate, model, age, fuel, gear, displacement, color, inspectionDate }]
 let fleetCacheKey = '';       // fleetCache 가 어느 계정 키의 목록인지
 let fleetDropOpen = false;    // 차량번호 드롭다운 펼침 여부
 let fleetDropActive = -1;     // 키보드 강조 행
@@ -3597,6 +4124,35 @@ function fleetKey() {
 
 function fleetNormalizePlate(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
 function fleetNormalizeModel(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' '); }
+function fleetNormDetail(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' '); }
+function fleetNormalizeDate(v) {
+  const s = String(v == null ? '' : v).trim();
+  const m = s.match(/^(\d{4})[-.\/]?(\d{2})[-.\/]?(\d{2})$/);
+  if (!m) return '';
+  return m[1] + '-' + m[2] + '-' + m[3];
+}
+/* 차량 한 대 스키마 — 예전 데이터({plate, model})도 빈 정보 칸을 채워 그대로 읽습니다. */
+function fleetNormalizeItem(x) {
+  return {
+    plate: fleetNormalizePlate(x && x.plate),
+    model: fleetNormalizeModel(x && x.model),
+    age: fleetNormDetail(x && x.age),
+    fuel: fleetNormDetail(x && x.fuel),
+    gear: fleetNormDetail(x && x.gear),
+    displacement: fleetNormDetail(x && x.displacement),
+    color: fleetNormDetail(x && x.color),
+    inspectionDate: fleetNormalizeDate(x && x.inspectionDate)
+  };
+}
+/* 렌트차량 관리 화면 차량 정보의 6개 항목 (나이 · 연료 · 기어방식 · 배기량 · 색상 · 자동차 검사일) */
+const FLEET_DETAIL_FIELDS = [
+  { key: 'age', label: '나이' },
+  { key: 'fuel', label: '연료' },
+  { key: 'gear', label: '기어방식' },
+  { key: 'displacement', label: '배기량' },
+  { key: 'color', label: '색상' },
+  { key: 'inspectionDate', label: '자동차 검사일' }
+];
 function fleetLoad() {
   const key = fleetKey();
   if (fleetCache && fleetCacheKey === key) return fleetCache;
@@ -3605,9 +4161,7 @@ function fleetLoad() {
     const raw = localStorage.getItem(key);
     const arr = raw ? JSON.parse(raw) : [];
     if (Array.isArray(arr)) {
-      rows = arr.map(function (x) {
-        return { plate: fleetNormalizePlate(x && x.plate), model: fleetNormalizeModel(x && x.model) };
-      }).filter(function (x) { return !!x.plate; });
+      rows = arr.map(fleetNormalizeItem).filter(function (x) { return !!x.plate; });
     }
   } catch (e) { rows = []; }
   fleetCache = rows;
@@ -3629,22 +4183,43 @@ function resetFleetForAccountChange() {
   fleetDropQuery = '';
   closeCarNumberDropdown();
   setFleetPanelOpen(false);
+  resetBranchesForAccountChange();
   renderFleetUI();
 }
 function fleetUpsert(plate, model) {
   const p = fleetNormalizePlate(plate), m = fleetNormalizeModel(model);
   if (!p) return { ok: false, error: '차량번호를 입력해 주세요.' };
-  const rows = fleetLoad().slice();
+  const rows = fleetLoad().map(function (x) { return Object.assign({}, x); });
   const i = rows.findIndex(function (x) { return x.plate === p; });
   if (i >= 0) {
     const updated = rows[i].model !== m;
-    rows[i] = { plate: p, model: m };
+    // 같은 차량번호를 다시 추가하면 차종만 새 값으로 바꾸고, 저장해 둔 차량 정보(나이·연료 등)는 유지합니다.
+    rows[i] = Object.assign({}, rows[i], { plate: p, model: m });
     fleetPersist(rows);
     return { ok: true, updated: updated, plate: p, model: m };
   }
-  rows.push({ plate: p, model: m });
+  rows.push(fleetNormalizeItem({ plate: p, model: m }));
   fleetPersist(rows);
   return { ok: true, updated: false, plate: p, model: m };
+}
+function fleetFind(plate) {
+  const p = fleetNormalizePlate(plate);
+  return fleetLoad().find(function (x) { return x.plate === p; }) || null;
+}
+/* 차량 정보 6개 항목 저장 (렌트차량 관리 → 차량 상세 → 수정 → 저장) */
+function fleetUpdateDetails(plate, detail) {
+  const p = fleetNormalizePlate(plate);
+  const rows = fleetLoad().map(function (x) { return Object.assign({}, x); });
+  const i = rows.findIndex(function (x) { return x.plate === p; });
+  if (i < 0) return { ok: false, error: '차량을 찾을 수 없어요.' };
+  const d = detail || {};
+  FLEET_DETAIL_FIELDS.forEach(function (f) {
+    if (d[f.key] !== undefined) {
+      rows[i][f.key] = (f.key === 'inspectionDate') ? fleetNormalizeDate(d[f.key]) : fleetNormDetail(d[f.key]);
+    }
+  });
+  fleetPersist(rows);
+  return { ok: true, item: rows[i], rows: rows };
 }
 function fleetRemove(plate) {
   const p = fleetNormalizePlate(plate);
@@ -3712,6 +4287,7 @@ function renderFleetUI() {
       : '<div class="hint">아직 저장된 렌터카가 없습니다. 위에서 차량번호와 차종을 입력해 <b>추가</b>를 누르면 이 목록에 쌓입니다.</div>';
   }
   if (fleetDropOpen) renderCarNumberDropdown();
+  renderFleetManage();   // 렌트차량 관리 화면(#screen-fleet)도 같은 목록으로 항상 함께 갱신
 }
 
 function renderCarNumberDropdown(query) {
@@ -3900,6 +4476,7 @@ function initRentalFleet() {
    ========================================================================= */
 function goScreen(n) {
   stopLive();
+  closeLogoMenu();
   state.screen = n;
   if (n > state.maxVisited) state.maxVisited = n;
   $$('.screen').forEach(function (s) { s.classList.toggle('active', s.id === 'screen-' + n); });
@@ -3924,6 +4501,23 @@ function goScreen(n) {
   }
   if (n === 'return') refreshReturnSendUI();
   if (n === 'history') renderHistory();
+  if (n === 'business') renderBusinessForm();
+  if (n === 'fleet') {
+    state.fleetManageQuery = '';
+    state.fleetDetailPlate = null;
+    state.fleetDetailEditing = false;
+    if (byId('fleetManageSearch')) byId('fleetManageSearch').value = '';
+    if (byId('fleetOcrNotice')) byId('fleetOcrNotice').textContent = '';
+    if (byId('fleetOcrError')) { byId('fleetOcrError').classList.add('hidden'); byId('fleetOcrError').textContent = ''; }
+    setFleetManageStatus('', false);
+    setFleetDetailStatus('', false);
+    renderFleetManage();
+  }
+  if (n === 'branches') {
+    state.editingBranchId = null;
+    setBranchStatus('', false);
+    renderBranches();
+  }
 }
 
 /* =========================================================================
@@ -5436,8 +6030,9 @@ function renderHistory() {
   list.innerHTML = filtered.map(renderHistoryRow).join('');
 }
 async function openHistory() {
+  if (!isMenuScreenName(state.screen)) state.menuBackScreen = state.screen;
+  state.historyBackScreen = state.menuBackScreen;
   if (state.screen !== 'history') {
-    state.historyBackScreen = state.screen;
     state.historyFilter = 'all';
     state.historyQuery = '';
     state.historyOpenId = null;
@@ -5452,16 +6047,7 @@ async function openHistory() {
   renderHistory();
   goScreen('history');
 }
-async function goBackFromHistory() {
-  const back = state.historyBackScreen;
-  if (back === 'returns') { await openReturnsList(); return; }
-  if (back === 'return') {
-    if (state.currentReturnId && currentReturnRecord()) { goScreen('return'); return; }
-    await openReturnsList();
-    return;
-  }
-  goScreen(typeof back === 'number' && back >= 1 && back <= 5 ? back : 1);
-}
+async function goBackFromHistory() { return goBackFromMenuScreen(); }
 function toggleHistoryDetail(rec, rowEl, btn) {
   if (!rec) return;
   const willOpen = state.historyOpenId !== rec.id;
@@ -5535,6 +6121,673 @@ function clearHistorySearch() {
   const clr = byId('btnHistorySearchClear');
   if (clr) clr.classList.add('hidden');
   renderHistory();
+}
+
+/* =========================================================================
+   상단 왼쪽 H 로고 드롭다운 메뉴 + 사업장관리 · 렌트차량 관리 · 영업소 화면
+   - 로고(#btnOpenHistory)를 누르면 그 아래로 메뉴(#logoMenu)가 펼쳐집니다.
+   - 항목(순서): 사업장관리 · 대여기록보관 · 렌트차량 관리 · 영업소 · 로그아웃
+   - 바깥을 누르거나 Escape, 화면을 옮기면 메뉴가 닫힙니다.
+   - 메뉴 화면의 '← 돌아가기'는 메뉴를 열기 전 화면(state.menuBackScreen)으로 돌아갑니다.
+   ========================================================================= */
+let logoMenuOpen = false;
+const MENU_SCREENS = ['business', 'history', 'fleet', 'branches'];
+
+function isMenuScreenName(n) { return MENU_SCREENS.indexOf(n) >= 0; }
+
+function updateLogoMenuAccount() {
+  const el = byId('logoMenuAccountName');
+  if (!el) return;
+  let u = null;
+  try { u = AuthStore.currentUser(); } catch (e) { u = null; }
+  el.textContent = u ? ((u.company || '회사명 없음') + ' / ' + (u.displayId || u.username)) : '—';
+}
+
+function setLogoMenuOpen(open) {
+  logoMenuOpen = !!open;
+  const menu = byId('logoMenu'), btn = byId('btnOpenHistory');
+  if (menu) menu.classList.toggle('hidden', !logoMenuOpen);
+  if (btn) btn.setAttribute('aria-expanded', logoMenuOpen ? 'true' : 'false');
+  if (logoMenuOpen) updateLogoMenuAccount();
+}
+function closeLogoMenu() { if (logoMenuOpen) setLogoMenuOpen(false); }
+function toggleLogoMenu() { setLogoMenuOpen(!logoMenuOpen); }
+
+/* 메뉴를 열기 전 화면을 기억합니다. (메뉴 화면끼리 옮겨 다닐 때는 처음 들어온 화면을 유지) */
+function rememberMenuBackScreen() {
+  if (!isMenuScreenName(state.screen)) state.menuBackScreen = state.screen;
+}
+function openMenuScreen(name) {
+  closeLogoMenu();
+  rememberMenuBackScreen();
+  stopLive();
+  if (name === 'history') { openHistory(); return; }
+  if (name === 'business') { goScreen('business'); return; }
+  if (name === 'fleet') { goScreen('fleet'); return; }
+  if (name === 'branches') { goScreen('branches'); return; }
+}
+async function goBackFromMenuScreen() {
+  const back = state.menuBackScreen;
+  if (back === 'returns') { await openReturnsList(); return; }
+  if (back === 'return') {
+    if (state.currentReturnId && currentReturnRecord()) { goScreen('return'); return; }
+    await openReturnsList();
+    return;
+  }
+  if (back === 'business' || back === 'fleet' || back === 'branches' || back === 'history') { goScreen(back); return; }
+  goScreen(typeof back === 'number' && back >= 1 && back <= 5 ? back : 1);
+}
+/* 상단 상호명((주)한성렌터카) = 차량대여 메인화면(1단계)으로 이동 — 쓰던 입력 내용은 그대로 둔 채 화면만 바꿉니다. */
+function goHomeScreen() {
+  closeLogoMenu();
+  closeCarNumberDropdown();
+  closeFleetPanel();
+  goScreen(1);
+}
+
+/* ---------- 사업장관리 (#screen-business) ---------- */
+function setBusinessStatus(msg, isError) {
+  const el = byId('businessStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  if (el.classList) el.classList.toggle('is-error', !!isError);
+}
+function renderBusinessForm() {
+  let u = null;
+  try { u = AuthStore.currentUser(); } catch (e) { u = null; }
+  if (!u) return;
+  if (byId('bizCompany')) byId('bizCompany').value = u.company || '';
+  if (byId('bizUsername')) byId('bizUsername').value = u.displayId || u.username || '';
+  if (byId('bizPhone')) byId('bizPhone').value = u.phone || '';
+  if (byId('bizFax')) byId('bizFax').value = u.fax || '';
+  if (byId('bizAddress')) byId('bizAddress').value = u.address || '';
+  if (byId('bizNumber')) byId('bizNumber').value = u.businessNumber || '';
+  if (byId('bizRepresentative')) byId('bizRepresentative').value = u.representative || '';
+  if (byId('bizOpenDate')) byId('bizOpenDate').value = u.openDate || '';
+  if (byId('bizType')) byId('bizType').value = u.bizType || '';
+  if (byId('bizOcrNotice')) byId('bizOcrNotice').textContent = '';
+  if (byId('bizOcrError')) { byId('bizOcrError').classList.add('hidden'); byId('bizOcrError').textContent = ''; }
+  setBusinessStatus('', false);
+}
+function saveBusinessForm() {
+  const company = val('bizCompany');
+  if (!company) {
+    setBusinessStatus('회사명 / 지점명을 입력해 주세요.', true);
+    toast('회사명 / 지점명을 입력해 주세요.', 2600);
+    const el = byId('bizCompany');
+    if (el && el.focus) { try { el.focus(); } catch (e) { /* ignore */ } }
+    return;
+  }
+  const res = AuthStore.updateProfile({
+    company: company, phone: val('bizPhone'), fax: val('bizFax'),
+    address: val('bizAddress'), businessNumber: val('bizNumber'),
+    representative: val('bizRepresentative'), openDate: val('bizOpenDate'), bizType: val('bizType')
+  });
+  if (!res || !res.ok) {
+    const msg = (res && res.error) || '사업장 정보를 저장하지 못했습니다.';
+    setBusinessStatus(msg, true); toast(msg, 3000); return;
+  }
+  const u = res.account || AuthStore.currentUser();
+  updateAccountSummaryUI(u);
+  updateLogoMenuAccount();
+  renderBusinessForm();
+  renderSummary();          // 5단계 최종 확인의 계약서 상호 즉시 갱신
+  refreshFillPreview();     // 5단계 엑셀 미리보기 갱신
+  refreshContractSendUI();  // 5단계 손님 문자 안내 문구 즉시 갱신
+  refreshReturnSendUI();    // 차량반납 화면 문자 안내 문구 즉시 갱신
+  setBusinessStatus('사업장 정보를 저장했습니다. 계약서 상호 · 계약서 사진 · 문자 안내에 바로 반영됩니다.', false);
+  toast('사업장 정보를 저장했습니다.', 2600);
+}
+
+/* ---------- 렌트차량 관리 (#screen-fleet) — 3단계 보유 차량(hs_rental_fleet_v2_${account.id})과 같은 목록 ---------- */
+function setFleetManageStatus(msg, isError) {
+  const el = byId('fleetManageStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  if (el.classList) el.classList.toggle('is-error', !!isError);
+}
+function renderFleetManage() {
+  const listEl = byId('fleetManageList');
+  const title = byId('fleetManageTitle');
+  const all = fleetLoad();
+  if (title) title.textContent = '렌트차량 관리 (' + all.length + '대)';
+  if (listEl) {
+    const q = String(state.fleetManageQuery || '').trim();
+    const rows = q ? fleetFilterRows(q) : all;
+    if (!all.length) {
+      listEl.innerHTML = '<div class="hint">아직 저장된 렌트차량이 없습니다. 위에서 차량번호와 차종을 입력해 <b>차량 추가/저장</b>을 누르면 이 목록에 쌓입니다.</div>';
+    } else if (!rows.length) {
+      listEl.innerHTML = '<div class="hint">🔎 \u201c' + esc(q) + '\u201d에 맞는 렌트차량이 없습니다.</div>';
+    } else {
+      listEl.innerHTML = rows.map(function (x) {
+        const open = state.fleetDetailPlate === x.plate;
+        return '<div class="fleet-row' + (open ? ' is-open' : '') + '" data-plate="' + esc(x.plate) + '">' +
+          '<button type="button" class="fleet-row-open" data-action="fleet-open-detail" data-plate="' + esc(x.plate) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+            '<span class="fleet-row-name"><b>' + esc(x.plate) + '</b> · ' + esc(x.model || '차종 미입력') + '</span>' +
+            '<span class="fleet-row-more">' + (open ? '정보 닫기 ▾' : '차량 정보 ▸') + '</span>' +
+          '</button>' +
+          '<button type="button" class="btn btn-danger btn-mini fleet-del" data-action="fleet-manage-remove" data-plate="' + esc(x.plate) + '">삭제</button>' +
+          '</div>';
+      }).join('');
+    }
+  }
+  renderFleetDetail();
+}
+function addFleetFromManage() {
+  const res = fleetUpsert(val('m-fleetPlate'), val('m-fleetModel'));
+  if (!res.ok) { setFleetManageStatus(res.error, true); toast(res.error, 2600); return; }
+  if (byId('m-fleetPlate')) byId('m-fleetPlate').value = '';
+  if (byId('m-fleetModel')) byId('m-fleetModel').value = '';
+  if (byId('fleetOcrNotice')) byId('fleetOcrNotice').textContent = '';
+  renderFleetUI();   // 3단계 보유 차량 목록·건수·드롭다운 + 렌트차량 관리 화면 함께 갱신
+  const msg = (res.updated ? '기존 차량의 차종을 바꿨습니다: ' : '렌트차량에 추가했습니다: ') + res.plate + ' · ' + (res.model || '차종 미입력');
+  setFleetManageStatus(msg, false);
+  toast(msg, 2600);
+}
+
+/* ---------- 렌트차량 관리: 차량 한 대 정보 보기 · 수정 (#fleetDetail) ---------- */
+function setFleetDetailStatus(msg, isError) {
+  const el = byId('fleetDetailStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  if (el.classList) el.classList.toggle('is-error', !!isError);
+}
+function renderFleetDetail() {
+  const card = byId('fleetDetail');
+  if (!card) return;
+  const item = state.fleetDetailPlate ? fleetFind(state.fleetDetailPlate) : null;
+  if (!item) {
+    card.classList.add('hidden');
+    state.fleetDetailPlate = null;
+    state.fleetDetailEditing = false;
+    return;
+  }
+  card.classList.remove('hidden');
+  if (byId('fleetDetailTitle')) byId('fleetDetailTitle').textContent = item.plate + ' · ' + (item.model || '차종 미입력');
+  const editing = !!state.fleetDetailEditing;
+  const view = byId('fleetDetailView'), form = byId('fleetDetailForm'), editBtn = byId('btnFleetDetailEdit');
+  if (view) {
+    view.innerHTML = '<dl class="fleet-detail-list">' + FLEET_DETAIL_FIELDS.map(function (f) {
+      const v = item[f.key];
+      const has = v != null && String(v).trim() !== '';
+      return '<div class="fleet-detail-row' + (has ? '' : ' is-empty') + '" data-field="' + f.key + '"><dt>' + esc(f.label) + '</dt><dd>' +
+        (has ? esc(v) : '<span class="badge-missing">미입력</span>') + '</dd></div>';
+    }).join('') + '</dl>';
+    view.classList.toggle('hidden', editing);
+  }
+  if (form) form.classList.toggle('hidden', !editing);
+  if (editBtn) editBtn.classList.toggle('hidden', editing);
+  if (editing) {
+    if (byId('fd-age')) byId('fd-age').value = item.age || '';
+    if (byId('fd-fuel')) byId('fd-fuel').value = item.fuel || '';
+    if (byId('fd-gear')) byId('fd-gear').value = item.gear || '';
+    if (byId('fd-displacement')) byId('fd-displacement').value = item.displacement || '';
+    if (byId('fd-color')) byId('fd-color').value = item.color || '';
+    if (byId('fd-inspectionDate')) byId('fd-inspectionDate').value = item.inspectionDate || '';
+  }
+}
+function openFleetDetail(plate) {
+  const p = fleetNormalizePlate(plate);
+  if (state.fleetDetailPlate === p) {
+    // 같은 차량을 다시 누르면 정보 닫기
+    state.fleetDetailPlate = null;
+    state.fleetDetailEditing = false;
+    setFleetDetailStatus('', false);
+    renderFleetManage();
+    return;
+  }
+  state.fleetDetailPlate = p;
+  state.fleetDetailEditing = false;
+  setFleetDetailStatus('', false);
+  renderFleetManage();
+  const card = byId('fleetDetail');
+  if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ } }
+}
+function startFleetDetailEdit() {
+  if (!state.fleetDetailPlate) return;
+  state.fleetDetailEditing = true;
+  setFleetDetailStatus('', false);
+  renderFleetDetail();
+  const el = byId('fd-age');
+  if (el && el.focus) { try { el.focus(); } catch (e) { /* ignore */ } }
+}
+function cancelFleetDetailEdit() {
+  state.fleetDetailEditing = false;
+  setFleetDetailStatus('', false);
+  renderFleetDetail();
+}
+function saveFleetDetail() {
+  const plate = state.fleetDetailPlate;
+  if (!plate) return;
+  const res = fleetUpdateDetails(plate, {
+    age: val('fd-age'), fuel: val('fd-fuel'), gear: val('fd-gear'),
+    displacement: val('fd-displacement'), color: val('fd-color'), inspectionDate: val('fd-inspectionDate')
+  });
+  if (!res.ok) {
+    const msg = res.error || '차량 정보를 저장하지 못했습니다.';
+    setFleetDetailStatus(msg, true); toast(msg, 2600); return;
+  }
+  state.fleetDetailEditing = false;
+  renderFleetUI();   // 목록 · 3단계 · 차량 정보 함께 갱신
+  setFleetDetailStatus('차량 정보를 저장했습니다.', false);
+  toast('차량 정보를 저장했습니다.', 2400);
+}
+
+/* ---------- 등록증 사진 OCR (사업자등록증 · 자동차등록증, 기기 안에서만) ---------- */
+const regOcrState = { biz: { sourceCanvas: null, busy: false }, fleet: { sourceCanvas: null, busy: false } };
+
+function setRegOcrUI(prefix, text, pct) {
+  if (byId(prefix + 'OcrStatus')) byId(prefix + 'OcrStatus').textContent = text;
+  if (byId(prefix + 'OcrPct')) byId(prefix + 'OcrPct').textContent = pct + '%';
+  if (byId(prefix + 'OcrBar')) byId(prefix + 'OcrBar').style.width = pct + '%';
+}
+function drawRegPreview(prefix, sourceCanvas) {
+  const cv = byId(prefix + 'PreviewCanvas');
+  if (!cv) return;
+  try {
+    cv.width = sourceCanvas.width;
+    cv.height = sourceCanvas.height;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(sourceCanvas, 0, 0);
+  } catch (e) { /* 미리보기는 실패해도 인식은 계속 */ }
+}
+async function handleRegPhoto(prefix, file) {
+  if (!file) return;
+  const st = regOcrState[prefix];
+  if (!st) return;
+  if (byId(prefix + 'OcrWrap')) byId(prefix + 'OcrWrap').classList.remove('hidden');
+  const errBox = byId(prefix + 'OcrError');
+  if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+  const notice = byId(prefix + 'OcrNotice');
+  if (notice) notice.textContent = '사진을 준비하는 중...';
+  setRegOcrUI(prefix, '사진 준비 중...', 0);
+  try {
+    const src = await loadImageToCanvas(file);
+    st.sourceCanvas = src;
+    drawRegPreview(prefix, src);
+    if (byId(prefix + 'BtnOcrRetry')) byId(prefix + 'BtnOcrRetry').classList.remove('hidden');
+    await runRegOcr(prefix);
+  } catch (err) {
+    if (notice) notice.textContent = '사진을 열지 못했습니다. 다른 사진으로 다시 시도하거나 아래 입력칸에 직접 입력해 주세요.';
+    if (errBox) {
+      errBox.textContent = '사진을 열지 못했습니다: ' + (err && err.message ? err.message : err);
+      errBox.classList.remove('hidden');
+    }
+  }
+}
+async function runRegOcr(prefix) {
+  const st = regOcrState[prefix];
+  if (!st || !st.sourceCanvas) { toast('먼저 사진을 촬영하거나 선택해 주세요.'); return; }
+  if (st.busy) return;
+  st.busy = true;
+  if (byId(prefix + 'OcrWrap')) byId(prefix + 'OcrWrap').classList.remove('hidden');
+  const errBox = byId(prefix + 'OcrError');
+  if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+  const notice = byId(prefix + 'OcrNotice');
+  if (notice) notice.textContent = '기기 안에서 글자를 인식하는 중입니다...';
+  setRegOcrUI(prefix, '글자 인식 준비 중...', 0);
+  try {
+    const safeText = await recognizeCanvas(st.sourceCanvas, 6, function (m) {
+      const mapped = mapTessProgress(m);
+      setRegOcrUI(prefix, mapped.text, mapped.pct);
+    });
+    setRegOcrUI(prefix, '인식 완료! 아래 입력칸에서 확인·수정한 뒤 저장하세요.', 100);
+    if (prefix === 'biz') applyBusinessRegOcr(safeText);
+    else applyFleetRegOcr(safeText);
+  } catch (err) {
+    console.error(err);
+    if (errBox) {
+      errBox.textContent = '글자 인식에 실패했습니다: ' + (err && err.message ? err.message : err) + '\n• 인터넷 연결을 확인해 주세요 (인식 엔진은 처음 한 번만 내려받습니다).\n• 계속 안 되면 아래 입력칸에 직접 입력해 주세요.';
+      errBox.classList.remove('hidden');
+    }
+    if (notice) notice.textContent = '자동 인식에 실패했습니다. 아래 입력칸에 직접 입력해 주세요.';
+  } finally {
+    st.busy = false;
+  }
+}
+function applyBusinessRegOcr(safeText) {
+  const parsed = parseBusinessReg(safeText || '');
+  let filled = 0;
+  function fill(id, value) {
+    if (!value) return;
+    const el = byId(id);
+    if (!el) return;
+    el.value = value;
+    filled++;
+  }
+  fill('bizCompany', parsed.company);
+  fill('bizNumber', parsed.bizNumber);
+  fill('bizRepresentative', parsed.representative);
+  fill('bizAddress', parsed.address);
+  fill('bizOpenDate', parsed.openDate);
+  fill('bizType', parsed.bizType);
+  const notice = byId('bizOcrNotice');
+  if (notice) {
+    notice.innerHTML = filled
+      ? '<span class="chip chip-ok">사업자등록증에서 ' + filled + '개 항목을 읽었습니다</span> 아래 입력칸에서 <b>확인·수정</b>한 뒤 <b>저장</b>을 눌러 주세요. 인식 결과는 아직 저장되지 않았습니다.'
+      : '<span class="chip chip-miss">사업자등록증 정보를 찾지 못했습니다</span> 사진이 흐리거나 기울었을 수 있습니다. 다시 촬영하거나 아래 입력칸에 직접 입력해 주세요.';
+  }
+  toast(filled ? '사업자등록증에서 ' + filled + '개 항목을 읽었습니다. 확인·수정 후 저장하세요.' : '사업자등록증 정보를 찾지 못했습니다. 직접 입력해 주세요.', 3200);
+}
+function applyFleetRegOcr(safeText) {
+  const parsed = parseVehicleReg(safeText || '');
+  let filled = 0;
+  if (parsed.plate && byId('m-fleetPlate')) { byId('m-fleetPlate').value = parsed.plate; filled++; }
+  if (parsed.model && byId('m-fleetModel')) { byId('m-fleetModel').value = parsed.model; filled++; }
+  const notice = byId('fleetOcrNotice');
+  if (notice) {
+    notice.innerHTML = filled
+      ? '<span class="chip chip-ok">자동차등록증에서 ' + filled + '개 항목을 읽었습니다</span> 아래 입력칸에서 <b>확인·수정</b>한 뒤 <b>차량 추가/저장</b>을 눌러 주세요.'
+      : '<span class="chip chip-miss">자동차등록증 정보를 찾지 못했습니다</span> 사진이 흐리거나 기울었을 수 있습니다. 다시 촬영하거나 아래 입력칸에 직접 입력해 주세요.';
+  }
+  toast(filled ? '자동차등록증에서 ' + filled + '개 항목을 읽었습니다. 확인 후 차량 추가/저장을 누르세요.' : '자동차등록증 정보를 찾지 못했습니다. 직접 입력해 주세요.', 3200);
+}
+
+/* ---------- 영업소 (#screen-branches) — 계정별 hs_rental_branches_v1_${account.id} ---------- */
+const BRANCH_KEY_PREFIX = 'hs_rental_branches_v1_';
+let branchCache = null;
+let branchCacheKey = '';
+
+function branchKey() {
+  const u = (typeof AuthStore !== 'undefined' && AuthStore) ? AuthStore.currentUser() : null;
+  return BRANCH_KEY_PREFIX + (u ? u.id : 'guest');
+}
+function branchMakeId() { return 'br_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+function branchNormText(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' '); }
+function branchNormalizeRow(x) {
+  if (!x || typeof x !== 'object') return null;
+  const name = branchNormText(x.name);
+  if (!name) return null;
+  return { id: String(x.id || branchMakeId()), name: name, representative: branchNormText(x.representative), phone: branchNormText(x.phone), fax: branchNormText(x.fax), address: branchNormText(x.address), isDefault: !!x.isDefault };
+}
+/* 저장된 목록을 읽습니다. 아직 한 번도 저장한 적이 없으면 null (아래에서 계정 정보로 기본 영업소를 심습니다) */
+function branchReadStorage() {
+  const key = branchKey();
+  if (branchCache && branchCacheKey === key) return branchCache;
+  let raw = null;
+  try { raw = localStorage.getItem(key); } catch (e) { raw = null; }
+  if (raw === null || raw === undefined) { branchCache = null; branchCacheKey = key; return null; }
+  let rows = [];
+  try { const arr = JSON.parse(raw); if (Array.isArray(arr)) rows = arr.map(branchNormalizeRow).filter(Boolean); } catch (e) { rows = []; }
+  branchCache = rows;
+  branchCacheKey = key;
+  return branchCache;
+}
+function branchPersist(rows) {
+  const key = branchKey();
+  branchCache = rows;
+  branchCacheKey = key;
+  try { localStorage.setItem(key, JSON.stringify(rows)); } catch (e) { /* 저장소가 막혀 있으면 이번 사용 동안만 메모리 보관 */ }
+}
+function branchSeedFromAccount() {
+  let u = null;
+  try { u = AuthStore.currentUser(); } catch (e) { u = null; }
+  return [{
+    id: branchMakeId(),
+    name: companyNameOf(u && u.company),
+    representative: branchNormText(u && u.representative),
+    phone: companyPhoneOf(u && u.phone),
+    fax: companyFaxOf(u && u.fax),
+    address: branchNormText(u && u.address),
+    isDefault: true
+  }];
+}
+/* 영업소 화면을 처음 열 때(저장된 적 없음) 로그인한 계정의 회사 정보로 기본 영업소 하나를 만들어 둡니다. */
+function branchEnsureSeeded() {
+  const rows = branchReadStorage();
+  if (rows !== null) return rows;
+  const seeded = branchSeedFromAccount();
+  branchPersist(seeded);
+  return seeded;
+}
+function branchCloneRows() {
+  return branchEnsureSeeded().map(function (r) { return Object.assign({}, r); });
+}
+function branchEnsureOneDefault(rows) {
+  if (rows.length && !rows.some(function (r) { return r.isDefault; })) rows[0].isDefault = true;
+  return rows;
+}
+function branchAdd(input) {
+  const o = input || {};
+  const name = branchNormText(o.name);
+  if (!name) return { ok: false, error: '영업소명을 입력해 주세요.' };
+  const rows = branchCloneRows();
+  const row = {
+    id: branchMakeId(), name: name, representative: branchNormText(o.representative), phone: branchNormText(o.phone), fax: branchNormText(o.fax),
+    address: branchNormText(o.address), isDefault: !!o.isDefault || rows.length === 0
+  };
+  if (row.isDefault) rows.forEach(function (r) { r.isDefault = false; });
+  rows.push(row);
+  branchPersist(rows);
+  return { ok: true, branch: row, rows: rows };
+}
+function branchUpdate(id, patch) {
+  const o = patch || {};
+  const rows = branchCloneRows();
+  const i = rows.findIndex(function (r) { return r.id === id; });
+  if (i < 0) return { ok: false, error: '영업소를 찾을 수 없어요.' };
+  const name = branchNormText(o.name !== undefined ? o.name : rows[i].name);
+  if (!name) return { ok: false, error: '영업소명을 입력해 주세요.' };
+  rows[i] = {
+    id: rows[i].id, name: name,
+    representative: branchNormText(o.representative !== undefined ? o.representative : rows[i].representative),
+    phone: branchNormText(o.phone !== undefined ? o.phone : rows[i].phone),
+    fax: branchNormText(o.fax !== undefined ? o.fax : rows[i].fax),
+    address: branchNormText(o.address !== undefined ? o.address : rows[i].address),
+    isDefault: o.isDefault !== undefined ? !!o.isDefault : rows[i].isDefault
+  };
+  if (rows[i].isDefault) rows.forEach(function (r) { if (r.id !== id) r.isDefault = false; });
+  branchEnsureOneDefault(rows);
+  branchPersist(rows);
+  return { ok: true, rows: rows };
+}
+function branchRemove(id) {
+  const before = branchEnsureSeeded();
+  const target = before.find(function (r) { return r.id === id; });
+  let rows = branchCloneRows().filter(function (r) { return r.id !== id; });
+  if (target && target.isDefault && rows.length) rows.forEach(function (r, j) { r.isDefault = j === 0; });
+  branchEnsureOneDefault(rows);
+  branchPersist(rows);
+  return rows;
+}
+function branchSetDefault(id) {
+  const rows = branchCloneRows();
+  if (!rows.some(function (r) { return r.id === id; })) return { ok: false, rows: rows };
+  rows.forEach(function (r) { r.isDefault = r.id === id; });
+  branchPersist(rows);
+  return { ok: true, rows: rows };
+}
+function resetBranchesForAccountChange() {
+  branchCache = null;
+  branchCacheKey = '';
+  state.editingBranchId = null;
+}
+function setBranchStatus(msg, isError) {
+  const el = byId('branchStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  if (el.classList) el.classList.toggle('is-error', !!isError);
+}
+function renderBranches() {
+  const listEl = byId('branchList');
+  const title = byId('branchTitle');
+  const rows = branchEnsureSeeded();
+  if (title) title.textContent = '영업소 (' + rows.length + '곳)';
+  if (!listEl) return;
+  if (!rows.length) {
+    listEl.innerHTML = '<div class="hint">등록된 영업소가 없습니다. 위에서 영업소를 추가해 보세요.</div>';
+    return;
+  }
+  listEl.innerHTML = rows.map(function (r) {
+    if (state.editingBranchId === r.id) {
+      return '<div class="branch-row editing" data-id="' + esc(r.id) + '">' +
+        '<div class="branch-edit-form" style="margin-top:0;padding-top:0;border-top:none">' +
+        '<div class="field"><label for="branchEditName">영업소명</label><input id="branchEditName" type="text" value="' + esc(r.name) + '"></div>' +
+        '<div class="field"><label for="branchEditRepresentative">대표자 이름</label><input id="branchEditRepresentative" type="text" value="' + esc(r.representative) + '"></div>' +
+        '<div class="field-grid-2">' +
+          '<div class="field"><label for="branchEditPhone">전화번호</label><input id="branchEditPhone" type="tel" value="' + esc(r.phone) + '"></div>' +
+          '<div class="field"><label for="branchEditFax">팩스번호</label><input id="branchEditFax" type="tel" value="' + esc(r.fax) + '"></div>' +
+        '</div>' +
+        '<div class="field"><label for="branchEditAddress">주소</label><input id="branchEditAddress" type="text" value="' + esc(r.address) + '"></div>' +
+        '<label class="check"><input type="checkbox" id="branchEditDefault"' + (r.isDefault ? ' checked' : '') + '> 기본 영업소로 지정</label>' +
+        '<div class="branch-actions">' +
+          '<button type="button" class="btn btn-primary btn-mini" data-action="branch-edit-save" data-id="' + esc(r.id) + '">저장</button>' +
+          '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-edit-cancel">취소</button>' +
+        '</div>' +
+        '</div></div>';
+    }
+    const meta = [];
+    if (r.representative) meta.push('대표 ' + esc(r.representative));
+    if (r.fax) meta.push('팩스 ' + esc(r.fax));
+    if (r.address) meta.push('주소 ' + esc(r.address));
+    const telDigits = digitsOnly(r.phone);
+    const phoneHtml = telDigits
+      ? '<a href="tel:' + esc(telDigits) + '" class="branch-tel-link" aria-label="' + esc(r.name) + ' 전화 걸기 ' + esc(r.phone) + '">📞 ' + esc(r.phone) + '</a>'
+      : '<span class="branch-tel-none">전화번호 미입력</span>';
+    return '<div class="branch-row' + (r.isDefault ? ' is-default' : '') + '" data-id="' + esc(r.id) + '">' +
+      '<div class="branch-row-head"><b class="branch-name">' + esc(r.name) + '</b>' +
+        (r.isDefault ? '<span class="branch-default-badge">기본 영업소</span>' : '') + '</div>' +
+      '<div class="branch-phone-row">' + phoneHtml + '</div>' +
+      '<div class="branch-meta">' + (meta.length ? meta.join(' · ') : '대표·팩스·주소 미입력') + '</div>' +
+      '<div class="branch-actions">' +
+        (r.isDefault ? '' : '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-set-default" data-id="' + esc(r.id) + '">기본 영업소로</button>') +
+        '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-edit" data-id="' + esc(r.id) + '">수정</button>' +
+        '<button type="button" class="btn btn-danger btn-mini" data-action="branch-delete" data-id="' + esc(r.id) + '">삭제</button>' +
+      '</div></div>';
+  }).join('');
+}
+function addBranchFromForm() {
+  const res = branchAdd({ name: val('brName'), representative: val('brRepresentative'), phone: val('brPhone'), fax: val('brFax'), address: val('brAddress'), isDefault: !!(byId('brDefault') && byId('brDefault').checked) });
+  if (!res.ok) { setBranchStatus(res.error, true); toast(res.error, 2600); return; }
+  ['brName', 'brRepresentative', 'brPhone', 'brFax', 'brAddress'].forEach(function (id) { const el = byId(id); if (el) el.value = ''; });
+  if (byId('brDefault')) byId('brDefault').checked = false;
+  renderBranches();
+  const msg = '영업소를 저장했습니다: ' + res.branch.name;
+  setBranchStatus(msg, false);
+  toast(msg, 2400);
+}
+
+/* 로고 메뉴 · 새 화면들의 버튼/입력 연결 */
+function initMenuSystem() {
+  const btn = byId('btnOpenHistory');
+  if (btn) btn.addEventListener('click', function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    toggleLogoMenu();
+  });
+  const menuActions = { menuBusiness: 'business', menuHistory: 'history', menuFleet: 'fleet', menuBranches: 'branches' };
+  Object.keys(menuActions).forEach(function (id) {
+    const el = byId(id);
+    if (el) el.addEventListener('click', function () { openMenuScreen(menuActions[id]); });
+  });
+  if (byId('menuLogout')) byId('menuLogout').addEventListener('click', function () {
+    closeLogoMenu();
+    logoutToAuthGate();
+  });
+  if (byId('btnGoHome')) byId('btnGoHome').addEventListener('click', goHomeScreen);
+  document.addEventListener('click', function (e) {
+    if (!logoMenuOpen) return;
+    const t = e.target;
+    if (t && t.closest && (t.closest('#logoMenu') || t.closest('#btnOpenHistory'))) return;
+    closeLogoMenu();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && logoMenuOpen) {
+      closeLogoMenu();
+      const b = byId('btnOpenHistory');
+      if (b && b.focus) { try { b.focus(); } catch (err) { /* ignore */ } }
+    }
+  });
+
+  /* 사업장관리 */
+  if (byId('btnBusinessBack')) byId('btnBusinessBack').addEventListener('click', goBackFromMenuScreen);
+  if (byId('btnBusinessSave')) byId('btnBusinessSave').addEventListener('click', saveBusinessForm);
+  [['bizBtnCamera', 'bizCameraInput'], ['bizBtnAlbum', 'bizAlbumInput']].forEach(function (pair) {
+    const b = byId(pair[0]), inp = byId(pair[1]);
+    if (b && inp) b.addEventListener('click', function () { inp.click(); });
+    if (inp) inp.addEventListener('change', function () { const f = this.files && this.files[0]; handleRegPhoto('biz', f); this.value = ''; });
+  });
+  if (byId('bizBtnOcrRetry')) byId('bizBtnOcrRetry').addEventListener('click', function () { runRegOcr('biz'); });
+
+  /* 렌트차량 관리 */
+  if (byId('btnFleetManageBack')) byId('btnFleetManageBack').addEventListener('click', goBackFromMenuScreen);
+  if (byId('btnFleetManageAdd')) byId('btnFleetManageAdd').addEventListener('click', addFleetFromManage);
+  ['m-fleetPlate', 'm-fleetModel'].forEach(function (id) {
+    const el = byId(id);
+    if (el) el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addFleetFromManage(); } });
+  });
+  [['fleetBtnCamera', 'fleetCameraInput'], ['fleetBtnAlbum', 'fleetAlbumInput']].forEach(function (pair) {
+    const b = byId(pair[0]), inp = byId(pair[1]);
+    if (b && inp) b.addEventListener('click', function () { inp.click(); });
+    if (inp) inp.addEventListener('change', function () { const f = this.files && this.files[0]; handleRegPhoto('fleet', f); this.value = ''; });
+  });
+  if (byId('fleetBtnOcrRetry')) byId('fleetBtnOcrRetry').addEventListener('click', function () { runRegOcr('fleet'); });
+  const fleetSearch = byId('fleetManageSearch');
+  if (fleetSearch) fleetSearch.addEventListener('input', function () { state.fleetManageQuery = this.value || ''; renderFleetManage(); });
+  const fleetList = byId('fleetManageList');
+  if (fleetList) fleetList.addEventListener('click', function (e) {
+    const openBtn = e.target && e.target.closest ? e.target.closest('[data-action="fleet-open-detail"]') : null;
+    if (openBtn) { openFleetDetail(openBtn.getAttribute('data-plate')); return; }
+    const del = e.target && e.target.closest ? e.target.closest('[data-action="fleet-manage-remove"]') : null;
+    if (!del) return;
+    const plate = del.getAttribute('data-plate');
+    fleetRemove(plate);
+    if (state.fleetDetailPlate === fleetNormalizePlate(plate)) { state.fleetDetailPlate = null; state.fleetDetailEditing = false; }
+    renderFleetUI();
+    const msg = '렌트차량에서 삭제했습니다: ' + plate;
+    setFleetManageStatus(msg, false);
+    toast(plate + ' 차량을 렌트차량에서 삭제했습니다.', 2400);
+  });
+  if (byId('btnFleetDetailEdit')) byId('btnFleetDetailEdit').addEventListener('click', startFleetDetailEdit);
+  if (byId('btnFleetDetailCancel')) byId('btnFleetDetailCancel').addEventListener('click', cancelFleetDetailEdit);
+  if (byId('btnFleetDetailSave')) byId('btnFleetDetailSave').addEventListener('click', saveFleetDetail);
+
+  /* 영업소 */
+  if (byId('btnBranchesBack')) byId('btnBranchesBack').addEventListener('click', goBackFromMenuScreen);
+  if (byId('btnBranchAdd')) byId('btnBranchAdd').addEventListener('click', addBranchFromForm);
+  ['brName', 'brRepresentative', 'brPhone', 'brFax', 'brAddress'].forEach(function (id) {
+    const el = byId(id);
+    if (el) el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addBranchFromForm(); } });
+  });
+  const branchList = byId('branchList');
+  if (branchList) branchList.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!b) return;
+    const act = b.getAttribute('data-action');
+    const id = b.getAttribute('data-id') || '';
+    if (act === 'branch-set-default') {
+      const res = branchSetDefault(id);
+      renderBranches();
+      if (res.ok) { setBranchStatus('기본 영업소로 지정했습니다.', false); toast('기본 영업소로 지정했습니다.', 2200); }
+    } else if (act === 'branch-edit') {
+      state.editingBranchId = id;
+      renderBranches();
+      const el = byId('branchEditName');
+      if (el && el.focus) { try { el.focus(); } catch (err) { /* ignore */ } }
+    } else if (act === 'branch-edit-cancel') {
+      state.editingBranchId = null;
+      renderBranches();
+    } else if (act === 'branch-edit-save') {
+      const res = branchUpdate(id, {
+        name: val('branchEditName'), representative: val('branchEditRepresentative'), phone: val('branchEditPhone'), fax: val('branchEditFax'),
+        address: val('branchEditAddress'), isDefault: !!(byId('branchEditDefault') && byId('branchEditDefault').checked)
+      });
+      if (!res.ok) { setBranchStatus(res.error, true); toast(res.error, 2600); return; }
+      state.editingBranchId = null;
+      renderBranches();
+      setBranchStatus('영업소 정보를 수정했습니다.', false);
+      toast('영업소 정보를 수정했습니다.', 2400);
+    } else if (act === 'branch-delete') {
+      const rows = branchEnsureSeeded();
+      const target = rows.find(function (r) { return r.id === id; });
+      const nm = target ? target.name : '영업소';
+      if (!window.confirm('영업소 "' + nm + '"을(를) 삭제할까요?')) return;
+      branchRemove(id);
+      if (state.editingBranchId === id) state.editingBranchId = null;
+      renderBranches();
+      setBranchStatus('영업소를 삭제했습니다: ' + nm, false);
+      toast(nm + ' 영업소를 삭제했습니다.', 2400);
+    }
+  });
 }
 
 /* ---------- 차량 반납 입력 화면 ---------- */
@@ -6562,8 +7815,11 @@ async function completeSignIn(user) {
   try { await migrateLegacyContracts(user.id); } catch (e) { /* ignore */ }
   if (typeof document === 'undefined' || !document || !byId('appMain')) return;   // 창이 닫힌 뒤에는 아무것도 하지 않음
   resetFleetForAccountChange();
+  state.menuBackScreen = 1;
+  closeLogoMenu();
   applyAuthGate(true);
   updateAccountSummaryUI(user);
+  updateLogoMenuAccount();
   await refreshReturnBadge();
   renderReturnsList();
   state.maxVisited = 1;
@@ -6576,6 +7832,10 @@ function showAuthGate() {
   const lp = byId('authLoginPw'); if (lp) { lp.value = ''; lp.type = 'password'; }
   const sp = byId('authSignupPw'); if (sp) { sp.value = ''; sp.type = 'password'; }
   const sp2 = byId('authSignupPw2'); if (sp2) sp2.value = '';
+  /* 로그아웃 후 다음 계정이 가입할 때 이전 계정이 입력해 둔 값이 남지 않게 비웁니다. */
+  ['authLoginId', 'authSignupCompany', 'authSignupId', 'authSignupPhone', 'authSignupFax'].forEach(function (id) {
+    const el = byId(id); if (el) el.value = '';
+  });
   ['authLoginPwToggle', 'authSignupPwToggle'].forEach(function (id) {
     const b = byId(id);
     if (b) { b.textContent = '👁'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', '비밀번호 보기'); }
@@ -6651,12 +7911,18 @@ async function onAuthSignupSubmit(e) {
 }
 
 function logoutToAuthGate() {
+  closeLogoMenu();
   AuthStore.logout();
   resetAll(true);           // 이전 계정의 입력칸·사진·서명을 메모리에서 지움
   state.savedContracts = [];
   state.lastSavedId = null;
   state.historyOpenId = null;
   state.currentReturnId = null;
+  state.menuBackScreen = 1;
+  state.fleetManageQuery = '';
+  state.editingBranchId = null;
+  updateAccountSummaryUI(null);
+  updateLogoMenuAccount();
   const badge = byId('returnCountBadge');
   if (badge) badge.textContent = '(0)';
   resetFleetForAccountChange();
@@ -6782,8 +8048,10 @@ function init() {
   byId('btnReturnSaveSticky').addEventListener('click', doReturnSave);
   byId('returnResult').addEventListener('click', onReturnResultClick);
 
-  /* 대여 기록 보관함 (상단 왼쪽 H 로고 클릭 · 상태 필터 · 통합 검색 · 상세 펼침) */
-  byId('btnOpenHistory').addEventListener('click', openHistory);
+  /* 상단 왼쪽 H 로고 드롭다운 메뉴 + 사업장관리 · 렌트차량 관리 · 영업소 화면 */
+  initMenuSystem();
+
+  /* 대여 기록 보관함 (상단 로고 → 대여기록보관 · 상태 필터 · 통합 검색 · 상세 펼침) */
   byId('btnHistoryBack').addEventListener('click', goBackFromHistory);
   byId('historyList').addEventListener('click', onHistoryListClick);
   $$('#screen-history .history-filter').forEach(function (b) {
