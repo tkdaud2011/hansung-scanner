@@ -1464,7 +1464,6 @@ body.auth-locked { padding-bottom: 0; }
   <section id="screen-business" class="screen" aria-label="사업장관리">
     <div class="card">
       <h2><span class="badge">기본</span> 사업자 정보</h2>
-      <p class="hint" style="margin:0 0 12px">로그인한 계정의 사업장 정보를 바꿀 수 있습니다. <b>저장</b>을 누르면 5단계 최종 확인 · 계약서 사진(PNG) 머리글 · 손님께 보내는 문자 안내에 바로 반영됩니다. 아래 <b>사업자등록증 등록</b>(카메라)이나 <b>앨범에서 불러오기</b>로 사진을 올리면 기기 안에서 글자를 인식해 이 칸들을 채워 줍니다. <b>인식 결과는 참고용</b>이니 저장 전에 꼭 확인·수정하세요. (외부 서버 전송 없음)</p>
       <div class="field">
         <label for="bizCompany">회사명 / 지점명 (상호·법인명) <span class="auth-req">필수</span></label>
         <input id="bizCompany" type="text" autocomplete="organization" placeholder="예: (주)한성렌터카 우주항공 예약소">
@@ -1532,7 +1531,6 @@ body.auth-locked { padding-bottom: 0; }
         <h2 class="menu-screen-title" id="fleetManageTitle">렌트차량 관리 (0대)</h2>
         <button type="button" id="btnFleetManageBack" class="btn btn-secondary btn-mini menu-back-btn">← 돌아가기</button>
       </div>
-      <p class="hint" style="margin-top:0">3단계 <b>대여 렌터카 차량번호(E11)</b>를 누르면 펼쳐지는 보유 렌터카 목록과 <b>같은 목록</b>입니다. 여기서 추가·수정·삭제한 내용은 3단계와 바로 함께 바뀝니다.</p>
     </div>
 
     <div class="card">
@@ -4498,6 +4496,12 @@ function goScreen(n) {
   state.screen = n;
   if (n > state.maxVisited) state.maxVisited = n;
   $$('.screen').forEach(function (s) { s.classList.toggle('active', s.id === 'screen-' + n); });
+  /* 1~5단계(메인 대여 흐름)에서만 단계 스텝퍼 바를 보여 줍니다. 메뉴·기록·반납 화면에서는 숨김 */
+  const stepperEl = document.querySelector('.stepper');
+  if (stepperEl) {
+    const isStage = typeof n === 'number' ? (n >= 1 && n <= 5) : /^[1-5]$/.test(String(n));
+    stepperEl.classList.toggle('hidden', !isStage);
+  }
   $$('.step').forEach(function (b) {
     const step = Number(b.getAttribute('data-step'));
     b.classList.toggle('active', step === n);
