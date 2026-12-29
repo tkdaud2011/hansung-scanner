@@ -717,16 +717,63 @@ body.auth-locked { padding-bottom: 0; }
 .branch-actions .btn { width: auto; flex: 1 1 auto; }
 .branch-edit-form { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-soft); }
 .branch-edit-form .check { margin-top: 4px; }
-.branch-phone-row { align-items: center; margin-top: 2px; }
+/* v24: 전화 · 팩스 한 줄 — 390px에서 줄바꿈 없이 들어가고, 더 좁은 화면에서만 자연스럽게 접힘 */
+.branch-contact-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: 9px; row-gap: 2px; margin-top: 1px; }
+.branch-contact-row .branch-line { display: inline-flex; align-items: center; gap: 3px; font-size: 13.5px; line-height: 1.55; white-space: nowrap; }
+.branch-contact-row .branch-label { font-size: 12.5px; }
+.branch-contact-row .branch-value { justify-self: auto; font-size: 13.5px; font-weight: 800; word-break: normal; overflow-wrap: normal; }
 .branch-phone-row .branch-value { justify-self: start; }
+/* v24: 영업소 전화 링크 — 테두리·배경 없는 하늘색 글자 + 번호 뒤쪽 ☎ 아이콘 (누르면 tel: 바로 연결) */
 .branch-tel-link {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 6px 14px;
-  border-radius: 999px; background: var(--primary-soft); border: 1.5px solid var(--sky-border);
-  color: var(--primary); font-size: 17px; font-weight: 900; text-decoration: none; letter-spacing: .01em;
+  display: inline-flex; align-items: center; gap: 2px;
+  min-height: 0; padding: 4px 1px; margin: -4px -1px;
+  background: none; border: none; border-radius: 4px;
+  color: var(--sky-ink); font-size: inherit; font-weight: 800; text-decoration: none; letter-spacing: -.005em;
 }
-.branch-tel-link:active { background: var(--sky-fill); }
-.branch-tel-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.branch-tel-none { font-size: 15px; font-weight: 700; color: var(--muted); }
+.branch-tel-link:active { opacity: .55; }
+.branch-tel-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.branch-tel-icon { font-size: .95em; line-height: 1; color: var(--sky-ink); }
+.branch-tel-none { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+/* v24: 저장된 영업소 카드의 직원 목록 — • 팩스 아래 여백 + 점선 구분선, 한 명당 한 줄(• 직책 이름  전화번호 ☎) */
+.branch-staff { margin-top: 13px; padding-top: 11px; padding-left: 10px; border-top: 1px dashed var(--line-soft); display: flex; flex-direction: column; gap: 5px; }
+.branch-staff-title { font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: .02em; line-height: 1.4; }
+.branch-staff-item { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; row-gap: 1px; font-size: 15px; line-height: 1.55; }
+.branch-staff-who { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; color: var(--ink-2); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.branch-staff-bullet { color: var(--muted); font-weight: 700; }
+.branch-staff-role { color: var(--ink-2); font-weight: 800; }
+.branch-staff-name { color: var(--ink); font-weight: 800; }
+.branch-staff-tel-link {
+  display: inline-flex; align-items: center; gap: 2px; padding: 4px 1px; margin: -4px -1px;
+  background: none; border: none; color: var(--sky-ink); font-size: 14.5px; font-weight: 800; text-decoration: none; letter-spacing: -.005em;
+  border-radius: 4px; white-space: nowrap;
+}
+.branch-staff-tel-link:active { opacity: .55; }
+.branch-staff-tel-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.branch-staff-tel-none { font-size: 13px; font-weight: 700; color: var(--muted); }
+/* v24: 영업소 등록·수정 폼 — 팩스번호 바로 아래 직원 입력 (직책+이름 한 줄 · 전화번호+삭제 한 줄) */
+.staff-section { margin-bottom: 0; }
+.staff-head { display: flex; align-items: center; gap: 5px; margin-bottom: 7px; }
+.staff-title { font-size: 15px; font-weight: 800; color: var(--ink-2); letter-spacing: -.01em; }
+.staff-rows { display: flex; flex-direction: column; gap: 6px; }
+.staff-rows:not(:empty) { margin-bottom: 8px; }
+.staff-row { background: var(--sky-soft); border: 1px solid var(--line-soft); border-radius: 11px; padding: 6px; }
+.staff-row-top { display: flex; gap: 5px; }
+.staff-row-bottom { display: flex; gap: 5px; margin-top: 5px; }
+.staff-input {
+  width: 100%; min-width: 0; height: 42px; padding: 8px 10px;
+  font-size: 15px; font-weight: 600; color: var(--ink); background: #fff;
+  border: 1.5px solid var(--line); border-radius: 9px; outline: none; letter-spacing: -.01em;
+}
+.staff-input::placeholder { color: #94a3b8; font-weight: 600; }
+.staff-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, .25); }
+.staff-row-top .staff-role { flex: 0 0 34%; }
+.staff-row-top .staff-name { flex: 1 1 auto; }
+.staff-row-bottom .staff-phone { flex: 1 1 auto; }
+.staff-remove-btn {
+  flex: none; width: 42px; height: 42px; min-height: 42px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 800; line-height: 1; border-radius: 9px;
+}
+.staff-add-btn { width: auto; display: inline-flex; min-height: 40px; padding: 6px 14px; font-size: 14.5px; border-radius: 10px; }
 
 /* 렌트차량 관리 — 목록 행(열림/닫힘) · 바로 밑에 펼쳐지는 차량 정보(보기/수정) · 자동차등록증 보기/수정/삭제 */
 .fleet-row.is-open, .fleet-mrow.is-open { border-color: var(--sky-border); background: var(--sky-soft); }
@@ -1634,13 +1681,18 @@ body.auth-locked { padding-bottom: 0; }
           <label for="brRepresentative">대표자 이름 <span class="auth-opt">선택</span></label>
           <input id="brRepresentative" type="text" autocomplete="off" placeholder="예: 홍길동">
         </div>
+        <div class="field">
+          <label for="brAddress">주소 <span class="auth-opt">선택</span></label>
+          <input id="brAddress" type="text" autocomplete="off" placeholder="예: 경상남도 사천시 ...">
+        </div>
         <div class="field-grid-2">
           <div class="field"><label for="brPhone">전화번호 <span class="auth-opt">선택</span></label><input id="brPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)852-8887"></div>
           <div class="field"><label for="brFax">팩스번호 <span class="auth-opt">선택</span></label><input id="brFax" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 055)854-5783"></div>
         </div>
-        <div class="field">
-          <label for="brAddress">주소 <span class="auth-opt">선택</span></label>
-          <input id="brAddress" type="text" autocomplete="off" placeholder="예: 경상남도 사천시 ...">
+        <div class="staff-section" id="brStaffSection">
+          <div class="staff-head"><span class="staff-title">직원</span><span class="auth-opt">선택</span></div>
+          <div id="brStaffRows" class="staff-rows"></div>
+          <button type="button" id="btnBrStaffAdd" class="btn btn-secondary btn-mini staff-add-btn">+ 직원 추가</button>
         </div>
         <div class="branch-actions">
           <button type="button" id="btnBranchAdd" class="btn btn-primary btn-mini">저장</button>
@@ -4684,9 +4736,109 @@ function initRentalFleet() {
 }
 
 /* =========================================================================
-   화면 전환 · 단계 표시
-   ========================================================================= */
-function goScreen(n) {
+   화면 전환 · 단계 표시 (+ v24: 브라우저·안드로이드 내비게이션 바 뒤로 가기 ↔ 화면 이력 연동)
+   - 메인(1단계)·로그인 화면은 history 기본 항목(depth 0)이라 뒤로 가기를 누르면 기존처럼 앱을 빠져나갑니다.
+   - 그 밖의 화면(2~5단계·사업장관리·대여기록보관·렌트차량 관리·영업소·차량반납)은 pushState 로 항목을 쌓고,
+     popstate(뒤로 가기)가 오면 이전 화면으로 돌아갑니다.
+   - 열려 있는 메뉴·모달·입력 폼·펼친 상세는 화면을 옮기기 전에 먼저 닫습니다. */
+const navToken = 'hsnav_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+let navDepth = 0;          // 현재 화면까지 쌓인 history 항목 수 (기본 항목 = 0)
+let navIgnorePop = 0;      // 우리가 history.go 로 되돌릴 때 건너뛸 popstate 수
+let navPendingBase = null; // 기본 항목으로 되돌아가는 중 바꿔 둘 기본 화면 이름
+function navStateFor(screen, depth) { return { hsApp: true, tok: navToken, screen: String(screen), depth: depth }; }
+function navScreenFromState(s) {
+  if (s === undefined || s === null) return null;
+  const str = String(s);
+  return /^[1-5]$/.test(str) ? Number(str) : str;
+}
+function navResetToBase(screen) {
+  if (typeof window === 'undefined' || !window.history || typeof window.history.replaceState !== 'function') return;
+  const steps = navDepth;
+  navDepth = 0;
+  if (steps > 0) {
+    navPendingBase = String(screen);
+    navIgnorePop += 1;
+    try { window.history.go(-steps); } catch (e) {
+      navIgnorePop = Math.max(0, navIgnorePop - 1);
+      navPendingBase = null;
+      try { window.history.replaceState(navStateFor(screen, 0), ''); } catch (e2) { /* ignore */ }
+    }
+    return;
+  }
+  if (navPendingBase) { navPendingBase = String(screen); return; }
+  try { window.history.replaceState(navStateFor(screen, 0), ''); } catch (e) { /* ignore */ }
+}
+function navPushScreen(screen) {
+  navDepth += 1;
+  try { window.history.pushState(navStateFor(screen, navDepth), ''); } catch (e) { /* ignore */ }
+}
+function navSyncForScreen(prevScreen, n) {
+  if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+  const target = String(n);
+  if (target === '1') { navResetToBase('1'); return; }
+  if (String(prevScreen) === target) return;
+  navPushScreen(n);
+}
+/* 뒤로 가기로 먼저 닫아 줄 메뉴·모달·폼·펼친 상세 */
+function navOverlayKind() {
+  if (typeof logoMenuOpen !== 'undefined' && logoMenuOpen) return 'logoMenu';
+  const mm = byId('mappingModal');
+  if (mm && !mm.classList.contains('hidden')) return 'mappingModal';
+  const fm = byId('fleetRegPhotoModal');
+  if (fm && !fm.classList.contains('hidden')) return 'fleetPhotoModal';
+  if (typeof fleetDropOpen !== 'undefined' && fleetDropOpen) return 'carDropdown';
+  if (state.screen === 'branches') {
+    if (state.branchAddOpen) return 'branchAdd';
+    if (state.editingBranchId) return 'branchEdit';
+    if (state.branchEditMode) return 'branchEditMode';
+  }
+  if (state.screen === 'fleet' && state.fleetDetailPlate) {
+    return state.fleetDetailEditing ? 'fleetEdit' : 'fleetDetail';
+  }
+  if (state.screen === 'history' && state.historyOpenId) return 'historyDetail';
+  return '';
+}
+function closeNavOverlay(kind) {
+  if (kind === 'logoMenu') { closeLogoMenu(); return; }
+  if (kind === 'mappingModal') { closeMappingModal(); return; }
+  if (kind === 'fleetPhotoModal') { closeFleetRegPhotoModal(); return; }
+  if (kind === 'carDropdown') { closeCarNumberDropdown(); return; }
+  if (kind === 'branchAdd') { setBranchAddOpen(false); return; }
+  if (kind === 'branchEdit') { state.editingBranchId = null; renderBranches(); return; }
+  if (kind === 'branchEditMode') { state.branchEditMode = false; state.editingBranchId = null; renderBranches(); return; }
+  if (kind === 'fleetEdit') { state.fleetDetailEditing = false; renderFleetManage(); return; }
+  if (kind === 'fleetDetail') { state.fleetDetailPlate = null; state.fleetDetailEditing = false; setFleetDetailStatus('', false); renderFleetManage(); return; }
+  if (kind === 'historyDetail') { state.historyOpenId = null; renderHistory(); return; }
+}
+function onAppPopState(e) {
+  if (navIgnorePop > 0) {
+    navIgnorePop -= 1;
+    if (navPendingBase) {
+      const baseScreen = navPendingBase;
+      navPendingBase = null;
+      try { window.history.replaceState(navStateFor(baseScreen, 0), ''); } catch (err) { /* ignore */ }
+    }
+    return;
+  }
+  if (typeof document !== 'undefined' && document.body && document.body.classList.contains('auth-locked')) return;
+  const kind = navOverlayKind();
+  if (kind) {
+    closeNavOverlay(kind);
+    /* 방금 뒤로 간 항목 대신 현재 화면 항목을 다시 놓아 화면을 그대로 유지합니다. */
+    try { window.history.pushState(navStateFor(state.screen, navDepth), ''); } catch (err) { /* ignore */ }
+    return;
+  }
+  const st = e && e.state;
+  if (!st || !st.hsApp || st.tok !== navToken) return;   // 앱 밖으로 나가거나 이전 페이지 로드의 항목 — 브라우저가 처리합니다.
+  navDepth = typeof st.depth === 'number' ? st.depth : 0;
+  const scr = navScreenFromState(st.screen);
+  if (scr === null) return;
+  if (String(state.screen) !== String(scr)) goScreen(scr, { fromHistory: true });
+}
+
+function goScreen(n, opts) {
+  const fromHistory = !!(opts && opts.fromHistory);
+  const prevScreen = state.screen;
   stopLive();
   closeLogoMenu();
   state.screen = n;
@@ -4744,6 +4896,8 @@ function goScreen(n) {
     state.branchAddOpen = false;
     applyBranchAddOpenUI();
   }
+  /* v24: 뒤로 가기로 화면을 되돌린 경우(fromHistory)가 아니면 history 상태를 지금 화면에 맞춥니다. */
+  if (!fromHistory) navSyncForScreen(prevScreen, n);
 }
 
 /* =========================================================================
@@ -6833,11 +6987,27 @@ function branchKey() {
 }
 function branchMakeId() { return 'br_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
 function branchNormText(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' '); }
+/* 직원 목록 — [{ role: 직책, name: 이름, phone: 전화번호 }]. 예전 저장 데이터(staff 없음)는 빈 배열로 읽습니다.
+   세 칸이 모두 비어 있는 줄은 저장하지 않습니다(공백만 있는 값도 비움). */
+function branchNormStaffText(s) { return branchNormText(s); }
+function branchNormalizeStaff(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  list.forEach(function (it) {
+    if (!it || typeof it !== 'object') return;
+    const role = branchNormStaffText(it.role);
+    const name = branchNormStaffText(it.name);
+    const phone = branchNormStaffText(it.phone);
+    if (!role && !name && !phone) return;
+    out.push({ role: role, name: name, phone: phone });
+  });
+  return out;
+}
 function branchNormalizeRow(x) {
   if (!x || typeof x !== 'object') return null;
   const name = branchNormText(x.name);
   if (!name) return null;
-  return { id: String(x.id || branchMakeId()), name: name, representative: branchNormText(x.representative), phone: branchNormText(x.phone), fax: branchNormText(x.fax), address: branchNormText(x.address), isDefault: !!x.isDefault };
+  return { id: String(x.id || branchMakeId()), name: name, representative: branchNormText(x.representative), phone: branchNormText(x.phone), fax: branchNormText(x.fax), address: branchNormText(x.address), isDefault: !!x.isDefault, staff: branchNormalizeStaff(x.staff) };
 }
 /* 저장된 목록을 읽습니다. 아직 한 번도 저장한 적이 없으면 null (아래에서 계정 정보로 영업소를 심습니다) */
 function branchReadStorage() {
@@ -6868,7 +7038,8 @@ function branchSeedFromAccount() {
     phone: companyPhoneOf(u && u.phone),
     fax: companyFaxOf(u && u.fax),
     address: branchNormText(u && u.address),
-    isDefault: true
+    isDefault: true,
+    staff: []
   }];
 }
 /* 영업소 화면을 처음 열 때(저장된 적 없음) 로그인한 계정의 회사 정보로 영업소 하나를 만들어 둡니다. */
@@ -6880,7 +7051,11 @@ function branchEnsureSeeded() {
   return seeded;
 }
 function branchCloneRows() {
-  return branchEnsureSeeded().map(function (r) { return Object.assign({}, r); });
+  return branchEnsureSeeded().map(function (r) {
+    const copy = Object.assign({}, r);
+    copy.staff = branchNormalizeStaff(r.staff);
+    return copy;
+  });
 }
 function branchEnsureOneDefault(rows) {
   if (rows.length && !rows.some(function (r) { return r.isDefault; })) rows[0].isDefault = true;
@@ -6893,7 +7068,7 @@ function branchAdd(input) {
   const rows = branchCloneRows();
   const row = {
     id: branchMakeId(), name: name, representative: branchNormText(o.representative), phone: branchNormText(o.phone), fax: branchNormText(o.fax),
-    address: branchNormText(o.address), isDefault: !!o.isDefault || rows.length === 0
+    address: branchNormText(o.address), isDefault: !!o.isDefault || rows.length === 0, staff: branchNormalizeStaff(o.staff)
   };
   if (row.isDefault) rows.forEach(function (r) { r.isDefault = false; });
   rows.push(row);
@@ -6913,7 +7088,8 @@ function branchUpdate(id, patch) {
     phone: branchNormText(o.phone !== undefined ? o.phone : rows[i].phone),
     fax: branchNormText(o.fax !== undefined ? o.fax : rows[i].fax),
     address: branchNormText(o.address !== undefined ? o.address : rows[i].address),
-    isDefault: o.isDefault !== undefined ? !!o.isDefault : rows[i].isDefault
+    isDefault: o.isDefault !== undefined ? !!o.isDefault : rows[i].isDefault,
+    staff: branchNormalizeStaff(o.staff !== undefined ? o.staff : rows[i].staff)
   };
   if (rows[i].isDefault) rows.forEach(function (r) { if (r.id !== id) r.isDefault = false; });
   branchEnsureOneDefault(rows);
@@ -6969,6 +7145,77 @@ function setBranchStatus(msg, isError) {
   el.textContent = msg || '';
   if (el.classList) el.classList.toggle('is-error', !!isError);
 }
+/* ---------- 영업소 직원 입력 줄 (등록 폼 · 수정 폼 공용) — 직책+이름 한 줄, 전화번호+삭제 한 줄 ---------- */
+let branchStaffSeq = 0;
+function branchStaffRowHtml(data, removeAction) {
+  const d = data || {};
+  const seq = ++branchStaffSeq;
+  const act = removeAction || 'br-staff-remove';
+  return '<div class="staff-row" data-staff-row>' +
+    '<div class="staff-row-top">' +
+      '<input id="staffRole' + seq + '" class="staff-input staff-role" type="text" autocomplete="off" data-staff-field="role" placeholder="직책" aria-label="직원 직책" value="' + esc(d.role || '') + '">' +
+      '<input id="staffName' + seq + '" class="staff-input staff-name" type="text" autocomplete="off" data-staff-field="name" placeholder="이름" aria-label="직원 이름" value="' + esc(d.name || '') + '">' +
+    '</div>' +
+    '<div class="staff-row-bottom">' +
+      '<input id="staffPhone' + seq + '" class="staff-input staff-phone" type="tel" inputmode="tel" autocomplete="off" data-staff-field="phone" placeholder="전화번호" aria-label="직원 전화번호" value="' + esc(d.phone || '') + '">' +
+      '<button type="button" class="btn btn-danger btn-mini staff-remove-btn" data-action="' + esc(act) + '" aria-label="직원 삭제" title="직원 삭제">×</button>' +
+    '</div>' +
+  '</div>';
+}
+function branchStaffRowsHtml(list, removeAction) {
+  const rows = (Array.isArray(list) && list.length) ? list : [{}];
+  return rows.map(function (s) { return branchStaffRowHtml(s, removeAction); }).join('');
+}
+function branchCollectStaff(container) {
+  if (!container) return [];
+  const out = [];
+  Array.prototype.forEach.call(container.querySelectorAll('[data-staff-row]'), function (row) {
+    const roleEl = row.querySelector('[data-staff-field="role"]');
+    const nameEl = row.querySelector('[data-staff-field="name"]');
+    const phoneEl = row.querySelector('[data-staff-field="phone"]');
+    const role = branchNormStaffText(roleEl ? roleEl.value : '');
+    const name = branchNormStaffText(nameEl ? nameEl.value : '');
+    const phone = branchNormStaffText(phoneEl ? phoneEl.value : '');
+    if (!role && !name && !phone) return;
+    out.push({ role: role, name: name, phone: phone });
+  });
+  return out;
+}
+function resetAddStaffRows() {
+  const box = byId('brStaffRows');
+  if (box) box.innerHTML = branchStaffRowHtml({}, 'br-staff-remove');
+}
+function appendStaffRow(container, removeAction) {
+  if (!container) return null;
+  container.insertAdjacentHTML('beforeend', branchStaffRowHtml({}, removeAction));
+  const rows = container.querySelectorAll('[data-staff-row]');
+  const last = rows[rows.length - 1];
+  const input = last ? last.querySelector('[data-staff-field="role"]') : null;
+  if (input && input.focus) { try { input.focus(); } catch (err) { /* ignore */ } }
+  return last;
+}
+/* ---------- 저장된 영업소 카드 — 직원 한 줄 표시 (직책 · 이름 · 전화 링크) ---------- */
+function branchTelIconHtml() { return ' <span class="branch-tel-icon" aria-hidden="true">☎</span>'; }
+function branchStaffItemHtml(s) {
+  const role = s && s.role ? '<span class="branch-staff-role">' + esc(s.role) + '</span>' : '';
+  const name = s && s.name ? '<span class="branch-staff-name">' + esc(s.name) + '</span>' : '';
+  const who = (role || name) ? '<span class="branch-staff-who"><span class="branch-staff-bullet" aria-hidden="true">•</span>' + role + name + '</span>' : '';
+  const phone = s && s.phone ? s.phone : '';
+  const digits = digitsOnly(phone);
+  const whoLabel = (((s && s.role) ? s.role + ' ' : '') + ((s && s.name) ? s.name : '')).trim() || '직원';
+  const tel = digits
+    ? '<a class="branch-staff-tel-link" href="tel:' + esc(digits) + '" aria-label="' + esc(whoLabel) + ' 전화 걸기 ' + esc(phone) + '">' + esc(phone) + branchTelIconHtml() + '</a>'
+    : '<span class="branch-staff-tel-none">전화번호 미입력</span>';
+  return '<div class="branch-staff-item">' + who + tel + '</div>';
+}
+function branchStaffBlockHtml(staff) {
+  const list = Array.isArray(staff) ? staff : [];
+  if (!list.length) return '';
+  return '<div class="branch-staff">' +
+    '<div class="branch-staff-title">직원</div>' +
+    list.map(function (s) { return branchStaffItemHtml(s); }).join('') +
+    '</div>';
+}
 function renderBranches() {
   const listEl = byId('branchList');
   const countEl = byId('branchCount');
@@ -6996,6 +7243,11 @@ function renderBranches() {
         '<div class="field"><label for="branchEditAddress">주소</label><input id="branchEditAddress" type="text" value="' + esc(r.address) + '"></div>' +
         '<div class="field"><label for="branchEditPhone">전화번호</label><input id="branchEditPhone" type="tel" value="' + esc(r.phone) + '"></div>' +
         '<div class="field"><label for="branchEditFax">팩스번호</label><input id="branchEditFax" type="tel" value="' + esc(r.fax) + '"></div>' +
+        '<div class="staff-section">' +
+          '<div class="staff-head"><span class="staff-title">직원</span><span class="auth-opt">선택</span></div>' +
+          '<div id="branchEditStaffRows" class="staff-rows">' + branchStaffRowsHtml(r.staff, 'branch-edit-staff-remove') + '</div>' +
+          '<button type="button" class="btn btn-secondary btn-mini staff-add-btn" data-action="branch-edit-staff-add">+ 직원 추가</button>' +
+        '</div>' +
         '<div class="branch-actions">' +
           '<button type="button" class="btn btn-primary btn-mini" data-action="branch-edit-save" data-id="' + esc(r.id) + '">저장</button>' +
           '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-edit-cancel">취소</button>' +
@@ -7009,10 +7261,12 @@ function renderBranches() {
     if (r.address) lines.push('<div class="branch-line branch-addr"><span class="branch-label">• 주소</span><span class="branch-value">' + esc(r.address) + '</span></div>');
     const telDigits = digitsOnly(r.phone);
     const phoneHtml = telDigits
-      ? '<a href="tel:' + esc(telDigits) + '" class="branch-tel-link" aria-label="' + esc(r.name) + ' 전화 걸기 ' + esc(r.phone) + '">📞 ' + esc(r.phone) + '</a>'
+      ? '<a href="tel:' + esc(telDigits) + '" class="branch-tel-link" aria-label="' + esc(r.name) + ' 전화 걸기 ' + esc(r.phone) + '">' + esc(r.phone) + branchTelIconHtml() + '</a>'
       : '<span class="branch-tel-none">전화번호 미입력</span>';
-    lines.push('<div class="branch-line branch-phone-row"><span class="branch-label">• 전화</span><span class="branch-value">' + phoneHtml + '</span></div>');
-    if (r.fax) lines.push('<div class="branch-line branch-fax"><span class="branch-label">• 팩스</span><span class="branch-value">' + esc(r.fax) + '</span></div>');
+    /* v24: 전화와 팩스를 한 줄(branch-contact-row)에 나란히 — 전화번호는 테두리 없는 하늘색 글자 + 뒤쪽 ☎ 아이콘 링크 */
+    let contactHtml = '<div class="branch-line branch-phone-row"><span class="branch-label">• 전화</span><span class="branch-value">' + phoneHtml + '</span></div>';
+    if (r.fax) contactHtml += '<div class="branch-line branch-fax"><span class="branch-label">• 팩스</span><span class="branch-value">' + esc(r.fax) + '</span></div>';
+    lines.push('<div class="branch-contact-row">' + contactHtml + '</div>');
     const actionsHtml = state.branchEditMode
       ? '<div class="branch-actions">' +
           '<button type="button" class="btn btn-secondary btn-mini" data-action="branch-edit" data-id="' + esc(r.id) + '">수정</button>' +
@@ -7022,14 +7276,16 @@ function renderBranches() {
     return '<div class="branch-row" data-id="' + esc(r.id) + '">' +
       '<div class="branch-row-head"><b class="branch-name">' + esc(r.name) + '</b></div>' +
       '<div class="branch-lines">' + lines.join('') + '</div>' +
+      branchStaffBlockHtml(r.staff) +
       actionsHtml +
       '</div>';
   }).join('');
 }
 function addBranchFromForm() {
-  const res = branchAdd({ name: val('brName'), representative: val('brRepresentative'), phone: val('brPhone'), fax: val('brFax'), address: val('brAddress') });
+  const res = branchAdd({ name: val('brName'), representative: val('brRepresentative'), phone: val('brPhone'), fax: val('brFax'), address: val('brAddress'), staff: branchCollectStaff(byId('brStaffRows')) });
   if (!res.ok) { setBranchStatus(res.error, true); toast(res.error, 2600); return; }
   ['brName', 'brRepresentative', 'brPhone', 'brFax', 'brAddress'].forEach(function (id) { const el = byId(id); if (el) el.value = ''; });
+  resetAddStaffRows();
   state.branchAddOpen = false;
   applyBranchAddOpenUI();
   renderBranches();
@@ -7116,6 +7372,15 @@ function initMenuSystem() {
 
   /* 영업소 */
   if (byId('btnBranchAdd')) byId('btnBranchAdd').addEventListener('click', addBranchFromForm);
+  if (byId('btnBrStaffAdd')) byId('btnBrStaffAdd').addEventListener('click', function () { appendStaffRow(byId('brStaffRows'), 'br-staff-remove'); });
+  const branchAddFormEl = byId('branchAddForm');
+  if (branchAddFormEl) branchAddFormEl.addEventListener('click', function (e) {
+    const rm = e.target && e.target.closest ? e.target.closest('[data-action="br-staff-remove"]') : null;
+    if (!rm) return;
+    const rowEl = rm.closest('[data-staff-row]');
+    if (rowEl && rowEl.parentNode) rowEl.parentNode.removeChild(rowEl);
+  });
+  resetAddStaffRows();
   if (byId('btnBranchEditMode')) byId('btnBranchEditMode').addEventListener('click', function () {
     state.branchEditMode = !state.branchEditMode;
     state.editingBranchId = null;
@@ -7133,7 +7398,12 @@ function initMenuSystem() {
     if (!b) return;
     const act = b.getAttribute('data-action');
     const id = b.getAttribute('data-id') || '';
-    if (act === 'branch-edit') {
+    if (act === 'branch-edit-staff-add') {
+      appendStaffRow(byId('branchEditStaffRows'), 'branch-edit-staff-remove');
+    } else if (act === 'branch-edit-staff-remove') {
+      const rowEl = b.closest('[data-staff-row]');
+      if (rowEl && rowEl.parentNode) rowEl.parentNode.removeChild(rowEl);
+    } else if (act === 'branch-edit') {
       state.branchEditMode = true;
       state.editingBranchId = id;
       renderBranches();
@@ -7145,7 +7415,7 @@ function initMenuSystem() {
     } else if (act === 'branch-edit-save') {
       const res = branchUpdate(id, {
         name: val('branchEditName'), representative: val('branchEditRepresentative'), phone: val('branchEditPhone'), fax: val('branchEditFax'),
-        address: val('branchEditAddress')
+        address: val('branchEditAddress'), staff: branchCollectStaff(byId('branchEditStaffRows'))
       });
       if (!res.ok) { setBranchStatus(res.error, true); toast(res.error, 2600); return; }
       state.editingBranchId = null;
@@ -8188,10 +8458,12 @@ async function completeSignIn(user) {
   refreshReturnBadge();   // 저장소가 잠시 막혀도(최대 2.5초) 로그인 화면 전환을 붙잡지 않도록 기다리지 않음
   renderReturnsList();
   state.maxVisited = 1;
+  navResetToBase('1');    // v24: 로그인 뒤 메인(1단계)을 history 기본 항목(depth 0)으로
   goScreen(1);
 }
 
 function showAuthGate() {
+  navResetToBase('auth'); // v24: 로그인 화면을 history 기본 항목(depth 0)으로
   applyAuthGate(false);
   setAuthTab('login');
   const lp = byId('authLoginPw'); if (lp) { lp.value = ''; lp.type = 'password'; }
@@ -8544,6 +8816,8 @@ function init() {
 
   /* 로그인 · 간단 회원가입 게이트 */
   initAuthGate();
+  /* v24: 안드로이드 내비게이션 바·브라우저 뒤로 가기 → 이전 화면 (popstate) */
+  window.addEventListener('popstate', onAppPopState);
 
   /* 저장된 템플릿 불러오기 · 저장된 계약서 보관함(차량반납 배지) 불러오기 */
   loadTemplateFromStorage();
