@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>v21 모바일 390px 미리보기 (임시 — 스크린샷 후 삭제)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  #phone { width: 390px; margin: 0; background: #ffffff; }
+  #phone iframe { display: block; width: 390px; height: 1200px; border: 0; }
+</style>
+</head>
+<body>
+<div id="phone"><iframe id="appFrame" src="./index.html?v=21m" scrolling="no" title="한성렌터카 스캐너 v21 390px 미리보기"></iframe></div>
+<script>
+  (function () {
+    var f = document.getElementById('appFrame');
+    function fit() {
+      try {
+        f.style.height = '100px';
+        var d = f.contentDocument;
+        f.style.height = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight) + 'px';
+      } catch (e) { /* ignore */ }
+    }
+    f.addEventListener('load', fit);
+    setInterval(fit, 400);
+  })();
+</script>
+</body>
+</html>
