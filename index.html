@@ -2134,11 +2134,52 @@ function extractHangulName(s) {
    ========================================================================= */
 const PLATE_REGIONS = '서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주';
 const PLATE_HANGUL = '가나다라마바사아자차카타파하거너더러머버서어저커터퍼허고노도로모보소오조코토포호구누두루무부수우주쿠투푸후그느드르므브스으즈크트프흐기니디리미비시이지키티피히';
+
+/* 날짜 표현(최초등록일·검사유효기간 등)은 번호판이 될 수 없습니다.
+   '2024년 08월 23일', '2024 08 월 23 일', '2024.08.23', '2024-08-23', '2024 08. 23',
+   '20240823', '202408' 같은 표현을 지워, 남은 글자에서만 번호판을 찾습니다.
+   (예전에는 '2024 08 월 23 일' 이 '20 2408' → '202408' 로 번호판칸에 들어가는 버그가 있었습니다.) */
+function stripDateExpressions(raw) {
+  let t = String(raw == null ? '' : raw);
+  const y = '(?:19|20)\\d{2}';
+  const mo = '(?:0?[1-9]|1[0-2])';
+  const d = '(?:0?[1-9]|[12]\\d|3[01])';
+  t = t.replace(new RegExp(y + '\\s*년\\s*(?:' + mo + '\\s*월\\s*(?:' + d + '\\s*일)?)?', 'g'), ' ');
+  t = t.replace(new RegExp(y + '\\s*[.\\-\\/]\\s*' + mo + '\\s*[.\\-\\/]\\s*' + d + '\\s*\\.?', 'g'), ' ');
+  t = t.replace(new RegExp(y + '\\s+' + mo + '\\s*(?:월\\s*)?' + d + '\\s*(?:일)?', 'g'), ' ');
+  t = t.replace(new RegExp(y + '\\s*[.\\-\\/]\\s*' + mo + '\\s*\\.?', 'g'), ' ');
+  t = t.replace(new RegExp('(?<!\\d)' + mo + '\\s*월\\s*(?:' + d + '\\s*일)?', 'g'), ' ');
+  t = t.replace(new RegExp('(?<!\\d)' + d + '\\s*일', 'g'), ' ');
+  t = t.replace(new RegExp('(?<!\\d)' + y + '(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?!\\d)', 'g'), ' ');
+  t = t.replace(new RegExp('(?<!\\d)' + y + '(?:0[1-9]|1[0-2])(?!\\d)', 'g'), ' ');
+  return t;
+}
+
+/* 날짜 칸의 라벨(최초등록일 · 등록일 · 검사유효기간 · 만료일 …)이 있는 줄인지 */
+function isDateFieldLabelLine(s) {
+  return /최\s*초\s*등\s*록\s*일|등\s*록\s*일|검\s*사\s*유\s*효\s*기\s*간|만\s*료\s*일|발\s*급\s*일|등\s*록\s*연\s*월\s*일/.test(String(s || ''));
+}
+
+/* 날짜만 남은 값인지 (예: '2024. 08. 23', '2024년 08월 23일') */
+function isDateOnlyText(s) {
+  const t = String(s || '').trim();
+  if (!t || !/\d/.test(t)) return false;
+  return stripDateExpressions(t).replace(/[\s:：\-–—=|｜·•,;.\/()\[\]{}]/g, '') === '';
+}
+
+/* 숫자만 이어붙인 값이 연월(YYYYMM) · 연월일(YYYYMMDD) 형태인지 — 번호판에서 제외 */
+function looksLikeDateDigits(d) {
+  const s = String(d || '');
+  return /^(?:19|20)\d{2}(?:0[1-9]|1[0-2])$/.test(s) || /^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$/.test(s);
+}
+
 function parsePlate(rawText) {
   const out = { plate: '', rawMasked: '' };
   const text = maskRRNText(String(rawText || '').replace(/\r/g, '').replace(/[\u00A0\u3000]/g, ' '));
   out.rawMasked = text;
-  const flat = text.replace(/[|｜]/g, ' ').replace(/[“”"']/g, ' ').replace(/[·•]/g, ' ').replace(/\s+/g, ' ').trim();
+  /* 날짜(최초등록일 등)를 먼저 지운 뒤에만 번호판을 찾습니다 */
+  const undated = stripDateExpressions(text);
+  const flat = undated.replace(/[|｜]/g, ' ').replace(/[“”"']/g, ' ').replace(/[·•]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!flat) return out;
   const fixed = fixDigitConfusions(flat);
   const compact = fixed.replace(/\s+/g, '');
@@ -2158,13 +2199,15 @@ function parsePlate(rawText) {
     return out;
   }
   // 3) 한글 글자가 인식되지 않은 경우 — '번호판' 문맥이 있는 짧은 줄에서만 숫자 조합을 시도
-  const lines = fixed.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-  const shortLines = lines.filter(function (l) { return /번호판|차량/.test(l) || l.replace(/\s/g, '').length <= 14; });
+  //    단, 최초등록일 같은 날짜 칸의 줄과 날짜 형태(YYYYMM · YYYYMMDD) 숫자는 절대 번호판으로 보지 않습니다.
+  const lines = undated.split('\n').map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  const shortLines = lines.filter(function (l) { return isDateFieldLabelLine(l) === false && (/번호판|차량/.test(l) || l.replace(/\s/g, '').length <= 14); });
   for (let i = 0; i < shortLines.length; i++) {
     const c = shortLines[i].replace(/\s+/g, '');
     if (/^01[016-9]/.test(c)) continue; // 휴대폰 번호 제외
     let m = c.match(/(?<!\d)(\d{2,3})[.,:\-]?([가-힣A-Za-z])?[.,:\-]?(\d{4})(?!\d)/);
     if (m) {
+      if (!m[2] && looksLikeDateDigits(m[1] + m[3])) continue;
       out.plate = m[1] + (m[2] ? m[2] + ' ' : ' ') + m[3];
       return out;
     }
@@ -2433,6 +2476,163 @@ function parseBusinessReg(rawText) {
   return out;
 }
 
+/* =========================================================================
+   자동차등록증 OCR 파서 (v20: 최초등록일 → 차량번호 오인식 수정 · 차명 우선)
+   - 번호판(plate): '자동차등록번호' 라벨 옆/아래의 한글 포함 번호판(예: 123하4567 · 경남12호3456)
+   - 차명(model): '차명' 라벨 값(예: 그랜저 · 쏘나타 디 엣지 · K5) — 차종 '승용/중형' 분류가 아님
+   - 최초등록일 같은 날짜나 숫자만 있는 값은 번호판으로 절대 쓰지 않습니다.
+   ========================================================================= */
+const VEH_CIRCLED = '\\u2460-\\u2473\\u3251-\\u325F\\u32B1-\\u32BF\\u2776-\\u2793';
+const VEH_FIELD_LABELS = '(?:형\\s*식\\s*(?:및\\s*제\\s*작\\s*연\\s*월)?|제\\s*작\\s*연\\s*월|자\\s*동\\s*차\\s*등\\s*록\\s*(?:번|빈|변|반|본)\\s*호|등\\s*록\\s*(?:번|빈|변|반|본)\\s*호|차\\s*량\\s*(?:번|빈|변|반)\\s*호|번\\s*호\\s*판|차\\s*량\\s*명|차\\s*명|차\\s*종|용\\s*도|차\\s*대\\s*번\\s*호|연\\s*식|원\\s*동\\s*기\\s*(?:형\\s*식)?|최\\s*초\\s*등\\s*록\\s*일|사\\s*용\\s*본\\s*거\\s*지|성\\s*명\\s*(?:\\(\\s*명\\s*칭\\s*\\))?|생\\s*년\\s*월\\s*일\\s*(?:\\(\\s*법\\s*인\\s*등\\s*록\\s*번\\s*호\\s*\\))?|법\\s*인\\s*등\\s*록\\s*번\\s*호|소\\s*유\\s*자|제\\s*원\\s*관\\s*리\\s*번\\s*호|검\\s*사\\s*유\\s*효\\s*기\\s*간|모\\s*델\\s*명)';
+const VEH_CLASS_WORDS = new Set(['승용','승합','화물','특수','경형','소형','준중형','중형','대형','중형승용','대형승용','소형승용','준중형승용','승용차','승합차','화물차','특수차','자가용','자가용차','영업용','관용','사업용','대여','렌터카']);
+
+/* '자동차등록번호' 라벨 찾기 — '최초등록일' · '등록일' 은 절대 라벨로 보지 않습니다(번호/번호판 글자가 있어야 함).
+   법인등록번호 · 사업자등록번호도 제외. OCR 띄어쓰기와 흔한 오인식(빈호 · 변호)을 허용합니다. */
+function findVehiclePlateLabel(line) {
+  const s = String(line || '');
+  let m = s.match(/(?:자|차)\\s*동\\s*차\\s*등\\s*록\\s*(?:번|빈|변|반|본)\\s*호/);
+  if (m) return m;
+  m = s.match(/차\\s*량\\s*(?:번|빈|변|반)\\s*호/);
+  if (m) return m;
+  m = s.match(/번\\s*호\\s*판/);
+  if (m) return m;
+  m = s.match(/등\\s*록\\s*(?:번|빈|변|반|본)\\s*호/);
+  if (m) {
+    const before = s.slice(0, m.index);
+    if (/(?:법\\s*인|사\\s*업\\s*자|제\\s*원\\s*관\\s*리)\\s*$/.test(before)) return null;
+    return m;
+  }
+  return null;
+}
+
+/* 한글 번호판 형식(지역 + 2~3자리 숫자 + 번호판 한글 + 4자리 숫자)만 엄격하게 추출.
+   '123 하 4567' → '123하4567', '경남 12호 3456' → '경남12호3456'. 없으면 ''. */
+function extractHangulPlate(segment) {
+  const raw = stripDateExpressions(String(segment == null ? '' : segment));
+  const fixed = fixDigitConfusions(raw.replace(/[|｜]/g, ' ').replace(/[“”"']/g, ' ').replace(/[·•]/g, ' ').replace(/\s+/g, ' ').trim());
+  if (!fixed) return '';
+  const reRegion = new RegExp('(' + PLATE_REGIONS + ')\\s*(?:특\\s*별\\s*시|광\\s*역\\s*시|특\\s*별\\s*자\\s*치\\s*시|특\\s*별\\s*자\\s*치\\s*도|도)?\\s*[.\\-]?\\s*(\\d{2,3})\\s*[.\\-]?\\s*([' + PLATE_HANGUL + '])\\s*[.\\-]?\\s*(\\d{4})(?!\\d)');
+  const rePlain = new RegExp('(?<!\\d)(\\d{2,3})\\s*[.\\-]?\\s*([' + PLATE_HANGUL + '])\\s*[.\\-]?\\s*(\\d{4})(?!\\d)');
+  const tries = [fixed, fixed.replace(/\s+/g, '')];
+  for (let i = 0; i < tries.length; i++) {
+    const s = tries[i];
+    let m = s.match(reRegion);
+    if (m) return m[1] + m[2] + m[3] + m[4];
+    m = s.match(rePlain);
+    if (m) return m[1] + m[2] + m[3];
+  }
+  return '';
+}
+
+function extractVehicleRegPlate(lines) {
+  const undatedLines = lines.map(function (l) { return stripDateExpressions(l).replace(/\s+/g, ' ').trim(); });
+  const anyLabelRe = new RegExp(VEH_FIELD_LABELS);
+  /* 1) '자동차등록번호' · '차량번호' · '번호판' 라벨 바로 옆(같은 줄) → 바로 아래 1~2줄 */
+  for (let i = 0; i < lines.length; i++) {
+    if (isDateFieldLabelLine(lines[i])) continue;   // 최초등록일 등 날짜 칸은 번호 라벨로 보지 않음
+    const line = undatedLines[i];
+    const lm = findVehiclePlateLabel(line);
+    if (!lm) continue;
+    const after = line.slice(lm.index + lm[0].length);
+    let hit = extractHangulPlate(after);
+    if (hit) return hit;
+    const before = line.slice(0, lm.index);
+    hit = extractHangulPlate(before);
+    if (hit) return hit;
+    for (let k = 1; k <= 2 && i + k < lines.length; k++) {
+      if (isDateFieldLabelLine(lines[i + k])) break;   // 최초등록일 등 날짜 줄을 만나면 멈춤
+      hit = extractHangulPlate(undatedLines[i + k] || '');
+      if (hit) return hit;
+      if (anyLabelRe.test(lines[i + k])) break;        // 다른 항목 라벨 줄이면 더 내려가지 않음
+    }
+  }
+  /* 2) 라벨을 못 찾았거나 라벨 옆에 없을 때 — 날짜를 지운 줄들에서 한글 번호판 형식만 찾기.
+     날짜 · 숫자만 있는 값은 어떤 경우에도 번호판으로 쓰지 않습니다. */
+  for (let i = 0; i < undatedLines.length; i++) {
+    const hit = extractHangulPlate(undatedLines[i]);
+    if (hit) return hit;
+  }
+  return '';
+}
+
+function stripLeadingModelJunk(s) {
+  return String(s == null ? '' : s).replace(new RegExp('^[\\s:：\\-–—=|｜·•,;.\\/\'"“”‘’\\[\\]{}()<>《》「」『』' + VEH_CIRCLED + ']+'), '');
+}
+function cutBeforeNextField(s) {
+  const re = new RegExp('[' + VEH_CIRCLED + ']|' + VEH_FIELD_LABELS);
+  const t = String(s == null ? '' : s);
+  const m = t.match(re);
+  return m ? t.slice(0, m.index) : t;
+}
+/* 값 뒤에 다른 항목의 날짜(예: '그랜저 2023.08')가 붙어 있으면 날짜 앞에서 자름 */
+function cutBeforeDateExpression(s) {
+  const t = String(s == null ? '' : s);
+  const m = t.match(/(?:19|20)\d{2}\s*(?:년|[.\-\/])|\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*월/);
+  return m ? t.slice(0, m.index) : t;
+}
+function modelValueFrom(s) {
+  return cleanModelCandidate(cutBeforeNextField(stripLeadingModelJunk(s)));
+}
+function cleanModelCandidate(s) {
+  let v = stripLeadingModelJunk(s);
+  v = v.replace(new RegExp('[' + VEH_CIRCLED + ']', 'g'), ' ');
+  v = cutBeforeDateExpression(v);
+  v = v.replace(/[\s:：\-–—=|｜·•,;.\/'"“”‘’\[\]{}<>《》「」『』]+$/, '');
+  v = v.replace(/^\(\s*([^()]+?)\s*\)$/, '$1');
+  v = v.replace(/^\[\s*([^\[\]]+?)\s*\]$/, '$1');
+  if (/\)\s*$/.test(v) && (v.match(/\(/g) || []).length < (v.match(/\)/g) || []).length) v = v.replace(/[)\s]+$/, '');
+  if (/^\s*\(/.test(v) && (v.match(/\(/g) || []).length > (v.match(/\)/g) || []).length) v = v.replace(/^[(\s]+/, '');
+  v = v.replace(/\s+/g, ' ').trim();
+  if (!v) return '';
+  if (!/[가-힣A-Za-z]/.test(v)) return '';
+  if (v.replace(/\s/g, '').length > 30) return '';
+  if (isDateOnlyText(v) || /\d{4}\s*년|\d{4}\s*[.\-\/]\s*\d{1,2}/.test(v)) return '';
+  const parts = v.split(/\s+/).map(function (x) { return x.replace(/[()\[\]]/g, ''); });
+  if (parts.every(function (x) { return !x || VEH_CLASS_WORDS.has(x); })) return '';   // 승용 · 중형 같은 차종 분류는 차명이 아님
+  const compact = v.replace(/\s+/g, '');
+  if (new RegExp('^(?:' + VEH_FIELD_LABELS + ')$').test(compact)) return '';
+  return v;
+}
+function matchVehicleFieldLabelAtStart(line) {
+  const re = new RegExp('^[\\s:：\\-–—=|｜·•,;.\\[\\]{}()' + VEH_CIRCLED + ']*(' + VEH_FIELD_LABELS + ')\\s*[:：]?');
+  const t = String(line == null ? '' : line);
+  const m = t.match(re);
+  if (!m) return null;
+  return { label: m[1], rest: t.slice(m.index + m[0].length) };
+}
+function extractVehicleRegModel(lines) {
+  function modelFromLabel(labelRe) {
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(labelRe);
+      if (!m) continue;
+      const after = lines[i].slice(m.index + m[0].length);
+      let v = modelValueFrom(after);
+      if (v) return v;
+      /* 라벨만 있는 줄 → 바로 아래 줄들에서 값 찾기 (다른 항목 헤더 한 줄은 건너뜀) */
+      let headerSkips = 0;
+      for (let k = 1; k <= 3 && i + k < lines.length; k++) {
+        const next = lines[i + k];
+        if (isDateFieldLabelLine(next) || isDateOnlyText(next)) break;
+        const other = matchVehicleFieldLabelAtStart(next);
+        if (other) {
+          if (other.rest.replace(/[\s:：\-–—=|｜·•,;.()\[\]{}]/g, '').length > 0) break;   // 다른 항목에 값이 붙어 있으면 중단
+          headerSkips++;
+          if (headerSkips > 1) break;
+          continue;
+        }
+        v = modelValueFrom(next);
+        if (v) return v;
+        break;
+      }
+    }
+    return '';
+  }
+  /* 차명(차량명) 우선 — 차종(승용·중형 등)은 차명이 아니므로 절대 쓰지 않습니다 */
+  let model = modelFromLabel(/(?:차\s*량\s*명|차\s*명)\s*(?:\(\s*차\s*종\s*\))?\s*[:：]?/);
+  if (!model) model = modelFromLabel(/모\s*델\s*명\s*[:：]?/);
+  return model;
+}
+
 function parseVehicleReg(rawText) {
   const out = { plate: '', model: '', rawMasked: '' };
   const text = maskRRNText(String(rawText == null ? '' : rawText).replace(/\r/g, '').replace(/[\u00A0\u3000]/g, ' '));
@@ -2440,46 +2640,12 @@ function parseVehicleReg(rawText) {
   const lines = text.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
   if (!lines.length) return out;
 
-  function cleanValue(v) {
-    return String(v == null ? '' : v).replace(/^[\s:：\-–—=|｜]+/, '').replace(/\s*[\[\]【】]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
-  }
-  function isOtherLabelLine(s) {
-    return /[:：]/.test(s) || /^(자동차\s*등록|등록\s*번호|차\s*량\s*번호|차\s*명|차\s*량\s*명|차\s*종|모\s*델\s*명|제원\s*관리|사용\s*본거지|형\s*식|원\s*동\s*기|연\s*료|배\s*기\s*량|색\s*상|검\s*사)/.test(s);
-  }
-  function valueAfter(labelRe) {
-    for (let i = 0; i < lines.length; i++) {
-      const m = lines[i].match(labelRe);
-      if (!m) continue;
-      let v = cleanValue(lines[i].slice(m.index + m[0].length));
-      if (!v && i + 1 < lines.length && !isOtherLabelLine(lines[i + 1])) v = cleanValue(lines[i + 1]);
-      if (v) return v;
-    }
-    return '';
-  }
+  /* 1) 차량번호: '자동차등록번호' 등 라벨 옆/아래의 '한글 포함 번호판'만 인정.
+     날짜(최초등록일 등)나 숫자만 있는 값은 절대 번호판으로 쓰지 않습니다. */
+  out.plate = extractVehicleRegPlate(lines);
 
-  /* 1) 차량번호: '자동차등록번호' · '등록번호' · '차량번호' 라벨 값 우선, 없으면 번호판 규칙(parsePlate) */
-  let plate = '';
-  for (let i = 0; i < lines.length && !plate; i++) {
-    const ln = lines[i];
-    if (!/(?:자동차\s*)?등\s*록\s*번\s*호|차\s*량\s*번\s*호|번\s*호\s*판/.test(ln)) continue;
-    if (/법\s*인\s*등\s*록/.test(ln)) continue;
-    let tail = ln.replace(/^.*?(?:자동차\s*)?등\s*록\s*번\s*호\s*[:：]?|^.*?차\s*량\s*번\s*호\s*[:：]?|^.*?번\s*호\s*판\s*[:：]?/, '');
-    let cand = tail;
-    if (!parsePlate(cand).plate && i + 1 < lines.length && !isOtherLabelLine(lines[i + 1])) cand = cand + ' ' + lines[i + 1];
-    const pp = parsePlate(cand);
-    if (pp.plate) plate = pp.plate.replace(/\s+/g, '');
-  }
-  if (!plate) {
-    const pp = parsePlate(text);
-    if (pp.plate) plate = pp.plate.replace(/\s+/g, '');
-  }
-  out.plate = plate;
-
-  /* 2) 차량명: '차명' · '차량명' 우선, 없으면 '모델명' → '차종' */
-  let model = valueAfter(/(?:차\s*량\s*명|차\s*명)\s*(?:\(\s*차\s*종\s*\))?\s*[:：]?/);
-  if (!model) model = valueAfter(/모\s*델\s*명\s*[:：]?/);
-  if (!model) model = valueAfter(/차\s*종\s*(?:명)?\s*[:：]?/);
-  out.model = model;
+  /* 2) 차명: '차명' 라벨 값. 차종(승용·중형 등) 분류는 차명이 아니므로 쓰지 않습니다. */
+  out.model = extractVehicleRegModel(lines);
   return out;
 }
 
