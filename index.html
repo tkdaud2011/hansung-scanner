@@ -379,19 +379,12 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 .combo-model { color: var(--ink-2); }
 .combo-empty { padding: 12px 14px; font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.45; }
 
-/* 3단계 보유 차량 관리 — 기본은 접힌 상태, 🚗 보유 차량 관리 버튼으로 열고 닫기 */
-.fleet-toggle {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  width: 100%; min-height: 52px; margin-top: 14px; padding: 12px 14px;
-  border: 1.5px solid var(--line-soft); border-radius: 12px; background: #fbfdff;
-  color: var(--ink); font-size: 16px; font-weight: 800; text-align: left; cursor: pointer;
+/* 3단계 대여 렌터카 정보 — 차량번호·차종 함께 지우기 (차종 밑 가운데 작은 버튼) */
+.rental-clear-row { display: flex; justify-content: center; margin-top: -2px; }
+.rental-clear-btn {
+  width: auto; min-width: 84px; min-height: 42px; padding: 6px 20px;
+  font-size: 14.5px; font-weight: 800; border-radius: 12px; letter-spacing: 0;
 }
-.fleet-toggle:active { background: var(--sky-soft); }
-.fleet-toggle.is-open { border-color: var(--sky-border); background: var(--sky-soft); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.fleet-toggle-state { flex: none; color: var(--primary); font-size: 14px; font-weight: 900; white-space: nowrap; }
-.fleet-panel { border: 1.5px solid var(--sky-border); border-top: none; border-radius: 0 0 12px 12px; background: #fbfdff; overflow: hidden; }
-.fleet-panel-body { padding: 14px; }
-.fleet-close-btn { width: 100%; margin-top: 12px; }
 .fleet-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fleet-add-row .field { margin: 0; }
 .fleet-count { font-size: 13px; font-weight: 700; color: var(--muted); }
@@ -416,7 +409,6 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
   background: #f8fafc; border: 1.5px solid var(--line-soft); border-radius: 10px; padding: 8px 10px;
 }
 .fleet-row-name { font-size: 15px; font-weight: 800; word-break: break-all; }
-.fleet-del { width: auto; flex: none; min-height: 40px; padding: 6px 12px; }
 /* 렌트차량 관리 화면(#fleetManageList) 차량 행 — 차량 정보/삭제 버튼 없이 차량번호·차종을 크게, 행 클릭 시 바로 밑에 상세 펼침 */
 .fleet-mrow { display: block; padding: 0; border-radius: 12px; overflow: hidden; gap: 0; }
 .fleet-mrow .fleet-row-open {
@@ -937,7 +929,7 @@ body.auth-locked { padding-bottom: 0; }
   <section id="screen-1" class="screen active" aria-label="1단계 차량 번호판 촬영">
     <div class="card">
       <h2><span class="badge">1단계</span> 차량 번호판 촬영</h2>
-      <p class="hint" style="margin:0 0 10px;font-size:15px;font-weight:700;color:#0c4a6e">차량 번호판을 가로 프레임에 맞춰 촬영해 주세요. 번호판은 계약서 <b>차량사고대차 → 차량번호</b> 칸에 자동으로 들어갑니다.</p>
+      <p class="hint" style="margin:0 0 10px;font-size:15px;font-weight:700;color:#0c4a6e">차량 번호판을 가로 프레임에 맞춰 촬영해 주세요.</p>
 
       <div id="plateLiveWrap" class="hidden">
         <div class="camera-stage plate-stage">
@@ -996,9 +988,8 @@ body.auth-locked { padding-bottom: 0; }
       <h2><span class="badge">확인</span> 번호판 확인 · 수정</h2>
       <div id="plateOcrSummary" class="ocr-summary muted">사진을 촬영하고 <b>번호판 글자 인식 시작</b>을 누르면 번호판이 자동으로 입력됩니다. 직접 입력해도 됩니다.</div>
       <div class="field">
-        <label for="f-plate">사고대차 차량번호 <span class="time24-label-hint">손님 피해차량 · F51</span></label>
+        <label for="f-plate">사고대차 차량번호</label>
         <input id="f-plate" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="예: 123허 4567">
-        <div class="hint">→ 계약서 <b>차량사고대차</b> 섹션의 <b>차량번호</b> 칸(<b>F51</b>)에 입력됩니다. 나가는 <b>대여 렌터카 차량번호(E11)</b>는 3단계 맨 아래에서 따로 입력합니다.</div>
       </div>
 
       <details id="plateRawDetails" class="details">
@@ -1195,51 +1186,31 @@ body.auth-locked { padding-bottom: 0; }
           <option value="롯데손해보험"></option>
           <option value="AXA손해보험"></option>
         </datalist>
-        <label class="check" style="margin-top:8px"><input type="checkbox" id="f-copyInsurer" checked> 위임장 보험회사 칸(<b>K20</b>)에도 같이 입력</label>
-        <div class="hint">→ 계약서 <b>차량사고대차 → 보험사</b> 칸(<b>B49</b>)에 입력됩니다. 체크하면 <b>위임장 보험회사</b> 칸(<b>K20</b>)에도 같은 보험사가 들어갑니다.</div>
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="f-copyInsurer" checked> 위임장 보험회사 칸에도 같이 입력</label>
       </div>
       <div class="field">
         <label for="f-accidentRepairShop">수리공장</label>
         <input id="f-accidentRepairShop" type="text" autocomplete="off" placeholder="예: 한성정비공장">
-        <div class="hint">→ 계약서 <b>차량사고대차 → 수리공장</b> 칸(<b>F50</b>)에 입력됩니다.</div>
       </div>
     </div>
 
     <div class="card" id="rentalCarCard">
-      <h2><span class="badge">3단계</span> 대여 렌터카 정보 <span class="time24-label-hint">임대인 하단 · E11 / A11</span></h2>
-      <p class="hint" style="margin:0 0 10px;font-weight:700;color:#0c4a6e">손님에게 나가는 <b>한성렌터카 대여 차량</b>의 차량번호와 차종입니다. <b>차량번호를 누르면</b> 미리 저장해 둔 보유 렌터카 목록이 펼쳐지고, 고르면 <b>차종까지 자동 입력</b>됩니다. 1단계에서 찍은 번호판(사고대차 · F51)과 헷갈리지 않게 적어 주세요.</p>
+      <h2><span class="badge">3단계</span> 대여 렌터카 정보</h2>
+      <p class="hint" style="margin:0 0 10px;font-weight:700;color:#0c4a6e">손님에게 나가는 <b>한성렌터카 대여 차량</b>의 차량번호와 차종입니다. <b>차량번호를 누르면</b> 미리 저장해 둔 보유 렌터카 목록이 펼쳐지고, 고르면 <b>차종까지 자동 입력</b>됩니다. 보유 차량 등록·수정은 왼쪽 위 <b>H 로고 메뉴 → 렌트차량 관리</b>에서 합니다.</p>
       <div class="field" id="carNumberField">
-        <label for="f-carNumber">① 대여 렌터카 차량번호 <span class="time24-label-hint">E11 · 차량번호 VEH.REG.NO.</span></label>
+        <label for="f-carNumber">① 대여 렌터카 차량번호</label>
         <div class="combo-wrap">
           <input id="f-carNumber" type="text" autocomplete="off" placeholder="예: 12가3456 (누르면 보유 차량 목록)" role="combobox" aria-autocomplete="list" aria-controls="carNumberDropdown" aria-expanded="false">
           <button type="button" id="btnCarNumberToggle" class="combo-toggle" aria-label="보유 렌터카 목록 열기" tabindex="-1">▾</button>
         </div>
         <div id="carNumberDropdown" class="combo-dropdown hidden" role="listbox" aria-label="보유 렌터카 목록"></div>
-        <div class="hint">→ 계약서 임대인 바로 아래 <b>차량번호 VEH.REG.NO.</b> 칸(<b>E11</b>)에 입력됩니다. 1단계 사진의 번호판은 <b>사고대차 차량번호(F51)</b>에 따로 들어갑니다.</div>
       </div>
       <div class="field">
-        <label for="f-carModel">② 대여 렌터카 차종 <span class="time24-label-hint">A11 · 차종 VEH.MODEL</span></label>
+        <label for="f-carModel">② 대여 렌터카 차종</label>
         <input id="f-carModel" type="text" autocomplete="off" placeholder="예: 아반떼">
-        <div class="hint">→ 계약서 임대인(주식회사 한성렌터카) 바로 아래 <b>차종 VEH.MODEL</b> 칸(<b>A11</b>)에 입력됩니다. 보유 차량 목록에서 차량번호를 고르면 차종이 자동으로 채워집니다. 비워 두어도 저장됩니다.</div>
       </div>
-
-      <button type="button" id="btnFleetToggle" class="fleet-toggle" aria-expanded="false" aria-controls="fleetPanel">
-        <span class="fleet-toggle-title">🚗 보유 차량 관리 (<span id="fleetCount">0</span>대)</span>
-        <span class="fleet-toggle-state" id="fleetToggleState">▾ 열기</span>
-      </button>
-      <div id="fleetPanel" class="fleet-panel hidden" hidden>
-        <div class="fleet-panel-body">
-          <div class="hint" style="margin-top:0;margin-bottom:8px">여기에 <b>내 렌터카의 차량번호와 차종</b>을 한 번 저장해 두면 이 휴대폰(localStorage)에만 보관되고, 위 <b>대여 렌터카 차량번호</b>를 누를 때 목록으로 펼쳐집니다. 저장을 마치면 <b>완료 · 닫기</b>를 눌러 화면에서 접어 두세요.</div>
-          <div class="fleet-add-row">
-            <div class="field"><label for="f-fleetPlate">차량번호</label><input id="f-fleetPlate" type="text" autocomplete="off" placeholder="예: 12가3456"></div>
-            <div class="field"><label for="f-fleetModel">차종</label><input id="f-fleetModel" type="text" autocomplete="off" placeholder="예: 아반떼"></div>
-            <button type="button" id="btnFleetAdd" class="btn btn-primary btn-mini">추가</button>
-          </div>
-          <button type="button" id="btnFleetSaveCurrent" class="btn btn-secondary btn-mini" style="margin-top:8px">＋ 현재 입력 차량 저장 (위 차량번호 · 차종)</button>
-          <div id="fleetList" class="fleet-list"></div>
-          <div id="fleetStatus" class="fleet-status" role="status" aria-live="polite"></div>
-          <button type="button" id="btnFleetClose" class="btn btn-primary fleet-close-btn">완료 · 닫기</button>
-        </div>
+      <div class="rental-clear-row">
+        <button type="button" id="btnRentalCarClear" class="btn btn-secondary rental-clear-btn" aria-label="대여 렌터카 차량번호와 차종 지우기">지우기</button>
       </div>
     </div>
 
@@ -1259,7 +1230,7 @@ body.auth-locked { padding-bottom: 0; }
       <div class="field">
         <label for="f-signerName">성명(서명자 이름)</label>
         <input id="f-signerName" type="text" autocomplete="off" autocapitalize="off" placeholder="성함을 입력해 주세요 (예: 홍길동)">
-        <div class="hint">2단계에서 인식한 임차인 성함이 자동으로 채워집니다. 다르면 고객님이 직접 고쳐 주세요. → 계약서 <b>임차인(성명)</b> 칸(<b>A15</b>)에 입력됩니다.</div>
+        <div class="hint">2단계에서 인식한 임차인 성함이 자동으로 채워집니다. 다르면 고객님이 직접 고쳐 주세요.</div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label for="signPad">자필 서명</label>
@@ -1272,7 +1243,7 @@ body.auth-locked { padding-bottom: 0; }
           <div id="signStatus" class="sign-status sign-status-empty" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="signStatusText">서명 미입력</span></div>
           <button type="button" id="btnSignClear" class="btn btn-secondary btn-mini sign-clear-btn">🧹 지우기 (다시 서명)</button>
         </div>
-        <div class="hint">서명은 이 화면의 메모리에만 보관되며 기기에 저장되지 않습니다. 서명 없이 다음 단계로 넘어가도 저장은 됩니다. → 계약서 <b>임차인 서명</b> 칸(<b>M59:T59</b>) 안에 서명 그림으로 들어갑니다.</div>
+        <div class="hint">서명은 이 화면의 메모리에만 보관되며 기기에 저장되지 않습니다. 서명 없이 다음 단계로 넘어가도 저장은 됩니다.</div>
       </div>
       <div class="sign-date-line">작성일(각서 날짜): <b id="signDateLabel">—</b></div>
     </div>
@@ -1307,14 +1278,13 @@ body.auth-locked { padding-bottom: 0; }
         <div class="field-grid-2">
           <div class="field">
             <label for="f-no">계약번호 (NO.)</label>
-            <input id="f-no" type="text" autocomplete="off" placeholder="선택 입력 (U3)">
+            <input id="f-no" type="text" autocomplete="off" placeholder="선택 입력">
           </div>
           <div class="field">
             <label for="f-fuelPct">연료 (%)</label>
             <input id="f-fuelPct" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 80">
           </div>
         </div>
-        <div class="hint">대여 렌터카 차량번호(<b>E11</b>) · 차종(<b>A11</b>)은 <b>3단계 직접 입력 맨 아래</b>에서 입력합니다. 1단계에서 찍은 번호판은 <b>사고대차 차량번호</b>(<b>F51</b>)에 들어갑니다.</div>
 
         <h3>도착 일시 · 사용 기간</h3>
         <div class="field-grid-2">
@@ -1339,7 +1309,6 @@ body.auth-locked { padding-bottom: 0; }
             <option value="가입">가입</option>
             <option value="미가입">미가입</option>
           </select>
-          <div class="hint">가입을 고르면 B45 칸에 <b>○가입</b>, 미가입을 고르면 C45 칸에 <b>○미가입</b>으로 표시합니다.</div>
         </div>
         <div class="field">
           <label for="f-ageMark">연령 확인 (준수사항 2 — 선택)</label>
@@ -1348,7 +1317,6 @@ body.auth-locked { padding-bottom: 0; }
             <option value="만 21세">만 21세 미만 운전</option>
             <option value="만 26세">만 26세 미만 운전</option>
           </select>
-          <div class="hint">고르면 해당 칸(N29 / P29)에 <b>○만21세</b> / <b>○만 26세</b>로 표시합니다.</div>
         </div>
         <div class="field-grid-2">
           <div class="field"><label for="f-selfDeductible">자가부담금</label><input id="f-selfDeductible" type="text" placeholder="예: 50만원"></div>
@@ -1358,7 +1326,6 @@ body.auth-locked { padding-bottom: 0; }
         </div>
 
         <h3>차량사고 대차 (나머지 항목)</h3>
-        <div class="hint" style="margin-bottom:8px">보험사(<b>B49</b>) · 수리공장(<b>F50</b>)은 <b>3단계 화면</b>에서 직접 입력합니다.</div>
         <div class="field-grid-2">
           <div class="field"><label for="f-accidentManager">담당자</label><input id="f-accidentManager" type="text"></div>
           <div class="field"><label for="f-accidentReceipt">접수번호</label><input id="f-accidentReceipt" type="text"></div>
@@ -1366,7 +1333,7 @@ body.auth-locked { padding-bottom: 0; }
         </div>
         <div class="field">
           <label for="f-delegationInsurer">위임장 보험회사 (직접 입력 — 3단계 보험사와 다를 때)</label>
-          <input id="f-delegationInsurer" type="text" placeholder="3단계의 '위임장 보험회사 칸(K20)에도 같이 입력'을 체크하면 자동으로 채워집니다">
+          <input id="f-delegationInsurer" type="text" placeholder="3단계에서 위임장 보험회사에도 같이 입력을 체크하면 자동으로 채워집니다">
         </div>
         <div class="field-grid-2">
           <div class="field"><label for="f-total">총계</label><input id="f-total" type="text" placeholder="예: 150,000원"></div>
@@ -1719,7 +1686,6 @@ body.auth-locked { padding-bottom: 0; }
       <div class="field" style="margin-top:14px">
         <label for="r-fuel">연료 (%) — 선택</label>
         <input id="r-fuel" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 80">
-        <div class="hint">→ 계약서 <b>연료상태</b> 칸(<b>E61</b>)에 입력됩니다. 비워 두어도 됩니다.</div>
       </div>
     </div>
 
@@ -4372,7 +4338,6 @@ let fleetCacheKey = '';       // fleetCache 가 어느 계정 키의 목록인�
 let fleetDropOpen = false;    // 차량번호 드롭다운 펼침 여부
 let fleetDropActive = -1;     // 키보드 강조 행
 let fleetDropQuery = '';      // 드롭다운이 지금 보여 주는 검색어
-let fleetPanelOpen = false;   // 보유 차량 관리 패널 펼침 여부 (기본은 접힘)
 
 /* 현재 로그인 계정의 보유 차량 storage 키 (로그아웃 상태에서는 guest 키 — 비어 있음) */
 function fleetKey() {
@@ -4459,7 +4424,6 @@ function resetFleetForAccountChange() {
   fleetDropQuery = '';
   try { if (regOcrState && regOcrState.fleet) regOcrState.fleet.pendingPhoto = null; } catch (e) { /* ignore */ }
   closeCarNumberDropdown();
-  setFleetPanelOpen(false);
   resetBranchesForAccountChange();
   renderFleetUI();
 }
@@ -4568,51 +4532,7 @@ function fleetFilterRows(query) {
   });
 }
 
-function setFleetStatus(msg, isError) {
-  const el = byId('fleetStatus');
-  if (!el) return;
-  el.textContent = msg || '';
-  if (el.classList) el.classList.toggle('is-error', !!isError);
-}
-
-/* 보유 차량 관리 패널: 기본은 접힘. 🚗 보유 차량 관리 버튼 또는 완료 · 닫기 버튼으로 열고 닫는다.
-   닫아도 저장한 차량 목록(localStorage)은 그대로 남아 있다. */
-function setFleetPanelOpen(open) {
-  fleetPanelOpen = !!open;
-  const panel = byId('fleetPanel');
-  const btn = byId('btnFleetToggle');
-  const stateEl = byId('fleetToggleState');
-  if (panel) {
-    panel.classList.toggle('hidden', !fleetPanelOpen);
-    if (fleetPanelOpen) panel.removeAttribute('hidden');
-    else panel.setAttribute('hidden', '');
-  }
-  if (btn) {
-    btn.setAttribute('aria-expanded', fleetPanelOpen ? 'true' : 'false');
-    btn.classList.toggle('is-open', fleetPanelOpen);
-  }
-  if (stateEl) stateEl.textContent = fleetPanelOpen ? '▲ 닫기' : '▾ 열기';
-}
-
-function closeFleetPanel() {
-  if (!fleetPanelOpen && byId('fleetPanel') && byId('fleetPanel').classList.contains('hidden')) return;
-  setFleetPanelOpen(false);
-}
-
 function renderFleetUI() {
-  const rows = fleetLoad();
-  if (byId('fleetCount')) byId('fleetCount').textContent = String(rows.length);
-  const listEl = byId('fleetList');
-  if (listEl) {
-    listEl.innerHTML = rows.length
-      ? rows.map(function (x) {
-          return '<div class="fleet-row" data-plate="' + esc(x.plate) + '">' +
-            '<span class="fleet-row-name"><b>' + esc(x.plate) + '</b> · ' + esc(x.model || '차종 미입력') + '</span>' +
-            '<button type="button" class="btn btn-danger btn-mini fleet-del" data-action="fleet-remove" data-plate="' + esc(x.plate) + '">삭제</button>' +
-            '</div>';
-        }).join('')
-      : '<div class="hint">아직 저장된 렌터카가 없습니다. 위에서 차량번호와 차종을 입력해 <b>추가</b>를 누르면 이 목록에 쌓입니다.</div>';
-  }
   if (fleetDropOpen) renderCarNumberDropdown();
   renderFleetManage();   // 렌트차량 관리 화면(#screen-fleet)도 같은 목록으로 항상 함께 갱신
 }
@@ -4625,7 +4545,7 @@ function renderCarNumberDropdown(query) {
   const total = fleetLoad().length;
   const q = String(fleetDropQuery || '').trim();
   if (!total) {
-    box.innerHTML = '<div class="combo-empty">저장된 렌터카가 없어요. 아래 \'보유 차량 관리\'에서 미리 등록해 보세요!</div>';
+    box.innerHTML = '<div class="combo-empty">저장된 렌터카가 없어요. 왼쪽 위 H 로고 메뉴 → 렌트차량 관리에서 미리 등록해 보세요!</div>';
   } else if (!rows.length) {
     box.innerHTML = '<div class="combo-empty">\u201c' + esc(q) + '\u201d에 맞는 보유 차량이 없습니다. 그대로 입력해도 됩니다.</div>';
   } else {
@@ -4669,8 +4589,18 @@ function pickFleetCar(plate) {
   if (modelEl) { modelEl.value = item.model || ''; fireFieldSync(modelEl); }
   closeCarNumberDropdown();
   refreshFillPreview();
-  toast('대여 렌터카 선택: ' + item.plate + ' · ' + (item.model || '차종 미입력') + ' — 차량번호(E11)와 차종(A11)을 입력했습니다.', 3000);
+  toast('대여 렌터카 선택: ' + item.plate + ' · ' + (item.model || '차종 미입력') + ' — 차량번호와 차종을 입력했습니다.', 3000);
   return true;
+}
+
+/* v23: 3단계 대여 렌터카 정보 — 차량번호(E11)와 차종(A11)을 한 번에 지우기 */
+function clearRentalCarFields() {
+  const numEl = byId('f-carNumber'), modelEl = byId('f-carModel');
+  if (numEl) { numEl.value = ''; fireFieldSync(numEl); }
+  if (modelEl) { modelEl.value = ''; fireFieldSync(modelEl); }
+  closeCarNumberDropdown();
+  refreshFillPreview();
+  toast('대여 렌터카 차량번호와 차종을 지웠습니다.', 2200);
 }
 
 function moveFleetDropActive(delta) {
@@ -4688,16 +4618,8 @@ function moveFleetDropActive(delta) {
 
 function initRentalFleet() {
   renderFleetUI();
-  setFleetPanelOpen(false);   // 페이지를 열 때는 항상 접힌 상태로 시작
-  const fleetToggleBtn = byId('btnFleetToggle');
-  if (fleetToggleBtn) fleetToggleBtn.addEventListener('click', function () {
-    setFleetPanelOpen(!fleetPanelOpen);
-  });
-  const fleetCloseBtn = byId('btnFleetClose');
-  if (fleetCloseBtn) fleetCloseBtn.addEventListener('click', function () {
-    closeFleetPanel();
-    if (fleetToggleBtn && fleetToggleBtn.focus) { try { fleetToggleBtn.focus(); } catch (err) { /* ignore */ } }
-  });
+  const clearBtn = byId('btnRentalCarClear');
+  if (clearBtn) clearBtn.addEventListener('click', clearRentalCarFields);
   const numEl = byId('f-carNumber');
   const box = byId('carNumberDropdown');
   const toggle = byId('btnCarNumberToggle');
@@ -4759,43 +4681,6 @@ function initRentalFleet() {
     if (t && t.closest && t.closest('#carNumberField')) return;
     closeCarNumberDropdown();
   });
-
-  /* 보유 차량 관리 */
-  const addBtn = byId('btnFleetAdd');
-  if (addBtn) addBtn.addEventListener('click', function () {
-    const res = fleetUpsert(val('f-fleetPlate'), val('f-fleetModel'));
-    if (!res.ok) { setFleetStatus(res.error, true); toast(res.error, 2600); return; }
-    byId('f-fleetPlate').value = '';
-    byId('f-fleetModel').value = '';
-    renderFleetUI();
-    const msg = (res.updated ? '기존 차량의 차종을 바꿨습니다: ' : '보유 차량에 추가했습니다: ') + res.plate + ' · ' + (res.model || '차종 미입력');
-    setFleetStatus(msg, false);
-    toast(msg, 2600);
-  });
-  ['f-fleetPlate', 'f-fleetModel'].forEach(function (id) {
-    const el = byId(id);
-    if (el) el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (addBtn) addBtn.click(); } });
-  });
-  const saveCur = byId('btnFleetSaveCurrent');
-  if (saveCur) saveCur.addEventListener('click', function () {
-    const p = val('f-carNumber'), m = val('f-carModel');
-    if (!p) { const msg = '먼저 위 대여 렌터카 차량번호(E11)를 입력해 주세요.'; setFleetStatus(msg, true); toast(msg, 2600); return; }
-    const res = fleetUpsert(p, m);
-    renderFleetUI();
-    const msg = (res.updated ? '현재 입력 차량을 보유 목록에서 갱신했습니다: ' : '현재 입력 차량을 보유 목록에 저장했습니다: ') + res.plate + ' · ' + (res.model || '차종 미입력');
-    setFleetStatus(msg, false);
-    toast(msg, 2600);
-  });
-  const listEl = byId('fleetList');
-  if (listEl) listEl.addEventListener('click', function (e) {
-    const btn = e.target && e.target.closest ? e.target.closest('[data-action="fleet-remove"]') : null;
-    if (!btn) return;
-    const plate = btn.getAttribute('data-plate');
-    fleetRemove(plate);
-    renderFleetUI();
-    setFleetStatus('보유 차량에서 삭제했습니다: ' + plate, false);
-    toast(plate + ' 차량을 보유 목록에서 삭제했습니다.', 2400);
-  });
 }
 
 /* =========================================================================
@@ -4821,7 +4706,6 @@ function goScreen(n) {
   });
   try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
   if (n !== 3) closeCarNumberDropdown();
-  closeFleetPanel();   // 3단계에 들어오거나 화면을 벗어날 때 보유 차량 관리 패널은 항상 접힘
   if (n === 2) updateIdTypeUI();
   if (n === 3) updateDepartPreview();
   if (n === 4) enterSignScreen();
@@ -6524,7 +6408,6 @@ function openMenuScreen(name) {
 function goHomeScreen() {
   closeLogoMenu();
   closeCarNumberDropdown();
-  closeFleetPanel();
   goScreen(1);
 }
 
@@ -8046,9 +7929,6 @@ function resetAll(silent) {
   if (byId('contractSendStatus')) byId('contractSendStatus').innerHTML = '';
   refreshContractSendUI();
   closeCarNumberDropdown();
-  closeFleetPanel();
-  ['f-fleetPlate', 'f-fleetModel'].forEach(function (id) { const el = byId(id); if (el) el.value = ''; });
-  setFleetStatus('');
   state.maxVisited = 1;
   goScreen(1);
   if (!silent) toast('모든 입력과 사진을 지웠습니다. 새 고객으로 시작하세요. (저장된 계약서는 보관함에 그대로 남아 있습니다)');
