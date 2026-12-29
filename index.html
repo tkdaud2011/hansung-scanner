@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#bae6fd">
 <meta name="description" content="(주)한성렌터카 자동차 임대차 계약서 — 번호판·신분증 촬영으로 계약서 엑셀(.xlsx)을 자동 입력하는 기기 내 처리 웹앱">
 <meta name="application-name" content="(주)한성렌터카">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,16 +18,29 @@
 <style>
 /* (주)한성렌터카 자동차 임대차 계약서 — 야외 주간 가독성 우선 (고대비·큰 터치 영역) */
 :root {
-  --bg: #eef3f9;
+  --bg: #eef8ff;
   --card: #ffffff;
   --ink: #0f172a;
   --ink-2: #334155;
   --muted: #64748b;
   --line: #cbd5e1;
-  --line-soft: #dbe4ef;
-  --primary: #1d4ed8;
-  --primary-press: #1e40af;
-  --primary-soft: #dbeafe;
+  --line-soft: #d6e9f7;
+  --accent: #0284c7;            /* 포커스 테두리·체크박스·슬라이더 포인트 (하늘색) */
+  --primary: #0c4a6e;           /* 밝은 바탕 위 하늘색 계열 글자·아이콘 잉크 */
+  --primary-press: #082f49;
+  --primary-soft: #e0f2fe;
+  --sky: #e0f2fe;               /* 연한 하늘색 바탕 */
+  --sky-soft: #eef8ff;          /* 더 옅은 하늘색 바탕 (호버·열림) */
+  --sky-fill: #bae6fd;          /* 일반 버튼·활성 표시 채움 */
+  --sky-fill-press: #7dd3fc;
+  --sky-border: #7dd3fc;
+  --sky-border-strong: #38bdf8;
+  --sky-ink: #0c4a6e;
+  --pink-soft: #fce7f3;         /* 연한 분홍 — 중요한 주요 버튼 */
+  --pink-fill: #fbcfe8;
+  --pink-press: #f9a8d4;
+  --pink-border: #f472b6;
+  --pink-ink: #831843;
   --success: #15803d;
   --success-soft: #dcfce7;
   --warn: #b45309;
@@ -38,7 +51,7 @@
   --shadow: 0 2px 10px rgba(15, 23, 42, .08);
   --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", "Noto Sans CJK KR", "Nanum Gothic", sans-serif;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(29, 78, 216, .15); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(56, 189, 248, .18); }
 html { font-size: 17px; }
 body {
   margin: 0;
@@ -75,9 +88,9 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 /* 상단 왼쪽 H 로고 = 대여 기록 보관함 열기 버튼 */
 .logo-btn { cursor: pointer; padding: 2px; margin: 0; font: inherit; color: inherit; -webkit-appearance: none; appearance: none;
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease; }
-.logo-btn:hover { border-color: #93c5fd; box-shadow: 0 4px 14px rgba(29, 78, 216, .22); }
-.logo-btn:active { transform: scale(.93); background: #eff6ff; box-shadow: 0 1px 4px rgba(15, 23, 42, .2); }
-.logo-btn:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.logo-btn:hover { border-color: var(--sky-border); box-shadow: 0 4px 14px rgba(56, 189, 248, .28); }
+.logo-btn:active { transform: scale(.93); background: var(--sky-soft); box-shadow: 0 1px 4px rgba(15, 23, 42, .2); }
+.logo-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .appbar h1 { font-size: 19px; line-height: 1.25; letter-spacing: -.01em; }
 .appbar .sub { font-size: 13px; color: var(--muted); font-weight: 600; }
 .appbar-title { flex: 1 1 auto; min-width: 0; }
@@ -89,17 +102,17 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
   -webkit-appearance: none; appearance: none;
   transition: background .12s ease, transform .05s ease;
 }
-.appbar-home-btn:hover { background: #eff6ff; }
-.appbar-home-btn:active { background: #dbeafe; transform: scale(.985); }
-.appbar-home-btn:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.appbar-home-btn:hover { background: var(--sky-soft); }
+.appbar-home-btn:active { background: var(--sky-fill); transform: scale(.985); }
+.appbar-home-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* 상단 차량반납 보관함 버튼 (항상 표시 · 저장된 계약서 건수 배지) */
 .return-home-btn {
   flex: none; display: inline-flex; align-items: center; gap: 4px;
   min-height: 44px; padding: 7px 10px; border-radius: 12px;
-  border: 2px solid var(--primary); background: var(--primary-soft); color: var(--primary);
+  border: 2px solid var(--sky-border); background: var(--sky); color: var(--sky-ink);
   font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; cursor: pointer; white-space: nowrap;
 }
-.return-home-btn:active { background: #bfdbfe; }
+.return-home-btn:active { background: var(--sky-fill); }
 .return-home-btn .count-badge { font-weight: 900; }
 
 /* 개인정보 안내 */
@@ -123,14 +136,14 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 }
 .step .num {
   width: 26px; height: 26px; flex: none; border-radius: 50%;
-  background: #e2e8f0; color: var(--ink-2);
+  background: var(--sky); color: var(--sky-ink);
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 14px; font-weight: 900;
 }
-.step.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow); }
-.step.active .num { background: #fff; color: var(--primary); }
-.step.done { border-color: #93c5fd; color: var(--primary); background: #eff6ff; }
-.step.done .num { background: var(--primary); color: #fff; }
+.step.active { background: var(--sky-fill); border-color: var(--sky-border-strong); color: var(--sky-ink); box-shadow: var(--shadow); }
+.step.active .num { background: #fff; color: var(--sky-ink); }
+.step.done { border-color: var(--sky-border); color: var(--sky-ink); background: var(--sky-soft); }
+.step.done .num { background: var(--sky-fill); color: var(--sky-ink); }
 .step:disabled { opacity: .85; cursor: default; }
 /* 5단계 표시줄 (1 번호판 → 2 신분증 → 3 직접 입력 → 4 서명 → 5 저장) */
 .stepper-5 { gap: 5px; }
@@ -172,12 +185,15 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 }
 .btn:active { transform: scale(.985); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 3px 0 #1e3a8a; }
-.btn-primary:active { background: var(--primary-press); }
+/* 중요한 주요 동작(촬영·다음 단계·저장·보내기·로그인)은 연한 분홍색 CTA */
+.btn-primary { background: var(--pink-fill); color: var(--pink-ink); border: 2px solid var(--pink-border); box-shadow: 0 3px 0 var(--pink-press); }
+.btn-primary:active { background: var(--pink-press); }
 .btn-success { background: var(--success); color: #fff; box-shadow: 0 3px 0 #14532d; }
-.btn-secondary { background: #fff; color: var(--ink); border: 2px solid #94a3b8; }
-.btn-secondary:active { background: #f1f5f9; }
-.btn-danger { background: #fff; color: var(--danger); border: 2px solid #fca5a5; }
+/* 일반 보조 동작 버튼은 연한 하늘색 기본 */
+.btn-secondary { background: var(--sky); color: var(--sky-ink); border: 2px solid var(--sky-border); }
+.btn-secondary:active { background: var(--sky-fill); }
+.btn-danger { background: #fff5f5; color: var(--danger); border: 2px solid #fca5a5; }
+.btn-danger:active { background: var(--danger-soft); }
 .btn-ghost { background: transparent; color: var(--primary); min-height: 44px; font-size: 15.5px; padding: 8px 10px; text-decoration: underline; text-underline-offset: 3px; }
 .btn-big { min-height: 62px; font-size: 19.5px; }
 .btn-mini { min-height: 46px; font-size: 15px; padding: 8px 10px; border-radius: 12px; }
@@ -187,7 +203,7 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 
 /* 손님께 계약서(사진) 보내기 */
-.send-card { border-color: #bfdbfe; }
+.send-card { border-color: var(--sky-border); }
 .send-phone-line { font-size: 15px; font-weight: 700; color: var(--ink-2); margin-bottom: 10px; }
 .send-phone-line b { color: var(--primary); }
 .send-status { margin-top: 10px; font-size: 14.5px; font-weight: 700; line-height: 1.5; color: #166534; }
@@ -210,7 +226,7 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .screen:not(.active) .sticky-bar { display: none; }
 
 /* 세그먼트 토글 */
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #e2e8f0; border-radius: 14px; padding: 4px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--sky); border-radius: 14px; padding: 4px; }
 .seg button {
   min-height: 52px; border: none; border-radius: 11px; background: transparent;
   font-size: 17px; font-weight: 800; color: var(--ink-2); cursor: pointer;
@@ -228,7 +244,7 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
   border-radius: 12px; outline: none; min-height: 54px;
 }
 .field textarea { resize: vertical; line-height: 1.45; }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, .16); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, .25); }
 .field input::placeholder, .field textarea::placeholder { color: #94a3b8; font-weight: 500; }
 .field input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .field input.invalid { border-color: var(--danger); background: #fff5f5; }
@@ -241,13 +257,13 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 }
 .time24-sep { font-size: 28px; font-weight: 900; color: var(--ink-2); }
 .time24-label-hint {
-  display: inline-block; font-size: 12px; font-weight: 800; color: var(--primary);
-  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px;
+  display: inline-block; font-size: 12px; font-weight: 800; color: var(--sky-ink);
+  background: var(--sky-soft); border: 1px solid var(--sky-border); border-radius: 999px;
   padding: 2px 8px; margin-left: 5px; vertical-align: middle; white-space: nowrap;
 }
 .photo-auto-save-box {
-  margin: 12px 0; padding: 9px 12px 8px; border: 1.5px solid #bfdbfe;
-  background: #f8fbff; border-radius: 12px;
+  margin: 12px 0; padding: 9px 12px 8px; border: 1.5px solid var(--sky-border);
+  background: var(--sky-soft); border-radius: 12px;
 }
 .photo-auto-save-box .check { min-height: 36px; }
 .photo-auto-save-box .hint { margin-top: 2px; font-size: 12.5px; }
@@ -263,7 +279,7 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .guide-frame {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 88%; aspect-ratio: 85.6 / 54;
-  border: 3px dashed #93c5fd; border-radius: 12px;
+  border: 3px dashed var(--sky-border); border-radius: 12px;
   box-shadow: 0 0 0 2000px rgba(15, 23, 42, .42);
   pointer-events: none; display: flex; align-items: flex-end; justify-content: center;
   padding-bottom: 8px;
@@ -275,24 +291,24 @@ h1, h2, h3, p, dl, dt, dd, pre { margin: 0; }
 .photo-canvas { display: block; width: 100%; height: auto; border-radius: 12px; background: #0f172a; border: 1.5px solid var(--line-soft); }
 .edit-opts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
 .check { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; color: var(--ink-2); min-height: 40px; }
-.check input { width: 22px; height: 22px; accent-color: var(--primary); }
+.check input { width: 22px; height: 22px; accent-color: var(--accent); }
 .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .slider-row label { flex: 0 0 52px; font-size: 14.5px; font-weight: 800; color: var(--ink-2); }
-.slider-row input[type="range"] { flex: 1; height: 34px; accent-color: var(--primary); }
+.slider-row input[type="range"] { flex: 1; height: 34px; accent-color: var(--accent); }
 .slider-row .val { flex: 0 0 52px; text-align: right; font-size: 14px; font-weight: 800; color: var(--muted); }
 
 /* OCR 진행 */
 .ocr-status { display: flex; justify-content: space-between; align-items: center; font-size: 15.5px; font-weight: 800; margin-bottom: 7px; }
 .ocr-status b { color: var(--primary); font-size: 17px; }
 .progress { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-.progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2563eb, #3b82f6); border-radius: 999px; transition: width .25s ease; }
+.progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #38bdf8, #7dd3fc); border-radius: 999px; transition: width .25s ease; }
 .error-box {
   margin-top: 10px; background: var(--danger-soft); color: #7f1d1d;
   border: 1.5px solid #fca5a5; border-radius: 12px; padding: 10px 12px;
   font-size: 14.5px; font-weight: 600; white-space: pre-line;
 }
 .info-box {
-  background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e3a8a;
+  background: var(--sky); border: 1.5px solid var(--sky-border); color: var(--sky-ink);
   border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; line-height: 1.5;
 }
 .warn-box {
@@ -370,10 +386,10 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
   border: 1.5px solid var(--line-soft); border-radius: 12px; background: #fbfdff;
   color: var(--ink); font-size: 16px; font-weight: 800; text-align: left; cursor: pointer;
 }
-.fleet-toggle:active { background: #eff6ff; }
-.fleet-toggle.is-open { border-color: var(--primary); background: #eff6ff; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.fleet-toggle:active { background: var(--sky-soft); }
+.fleet-toggle.is-open { border-color: var(--sky-border); background: var(--sky-soft); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .fleet-toggle-state { flex: none; color: var(--primary); font-size: 14px; font-weight: 900; white-space: nowrap; }
-.fleet-panel { border: 1.5px solid var(--primary); border-top: none; border-radius: 0 0 12px 12px; background: #fbfdff; overflow: hidden; }
+.fleet-panel { border: 1.5px solid var(--sky-border); border-top: none; border-radius: 0 0 12px 12px; background: #fbfdff; overflow: hidden; }
 .fleet-panel-body { padding: 14px; }
 .fleet-close-btn { width: 100%; margin-top: 12px; }
 .fleet-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -408,7 +424,7 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
   min-height: 50px; padding: 10px 13px; border: none; background: transparent; text-align: left;
   cursor: pointer; color: inherit; font: inherit; -webkit-appearance: none; appearance: none;
 }
-.fleet-mrow .fleet-row-open:focus-visible { outline: 3px solid #60a5fa; outline-offset: -3px; border-radius: 10px; }
+.fleet-mrow .fleet-row-open:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 10px; }
 .fleet-mrow .fleet-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 4px; min-width: 0; }
 /* v19: 기본 행 차량번호를 한눈에 주인공처럼(21px/800 · 진한 잉크색) · 차종은 한 단계 작고 차분하게(16px/600 · 슬레이트 회색) */
 .fleet-row-plate { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; color: var(--ink); }
@@ -421,16 +437,16 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 
 /* 4단계 · 손님 서명 패드 (고객에게 건네주는 화면 — 고대비·큰 터치 영역) */
 .sign-lead {
-  font-size: 17.5px; font-weight: 800; color: #1e3a8a; line-height: 1.45;
-  margin: -4px 0 14px; padding: 10px 12px; background: #eff6ff;
-  border: 1.5px solid #bfdbfe; border-radius: 12px;
+  font-size: 17.5px; font-weight: 800; color: var(--sky-ink); line-height: 1.45;
+  margin: -4px 0 14px; padding: 10px 12px; background: var(--sky);
+  border: 1.5px solid var(--sky-border); border-radius: 12px;
 }
 .sign-pad-wrap {
   position: relative; border: 2px solid var(--line); border-radius: 14px; background: #fff;
   overflow: hidden; box-shadow: inset 0 1px 3px rgba(15, 23, 42, .06);
   transition: border-color .12s ease, box-shadow .12s ease;
 }
-.sign-pad-wrap.has-ink { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, .14); }
+.sign-pad-wrap.has-ink { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, .22); }
 .sign-pad { display: block; width: 100%; height: 210px; touch-action: none; cursor: crosshair; background: transparent; }
 .sign-pad-placeholder {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -458,7 +474,7 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
 
 /* 출발 미리보기 */
 .depart-preview {
-  margin-top: 12px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e3a8a;
+  margin-top: 12px; background: var(--sky); border: 1.5px solid var(--sky-border); color: var(--sky-ink);
   border-radius: 12px; padding: 10px 12px; font-size: 14.5px; font-weight: 700; line-height: 1.5;
 }
 
@@ -492,7 +508,7 @@ details.details[open] > summary { border-bottom: 1.5px solid var(--line-soft); }
   width: 100%; padding: 9px 10px; font-size: 16px; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace;
   border: 2px solid var(--line); border-radius: 10px; text-transform: uppercase; min-height: 44px; outline: none; background: #fff;
 }
-.map-row input:focus, .map-parts input:focus { border-color: var(--primary); }
+.map-row input:focus, .map-parts input:focus { border-color: var(--accent); }
 .map-block { padding: 7px 0; border-top: 1px dashed var(--line-soft); }
 .map-block-title { font-size: 14.5px; font-weight: 800; color: var(--ink-2); margin-bottom: 5px; }
 .map-parts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -534,7 +550,7 @@ h2.history-title { font-size: 19px; line-height: 1.3; margin: 0 0 10px; min-widt
   font-size: 14.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
 }
 .history-filter:active { background: #f1f5f9; }
-.history-filter.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow); }
+.history-filter.active { background: var(--sky-fill); border-color: var(--sky-border-strong); color: var(--sky-ink); box-shadow: var(--shadow); }
 .history-search-field { margin-bottom: 0; }
 .history-search-row { display: flex; gap: 8px; align-items: stretch; }
 .history-search-row input { flex: 1 1 auto; min-width: 0; }
@@ -545,13 +561,13 @@ h2.history-title { font-size: 19px; line-height: 1.3; margin: 0 0 10px; min-widt
   border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
 }
 .history-row.status-returned { border-left-color: #16a34a; background: #f7fef9; }
-.history-row.is-open { border-color: #93c5fd; box-shadow: 0 4px 16px rgba(29, 78, 216, .14); }
+.history-row.is-open { border-color: var(--sky-border); box-shadow: 0 4px 16px rgba(56, 189, 248, .24); }
 .history-row-toggle {
   display: block; width: 100%; margin: 0; padding: 14px; border: none; background: transparent;
   text-align: left; color: inherit; font: inherit; cursor: pointer;
 }
-.history-row-toggle:active { background: #eff6ff; }
-.history-row-toggle:focus-visible { outline: 3px solid #60a5fa; outline-offset: -3px; border-radius: 12px; }
+.history-row-toggle:active { background: var(--sky-soft); }
+.history-row-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
 .history-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .history-date { font-size: 15px; font-weight: 900; color: var(--ink); }
 .history-file { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-left: auto; word-break: break-all; text-align: right; }
@@ -587,7 +603,7 @@ body.auth-locked { padding-bottom: 0; }
   background: var(--card); border: 1.5px solid var(--line-soft); border-radius: 20px;
   box-shadow: 0 10px 30px rgba(15, 23, 42, .08); padding: 16px 16px 15px;
 }
-.auth-tabs { display: flex; gap: 4px; background: #eef2f7; border-radius: 14px; padding: 4px; margin-bottom: 16px; }
+.auth-tabs { display: flex; gap: 4px; background: var(--sky); border-radius: 14px; padding: 4px; margin-bottom: 16px; }
 .auth-tab {
   flex: 1; min-height: 46px; border: none; border-radius: 11px; background: transparent;
   color: var(--muted); font-size: 15.5px; font-weight: 800; cursor: pointer;
@@ -600,7 +616,7 @@ body.auth-locked { padding-bottom: 0; }
   display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 999px;
   padding: 1px 8px; margin-left: 5px; vertical-align: middle;
 }
-.auth-req { color: var(--primary); background: var(--primary-soft); border: 1px solid #bfdbfe; }
+.auth-req { color: var(--sky-ink); background: var(--primary-soft); border: 1px solid var(--sky-border); }
 .auth-opt { color: var(--muted); background: #f1f5f9; border: 1px solid var(--line-soft); }
 .auth-pw-row { display: flex; gap: 8px; align-items: stretch; }
 .auth-pw-row input { flex: 1 1 auto; min-width: 0; }
@@ -650,9 +666,9 @@ body.auth-locked { padding-bottom: 0; }
   -webkit-appearance: none; appearance: none;
   transition: background .1s ease, transform .05s ease;
 }
-.logo-menu-item::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #93c5fd; }
-.logo-menu-item:hover, .logo-menu-item:focus-visible { background: #eff6ff; outline: none; }
-.logo-menu-item:active { background: #dbeafe; transform: scale(.985); }
+.logo-menu-item::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--sky-border-strong); }
+.logo-menu-item:hover, .logo-menu-item:focus-visible { background: var(--sky-soft); outline: none; }
+.logo-menu-item:active { background: var(--sky-fill); transform: scale(.985); }
 .logo-menu-logout {
   margin-top: 4px; border-top: 1px solid var(--line-soft); border-radius: 0 0 11px 11px; padding-top: 12px;
   color: var(--danger);
@@ -713,22 +729,22 @@ body.auth-locked { padding-bottom: 0; }
 .branch-phone-row .branch-value { justify-self: start; }
 .branch-tel-link {
   display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 6px 14px;
-  border-radius: 999px; background: var(--primary-soft); border: 1.5px solid #93c5fd;
+  border-radius: 999px; background: var(--primary-soft); border: 1.5px solid var(--sky-border);
   color: var(--primary); font-size: 17px; font-weight: 900; text-decoration: none; letter-spacing: .01em;
 }
-.branch-tel-link:active { background: #bfdbfe; }
-.branch-tel-link:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.branch-tel-link:active { background: var(--sky-fill); }
+.branch-tel-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .branch-tel-none { font-size: 15px; font-weight: 700; color: var(--muted); }
 
 /* 렌트차량 관리 — 목록 행(열림/닫힘) · 바로 밑에 펼쳐지는 차량 정보(보기/수정) · 자동차등록증 보기/수정/삭제 */
-.fleet-row.is-open, .fleet-mrow.is-open { border-color: #93c5fd; background: #eff6ff; }
+.fleet-row.is-open, .fleet-mrow.is-open { border-color: var(--sky-border); background: var(--sky-soft); }
 .fleet-row-open {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 44px; padding: 4px 2px; border: none; background: transparent; text-align: left;
   cursor: pointer; color: inherit; font: inherit; -webkit-appearance: none; appearance: none;
 }
-.fleet-row-open:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; border-radius: 8px; }
-.fleet-row-detail { padding: 2px 14px 14px; border-top: 1px solid #bfdbfe; background: #fff; }
+.fleet-row-open:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.fleet-row-detail { padding: 2px 14px 14px; border-top: 1px solid var(--sky-border); background: #fff; }
 .fleet-detail-list { display: flex; flex-direction: column; }
 .fleet-detail-row {
   display: grid; grid-template-columns: 118px 1fr; gap: 8px; align-items: baseline;
@@ -755,10 +771,10 @@ body.auth-locked { padding-bottom: 0; }
   transition: background .1s ease, border-color .1s ease, color .1s ease;
 }
 .fleet-chip:active { transform: scale(.97); }
-.fleet-chip:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.fleet-chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .fleet-chip[aria-pressed="true"] {
-  background: var(--primary); border-color: var(--primary); color: #fff;
-  box-shadow: 0 2px 8px rgba(29, 78, 216, .28);
+  background: var(--sky-fill); border-color: var(--sky-border-strong); color: var(--sky-ink);
+  box-shadow: 0 2px 8px rgba(56, 189, 248, .30);
 }
 .fleet-chip.is-legacy { border-style: dashed; }
 .fleet-chip.is-legacy[aria-pressed="true"] { border-style: solid; }
@@ -921,7 +937,7 @@ body.auth-locked { padding-bottom: 0; }
   <section id="screen-1" class="screen active" aria-label="1단계 차량 번호판 촬영">
     <div class="card">
       <h2><span class="badge">1단계</span> 차량 번호판 촬영</h2>
-      <p class="hint" style="margin:0 0 10px;font-size:15px;font-weight:700;color:#1e3a8a">차량 번호판을 가로 프레임에 맞춰 촬영해 주세요. 번호판은 계약서 <b>차량사고대차 → 차량번호</b> 칸에 자동으로 들어갑니다.</p>
+      <p class="hint" style="margin:0 0 10px;font-size:15px;font-weight:700;color:#0c4a6e">차량 번호판을 가로 프레임에 맞춰 촬영해 주세요. 번호판은 계약서 <b>차량사고대차 → 차량번호</b> 칸에 자동으로 들어갑니다.</p>
 
       <div id="plateLiveWrap" class="hidden">
         <div class="camera-stage plate-stage">
@@ -1018,7 +1034,7 @@ body.auth-locked { padding-bottom: 0; }
 
     <div class="card">
       <h2><span class="badge">촬영</span> 신분증 촬영 · 불러오기</h2>
-      <p id="captureHint" class="hint" style="margin:0 0 10px;font-size:15px;font-weight:700;color:#1e3a8a"></p>
+      <p id="captureHint" class="hint" style="margin:0 0 10px;font-size:15px;font-weight:700;color:#0c4a6e"></p>
 
       <div id="idLiveWrap" class="hidden">
         <div class="camera-stage">
@@ -1191,7 +1207,7 @@ body.auth-locked { padding-bottom: 0; }
 
     <div class="card" id="rentalCarCard">
       <h2><span class="badge">3단계</span> 대여 렌터카 정보 <span class="time24-label-hint">임대인 하단 · E11 / A11</span></h2>
-      <p class="hint" style="margin:0 0 10px;font-weight:700;color:#1e3a8a">손님에게 나가는 <b>한성렌터카 대여 차량</b>의 차량번호와 차종입니다. <b>차량번호를 누르면</b> 미리 저장해 둔 보유 렌터카 목록이 펼쳐지고, 고르면 <b>차종까지 자동 입력</b>됩니다. 1단계에서 찍은 번호판(사고대차 · F51)과 헷갈리지 않게 적어 주세요.</p>
+      <p class="hint" style="margin:0 0 10px;font-weight:700;color:#0c4a6e">손님에게 나가는 <b>한성렌터카 대여 차량</b>의 차량번호와 차종입니다. <b>차량번호를 누르면</b> 미리 저장해 둔 보유 렌터카 목록이 펼쳐지고, 고르면 <b>차종까지 자동 입력</b>됩니다. 1단계에서 찍은 번호판(사고대차 · F51)과 헷갈리지 않게 적어 주세요.</p>
       <div class="field" id="carNumberField">
         <label for="f-carNumber">① 대여 렌터카 차량번호 <span class="time24-label-hint">E11 · 차량번호 VEH.REG.NO.</span></label>
         <div class="combo-wrap">
