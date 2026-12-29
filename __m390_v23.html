@@ -11,6 +11,16 @@
 </style>
 </head>
 <body>
-<div class="stage"><iframe id="appFrame" src="./index.html?v=23shot1"></iframe></div>
+<div class="stage"><iframe id="appFrame" src="./index.html?v=23shot2"></iframe></div>
+<script>
+window.addEventListener('load', function () {
+  try {
+    var d = document.getElementById('appFrame').contentDocument;
+    var s = d.createElement('style');
+    s.textContent = 'html, body { scrollbar-width: none !important; -ms-overflow-style: none !important; overflow-x: hidden; } html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }';
+    d.head.appendChild(s);
+  } catch (e) {}
+});
+</script>
 </body>
 </html>
